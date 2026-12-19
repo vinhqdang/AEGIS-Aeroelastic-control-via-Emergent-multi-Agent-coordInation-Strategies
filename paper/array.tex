@@ -840,7 +840,7 @@ Supplemental Material (Section S1).
 
 A learned law has no stability guarantee by construction. As in
 data-driven and learning-based control generally
-\cite{precup2025optimization,brunke2022safelearning}, any statement about
+\cite{precup2025rlchapter,brunke2022safelearning}, any statement about
 stability rests on a model of the plant; here one is available, so we use it
 to check the trained law after the fact. With the policy mean
 \eqref{eq:law} in the loop, the closed loop is a discrete-time map
@@ -865,28 +865,89 @@ evidence.
 
 A distributed controller cannot be judged against a centralised one
 without confounding the control method with the information available to
-it, so we report six rungs: collocated local rate feedback (no model, no
-communication); gain-scheduled LQR on the full 56-state plant (not
-implementable, a ceiling); centralised LQG on the same six accelerometer
-channels the agents see; a fully decentralised LQG in which each surface
-runs its own observer on its own two accelerometers and commands only
-itself \cite{siljak1991decentralized,anderson2007optimal} -- the honest
-target for a distributed policy; and the same design re-tuned for
-control-authority margin (Section~\ref{sec:robust-baseline}). All are
-synthesised in discrete time at the control rate (synthesis equations in
-Supplemental Material, Section S2). A fault-aware oracle -- a gain bank
-re-synthesised per failure hypothesis, given the full state and told which
-surface failed -- checks feasibility rather than competing: of nine
-evaluation conditions, \FeasibleCells\ are stabilisable by any controller
-with these actuators, and the rest are reported as infeasible rather than
-as failures of a method. Every controller is scored on the same physical
-quantities over identical episodes -- decay rate \eqref{eq:objective}, peak
-tip plunge, RMS deflection, divergence fraction -- since PPO return cannot
-rank runs whose reward functions differ; following
-\cite{agarwal2021precipice} we report effect sizes and significance rather
-than means alone. Training-time convergence behaviour for every variant is
-given in the Supplemental Material (Section S1); every variant reaches a
-stable plateau well inside the training budget.
+it, so the classical reference is a ladder: collocated local rate feedback
+(no model, no communication); gain-scheduled LQR on the full 56-state plant
+(not implementable, a ceiling); centralised LQG on the same six
+accelerometer channels the agents see; a fully decentralised LQG in which
+each surface runs its own observer on its own two accelerometers and
+commands only itself \cite{siljak1991decentralized,anderson2007optimal} --
+the honest target for a distributed policy; the same design re-tuned for
+control-authority margin; and the same decentralised structure with its
+weights tuned to the specification \eqref{eq:design} rather than to a fixed
+LQ cost (Section~\ref{sec:objective-dlqg}). All are synthesised in discrete
+time at the control rate (synthesis equations in Supplemental Material,
+Section S2). A fault-aware oracle -- a gain bank re-synthesised per failure
+hypothesis, given the full state and told which surface failed -- checks
+feasibility rather than competing: of nine evaluation conditions,
+\FeasibleCells\ are stabilisable by any controller with these actuators,
+and the rest are reported as infeasible rather than as failures of a
+method. Every controller is scored on the same physical quantities over
+identical episodes, since PPO return cannot rank runs whose reward
+functions differ.
+
+\subsection{Protocol, metrics and statistics}
+\label{sec:protocol}
+
+All learned results in this section come from one training campaign, run
+with a single version of the code and one protocol. The original
+submission mixed a representative single run per condition, a
+best-variant average and a six-seed mean that dropped diverged conditions;
+all of those numbers are replaced by the quantities defined here.
+
+\paragraph{Training} Every learned variant is trained for
+$1.5\times10^{6}$ environment steps with the hyperparameters of
+Supplemental Material Section~S1, at initial exploration $\sigma_0=0.05$
+unless stated. Each variant in the main comparisons is trained from ten
+independent seeds (0--9); each point of the exploration sweep uses five.
+A seed fixes network initialisation, exploration noise and the sequence of
+training conditions; runs of different variants with the same seed index
+share no randomness that would pair them, so every comparison treats runs
+as independent samples.
+
+\paragraph{Evaluation} The grid crosses three airspeeds,
+$U/\Uf\in\{1.05,1.25,1.45\}$, with three surface states: healthy, and the
+mid-span surface jammed at \SI{8}{\degree} or \SI{14}{\degree}. Each of the
+nine conditions is evaluated on the same 48 episodes for every controller,
+starting from a tip plunge of $\pm\SI{0.05}{\metre}$ (alternating sign),
+with the deterministic law \eqref{eq:law}. For an episode, $\bar\lambda_T$ of
+\eqref{eq:design} is half the least-squares slope of
+$\log E_{\mathrm{s}}(t)$ over the \SI{2}{\second} window, or over the part
+of it before divergence; an episode diverges when the tip excursion exceeds
+$w_{\max}$. The \emph{per-condition value} is the mean of $\bar\lambda_T$
+over the 48 episodes, and the \emph{divergence fraction} is the fraction of
+them that diverged.
+
+\paragraph{Summary statistics} Each trained policy (one run) is summarised
+by two numbers. Its \emph{healthy decay} is the mean of the per-condition
+value over the three healthy conditions; a healthy condition in which
+episodes diverged keeps its measured, positive growth rate, so divergence
+is penalised rather than dropped. Its \emph{conditions held} counts the
+feasible conditions (six of nine) in which no episode diverged; the three
+infeasible conditions are never counted, for any controller. A held
+condition may still have a slightly positive $\bar\lambda_T$ -- growth too
+slow to reach $w_{\max}$ within the window -- so the tables show both. A
+variant is summarised by the mean and standard deviation of these numbers
+over its runs, with a 95\% $t$-interval for the mean; every run's values
+are listed in Supplemental Table~S5. We use \emph{reliability} only in
+this operational sense: a smaller seed-to-seed standard deviation of
+healthy decay and a larger mean number of conditions held.
+
+\paragraph{Tests} Pairwise comparisons use Welch's unequal-variance
+$t$-test on healthy decay, which assumes approximately normal seed means
+but not equal variances (Mann--Whitney $p$-values, which assume neither,
+are in the released statistics file); Hedges' $g$ with the pooled standard
+deviation; and a percentile-bootstrap 95\% interval ($10^4$ resamples) for
+the difference of means. Spread is compared with the Brown--Forsythe test
+and with the ratio of standard deviations and its bootstrap 95\% interval.
+Every $p$-value is Holm--Bonferroni corrected within a family fixed in
+advance: all pairs within the credit ablation; each architecture variant
+against the blended-credit policy; all pairs within the eight-surface
+group; all pairs within the authority-corrected group; and the two
+identification-error conditions against exact credit. Exploration scale
+and credit signal are separated by a two-way type-II ANOVA
+(Section~\ref{sec:ablations}). Following \cite{agarwal2021precipice} we
+report intervals and effect sizes, not only means. Training curves are in
+Supplemental Material Section~S1.
 
 \subsection{Results}
 \label{sec:results}
