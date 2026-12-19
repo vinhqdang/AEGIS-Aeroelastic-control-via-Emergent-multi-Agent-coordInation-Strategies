@@ -24,8 +24,7 @@
 \newcommand{\Uf}{U_{\mathrm{f}}}
 \input{numbers}
 
-\title{Supplemental Material: Physics-Exact Credit Assignment for\\
-Multi-Agent Flutter Suppression}
+\title{Supplemental Material: Closed-Form Energy-Based Credit Assignment for\\ Multi-Agent Reinforcement Learning Control of Distributed Flutter Suppression}
 \author{}
 \date{}
 
@@ -686,31 +685,72 @@ rather than damping it, so before recommending the signal for anything
 beyond simulation we quantify, rather than assert, how much
 identification error it tolerates.
 
-\paragraph{Analytic: how large an error flips a sign}
-Modelling identification error as an independent relative perturbation on
-each $(mode, surface)$ entry of $B$, scaled to the natural magnitude of
-that mode's own row (entries in the same row share the same modal
-projection but each surface's own aerodynamic derivative is independently
-estimated in practice), the most fragile entry -- the mid-span surface's
-(\texttt{aileron\_mid}) residue on the first torsion mode -- flips sign at
-just \SI{11}{\percent} relative error, essentially identical across the
-flight envelope (\SIrange{11.0}{11.0}{\percent} at $1.05$--$1.45\,\Uf$,
-since the fragility ratio is speed-invariant by construction). Every
-other entry is more robust, ranging up to entries that do not flip within
-$\pm100\,\%$ error at all. This is the honest answer to whether error in
-$B$ threatens the credit signal: for the least robust surface--mode
-pairing, yes, at an identification error smaller than many real
-aerodynamic-derivative uncertainties; for the rest, no.
+\paragraph{Correction to the original analysis}
+The original version of this section reported that the most fragile
+surface--mode pairing (the mid-span aileron on the first torsion mode)
+``flips sign at \SI{11}{\percent} relative error'' and described the error
+as an independent relative perturbation of each entry of $B$. That
+description was wrong. The \SI{11}{\percent} figure is the ratio
+$|v_r^{\top}b_k|/\max_l|v_r^{\top}b_l|$, the residue's magnitude relative to
+the largest residue in its modal row, i.e.\ the level of additive noise,
+scaled to that row, at which the noise reaches the residue. Under a genuine
+per-entry relative error on $B$ the same residue is more fragile: a single
+entry of $B$ changed by \SI{7.2}{\percent} already flips it, because the
+residue is a near-cancellation of several entries. We replace the analysis
+with the one below.
 
-Under a \emph{uniform} per-surface scale error instead -- every entry of a
-surface's column moving by the same fraction, which is what a simple
-overall effectiveness mis-estimate would look like -- every sign flips
-simultaneously at exactly $-100\,\%$ relative error (classical control
-reversal), independent of magnitude. The plant's own reported UVLM
-control-authority discrepancy (Section~S3) is $+90\,\%$, an overestimate,
-which moves the assumed value \emph{away} from zero rather than toward it:
-a safety factor of roughly $2$--$3\times$ in relative-error terms from the
-boundary that would matter, in the direction that already occurred.
+\paragraph{Structured error models and sign flips}
+Table~\ref{tab:s6-structured} reports, for the five error models described
+in the main text's identification-error subsection, the relative error $s^*$ at which the
+probability that at least one of the $n_{\mathrm{modes}}\times N$ residues
+changes sign reaches \SI{5}{\percent} ($10^4$ draws per setting, common random
+numbers across $s$). Because $B(U)=U^2\times$ a speed-independent matrix,
+multiplicative errors give speed-invariant flip probabilities; the three
+speed columns are computed, not assumed. Figure~\ref{fig:s6-structured}
+shows the full curves. In every model except the per-surface ones, the
+residue that flips first is the mid-span aileron on the first torsion mode,
+the same pairing identified originally.
+
+\begin{table}[h]
+\centering
+\caption{Sign-flip threshold $s^*$ (relative error at which $P(\text{any
+residue changes sign})=0.05$) for each identification-error model.}
+\label{tab:s6-structured}
+\footnotesize
+\input{revision/tab_credit_structured.tex}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.9\textwidth]{figures/fig_credit_structured.pdf}
+\caption{Probability that at least one modal residue changes sign against
+relative identification error, for each error model.}
+\label{fig:s6-structured}
+\end{figure}
+
+\paragraph{Why sign flips overstate the damage}
+A flipped residue matters only in proportion to the credit it carries. The
+main text therefore also reports the energy-weighted misattribution $m$ along
+the least-stable open-loop mode (defined and tabulated in the main text's
+identification-error subsection), which reaches a mean of
+\SI{5}{\percent} only at about \SI{60}{\percent} error;
+Figure~\ref{fig:s6-misattribution} shows the curves.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.9\textwidth]{figures/fig_credit_misattribution.pdf}
+\caption{Mean energy-weighted credit misattribution against relative
+identification error, for each error model.}
+\label{fig:s6-misattribution}
+\end{figure}
+
+\paragraph{Uniform scale error}
+Under a uniform scale error on all of $B$, every residue flips sign
+simultaneously only at $-100\,\%$ (classical control reversal). The plant's
+UVLM control-authority discrepancy (Section~S3) is an overestimate by a
+factor of $1.9$, which moves the assumed value away from that boundary; the
+main text retrains on an authority-corrected plant (Section~5 there) rather
+than relying on this observation.
 
 \paragraph{Empirical: training with a misinformed credit signal}
 \input{credit_sensitivity_paragraph}

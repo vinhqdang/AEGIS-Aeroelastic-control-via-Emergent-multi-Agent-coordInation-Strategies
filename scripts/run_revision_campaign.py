@@ -26,9 +26,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 RUN_ROOT = "runs_revision"
-STEPS = 1_500_000
+STEPS = 1_000_000
 EVAL_EPISODES = 48
 SEEDS = range(10)
+SWEEP_SEEDS = range(5)  # exploration sweeps: five seeds per sigma
 THREAD_ENV = {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1"}
 
 CREDIT_PRESETS = ["ippo_blended", "ippo_physics", "shaped_shared", "ippo_shared", "vdn_shared", "mappo_shared"]
@@ -70,11 +71,11 @@ class Job:
         return cmd + list(self.extra_args)
 
 
-def expand(specs) -> list[Job]:
+def expand(specs, seeds=SEEDS) -> list[Job]:
     """specs: (presets, sigma, outdir, surfaces, extra_args) tuples, expanded seed-major."""
     return [
         Job(preset, seed, sigma, surfaces, outdir, tuple(extra))
-        for seed in SEEDS
+        for seed in seeds
         for presets, sigma, outdir, surfaces, extra in specs
         for preset in presets
     ]
@@ -98,14 +99,24 @@ GROUPS: dict[str, list[Job]] = {
     "sweep_blended": expand([
         (["ippo_blended"], sigma, sweep_dir("sweep_blended", sigma), 0, ())
         for sigma in (0.01, 0.02, 0.10, 0.15)
-    ]),
+    ], seeds=SWEEP_SEEDS),
     "sweep_residual": expand([
         (["residual_only"], sigma, sweep_dir("sweep_residual", sigma), 0, ())
         for sigma in (0.01, 0.02, 0.05, 0.10, 0.15, 0.30)
-    ]),
+    ], seeds=SWEEP_SEEDS),
     "authority_s005": expand([
         (["ippo_blended", "ippo_physics", "shaped_shared", "ippo_shared"], 0.05,
          f"{RUN_ROOT}/authority_s005", 0, AUTHORITY_ARGS),
+    ]),
+    # Per-surface credit identification error, drawn as S*z with z ~ N(0, RHO^|k-l|).
+    # Not in any default list: run explicitly with --groups.
+    "crediterr_col030": expand([
+        (["ippo_blended"], 0.05, f"{RUN_ROOT}/crediterr_col030", 0,
+         ("--credit-surface-error-draw", "0.3,0.5")),
+    ]),
+    "crediterr_col060": expand([
+        (["ippo_blended"], 0.05, f"{RUN_ROOT}/crediterr_col060", 0,
+         ("--credit-surface-error-draw", "0.6,0.5")),
     ]),
 }
 
@@ -149,6 +160,9 @@ def main() -> int:
             if job.output not in seen:
                 seen.add(job.output)
                 scheduled.append((name, job))
+    # Seed-major across all requested groups, so an interrupted campaign leaves
+    # every variant with the same set of completed seeds.
+    scheduled.sort(key=lambda item: item[1].seed)
 
     if args.dry_run:
         for name, job in scheduled:

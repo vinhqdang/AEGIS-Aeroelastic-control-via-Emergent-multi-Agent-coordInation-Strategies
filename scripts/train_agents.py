@@ -187,11 +187,14 @@ def _run_one(variant: Variant, seed: int, args, outdir: Path) -> None:
 
         task["wing"] = goland_with_surfaces(args.surfaces)
     task["control_authority_scale"] = args.authority_scale
+    n_surfaces = len(task.get("wing", EnvConfig().wing).surfaces)
+    credit_surface_error, credit_draw = resolve_credit_surface_error(args, n_surfaces, seed)
     train_config = EnvConfig(
         reward_mode=variant.reward_mode,
         comm_mode=variant.comm_mode,
         base_controller=variant.base_controller,
         residual_authority=variant.residual_authority,
+        credit_surface_error=credit_surface_error,
         **task,
     )
     env = BatchedFlutterEnv(train_config, n_envs=args.n_envs, seed=seed)
@@ -259,6 +262,12 @@ def _run_one(variant: Variant, seed: int, args, outdir: Path) -> None:
         # the output directory. It turned out to be the dominant hyperparameter.
         "initial_sigma": float(np.exp(args.log_std)),
         "control_authority_scale": args.authority_scale,
+        # Per-surface credit error the training credit signal used (the realised
+        # vector, also for the draw flag). The evaluation plant is always true.
+        "credit_surface_error": (
+            list(credit_surface_error) if credit_surface_error is not None else None
+        ),
+        "credit_surface_error_draw": credit_draw,
         "entropy_coefficient": args.entropy,
         "train_seconds": elapsed,
         "log": log.as_dict(),
@@ -317,8 +326,66 @@ def _parse_args() -> argparse.Namespace:
         help="scale on the control-influence matrix for training and evaluation "
         "(1.0 keeps the nominal plant); recorded in the output payload",
     )
+    credit_error = parser.add_mutually_exclusive_group()
+    credit_error.add_argument(
+        "--credit-surface-error", type=_parse_float_list, default=None,
+        metavar="E1,E2,...",
+        help="per-surface credit identification error, one comma-separated entry per "
+        "control surface; the training credit is scaled by (1 + e_k) in column k. "
+        "The plant is unaffected. Recorded in the output payload.",
+    )
+    credit_error.add_argument(
+        "--credit-surface-error-draw", type=_parse_draw, default=None,
+        metavar="S,RHO",
+        help="draw e = S * z, z ~ N(0, R) with R_kl = RHO^|k-l| (Cholesky), using "
+        "numpy default_rng(1000 + seed); one entry per surface. Recorded in the payload.",
+    )
     parser.add_argument("--outdir", default="runs")
     return parser.parse_args()
+
+
+def _parse_float_list(text: str) -> tuple[float, ...]:
+    try:
+        values = tuple(float(part) for part in text.split(",") if part.strip() != "")
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(f"expected comma-separated floats, got {text!r}") from exc
+    if not values or not all(np.isfinite(values)):
+        raise argparse.ArgumentTypeError(f"expected finite comma-separated floats, got {text!r}")
+    return values
+
+
+def _parse_draw(text: str) -> tuple[float, float]:
+    parts = _parse_float_list(text)
+    if len(parts) != 2:
+        raise argparse.ArgumentTypeError(f"expected S,RHO, got {text!r}")
+    scale, rho = parts
+    if not -1.0 < rho < 1.0:
+        raise argparse.ArgumentTypeError(f"RHO must lie strictly in (-1, 1), got {rho}")
+    return scale, rho
+
+
+def draw_credit_surface_error(
+    scale: float, rho: float, n_surfaces: int, seed: int
+) -> tuple[float, ...]:
+    """e = scale * z with z ~ N(0, R), R_kl = rho**|k-l|, deterministic per seed."""
+    idx = np.arange(n_surfaces)
+    corr = rho ** np.abs(idx[:, None] - idx[None, :])
+    chol = np.linalg.cholesky(corr)
+    z = np.random.default_rng(1000 + seed).standard_normal(n_surfaces)
+    return tuple(float(v) for v in scale * (chol @ z))
+
+
+def resolve_credit_surface_error(
+    args, n_surfaces: int, seed: int
+) -> tuple[tuple[float, ...] | None, dict | None]:
+    """Return (vector for EnvConfig, draw record for the payload), or (None, None)."""
+    if args.credit_surface_error is not None:
+        return tuple(args.credit_surface_error), None
+    if args.credit_surface_error_draw is not None:
+        scale, rho = args.credit_surface_error_draw
+        vector = draw_credit_surface_error(scale, rho, n_surfaces, seed)
+        return vector, {"s": scale, "rho": rho}
+    return None, None
 
 
 if __name__ == "__main__":

@@ -123,6 +123,12 @@ class EnvConfig:
     # misinformed while the true dynamics are not. 0 (default) reproduces the
     # original, uninformed-of-error credit exactly.
     credit_identification_error: float = 0.0
+    # Per-surface version of the same error: column k of the credit matrix is
+    # additionally multiplied by (1 + credit_surface_error[k]). One entry per
+    # control surface; None (default) draws nothing and changes nothing. Negative
+    # entries are allowed, so a sign-reversed belief is a valid test. The plant
+    # is never affected.
+    credit_surface_error: tuple[float, ...] | None = None
 
     # Revision knobs. All defaults reproduce the original task exactly, and no
     # knob that is at its default draws any random numbers.
@@ -175,6 +181,18 @@ class EnvConfig:
             )
         if not 0.0 < self.residual_authority <= 1.0:
             raise ValueError("residual_authority must lie in (0, 1]")
+        if self.credit_surface_error is not None:
+            n_surfaces = len(self.wing.surfaces)
+            errors = tuple(float(e) for e in self.credit_surface_error)
+            if len(errors) != n_surfaces:
+                raise ValueError(
+                    f"credit_surface_error needs one entry per control surface "
+                    f"({n_surfaces}), got {len(errors)}"
+                )
+            if not all(np.isfinite(e) for e in errors):
+                raise ValueError(f"credit_surface_error must be finite, got {errors}")
+            # Normalise to a tuple so the config stays hashable and comparable.
+            self.credit_surface_error = errors
 
 
 @dataclass(frozen=True)

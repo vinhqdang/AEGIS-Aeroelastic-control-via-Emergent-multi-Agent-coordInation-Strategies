@@ -1,0 +1,13 @@
+\begin{tabular}{lrr}
+\toprule
+Quantity & Decentralised LQG (per agent) & Feedforward policy (per agent) \\
+\midrule
+Observer state dimension & 59 & 0 (no recurrent state) \\
+Design speeds (gain-scheduling grid) & 9 & -- \\
+Stored gain + observer entries per design speed & 295 & -- \\
+Stored entries per design speed, as implemented & 4071 & -- \\
+Stored parameters, per agent & 36639 & 18050 (shared by all agents) \\
+Multiply-accumulates per step, per agent & 4071 (3835 own-channel minimum) & 17792 \\
+Interpolation ops per step (speed blending), per agent & 12213 & -- \\
+\bottomrule
+\end{tabular}

@@ -57,6 +57,13 @@ class BatchedFlutterEnv:
         self.agent_names = tuple(s.name for s in config.wing.surfaces)
         self.n_agents = len(self.agent_names)
         self.n_modes = self.model.n_modes
+        # Per-surface credit gain (1 + e_k), or None when the knob is unused, so
+        # the default path multiplies exactly as before. Column k is surface k.
+        self._credit_surface_gain = (
+            None
+            if config.credit_surface_error is None
+            else 1.0 + np.asarray(config.credit_surface_error, dtype=float)
+        )
         self.n_plant = self.model.n_states
         self._neighbors = _span_neighbors(self.n_agents)
         self.obs_dim = _LOCAL_OBS_SIZE + self._message_size()
@@ -193,9 +200,7 @@ class BatchedFlutterEnv:
         self._control_matrix[:] = self._true_control(control)
         self._gust_matrix[:] = gust
         self._force_matrix[:] = force
-        self._credit_force_matrix[:] = force * (
-            1.0 + self.config.credit_identification_error
-        )
+        self._credit_force_matrix[:] = self._credit_force(force)
 
         self._plant[:] = 0.0
         self._plant[:, 0] = np.asarray(tip_plunge, dtype=float)
@@ -232,6 +237,17 @@ class BatchedFlutterEnv:
             self._base.reset(self.n_envs)
         return self._observations()
 
+    def _credit_force(self, force: np.ndarray) -> np.ndarray:
+        """Credit belief about control influence, shape (n, n_modes, n_surfaces).
+
+        force * (1 + credit_identification_error) * (1 + credit_surface_error[k]),
+        the second factor applied per surface column. The plant never uses this.
+        """
+        believed = force * (1.0 + self.config.credit_identification_error)
+        if self._credit_surface_gain is not None:
+            believed = believed * self._credit_surface_gain
+        return believed
+
     def _true_control(self, control: np.ndarray) -> np.ndarray:
         """Control influence of the true plant, which may carry an authority mismatch.
 
@@ -256,9 +272,7 @@ class BatchedFlutterEnv:
         self._control_matrix[indices] = self._true_control(control)
         self._gust_matrix[indices] = gust
         self._force_matrix[indices] = force
-        self._credit_force_matrix[indices] = force * (
-            1.0 + self.config.credit_identification_error
-        )
+        self._credit_force_matrix[indices] = self._credit_force(force)
 
         self._plant[indices] = 0.0
         plunge = self.rng.uniform(*self.config.tip_plunge_range, size=count)

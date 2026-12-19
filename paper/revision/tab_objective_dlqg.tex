@@ -1,0 +1,10 @@
+% Footnote-ready: Objective-matched design tuned on healthy energy decay at $U/U_f\in[1.0,1.5]$ (6 speeds, 16 episodes each, seed 777000); divergent tuning conditions scored $+1.0$\,s$^{-1}$. Tuned weights: effort $8.09\times10^{2}$, rate $1.08\times10^{2}$, process noise $1.45\times10^{-6}$, measurement noise $2.08\times10^{-5}$.
+\begin{tabular}{lccccc}
+\toprule
+Controller & $U=1.05U_f$ & $U=1.25U_f$ & $U=1.45U_f$ & Healthy mean & Stabilised \\
+\midrule
+LQG, fully decentralised (default) & -5.42 & -1.07 & 0.32 & -2.05 & 5/6 \\
+LQG, decentralised, effort-reweighted for margin & -4.17 & -0.82 & 0.18 & -1.60 & 5/6 \\
+LQG, decentralised, objective-matched & -7.14 & -6.91 & 0.16 & -4.63 & 5/6 \\
+\bottomrule
+\end{tabular}

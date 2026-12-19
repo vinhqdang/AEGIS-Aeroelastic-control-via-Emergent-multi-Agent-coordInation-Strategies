@@ -24,12 +24,15 @@
 \usepackage{siunitx}
 \usepackage{algorithm}
 \usepackage{algpseudocode}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
 
 \newtheorem{proposition}{Proposition}
 \newtheorem{remark}{Remark}
 
 \newcommand{\Uf}{U_{\mathrm{f}}}
 \input{numbers}
+\providecommand{\CREDITERRRESULT}{\textbf{[TBD-crediterr]}}% REVISION-TODO remove
 
 \journal{Array}
 
@@ -37,7 +40,7 @@
 
 \begin{frontmatter}
 
-\title{Physics-Exact Credit Assignment for Multi-Agent Flutter Suppression}
+\title{Closed-Form Energy-Based Credit Assignment for Multi-Agent Reinforcement Learning Control of Distributed Flutter Suppression}
 
 \author[buv]{Quang-Vinh Dang\corref{cor1}}
 \ead{vinh.dq4@buv.edu.vn}
@@ -99,19 +102,23 @@ learning \sep credit assignment \sep decentralised control \sep exploration
 \section*{Nomenclature}
 \begin{tabular}{@{}lp{0.78\linewidth}@{}}
 $q,\dot q,\ddot q$ & modal coordinates, rates, accelerations \\
-$M,C,K$ & modal mass, damping, stiffness matrices \\
+$M_{\mathrm{s}},M_{\mathrm{a}},M$ & structural, apparent (air) and total modal mass \\
+$C(U),K(U)$ & total modal damping and stiffness, $C_{\mathrm{s}}+UC_{\mathrm{a}}$, $K_{\mathrm{s}}+U^2K_{\mathrm{a}}$ \\
 $L,x_{\mathrm{w}}$ & wake-coupling matrix and wake (Wagner lag) states \\
-$B,\delta,b_k$ & control-influence matrix, deflection vector, its $k$th column \\
-$E$ & instantaneous structural energy, $\tfrac12\dot q^\top M\dot q+\tfrac12 q^\top Kq$ \\
+$B,b_k$ & control-influence matrix and its $k$th column \\
+$\delta_k,\delta_k^{\mathrm{c}},\bar\delta_k$ & deflection, command and travel limit of surface $k$ \\
+$E,E_{\mathrm{s}}$ & mechanical energy with total mass; structural energy (used in reward normalisation and evaluation) \\
 $P_k$ & control power of agent $k$, $(\dot q^\top b_k)\delta_k$ \\
-$\lambda$ & energy decay rate, $\tfrac12\,\mathrm{d}(\log E)/\mathrm{d}t$ \\
-$D_k$ & difference reward for agent $k$ \\
+$\lambda,\bar\lambda_T$ & energy decay rate $\tfrac12\,\mathrm{d}(\log E_{\mathrm{s}})/\mathrm{d}t$ and its episode mean \\
+$D_k$ & state-conditioned difference reward of agent $k$ \\
 $U,\Uf$ & airspeed, flutter speed \\
 $N$ & number of control surfaces / agents \\
 $o_k,a_k$ & agent $k$'s local observation and normalised action \\
+$\mu_\theta,\sigma_0$ & policy mean (the control law) and initial exploration standard deviation \\
 $v_r$ & $r$th in-vacuo mode shape, giving the modal residue $v_r^\top b_k$ \\
-$\sigma$ & initial policy exploration standard deviation (normalised action units) \\
-$d,p$ & Cohen's $d$ effect size, Welch's $t$-test $p$-value \\
+$\gamma,\lambda_{\mathrm{GAE}},\zeta_k^t$ & discount, GAE parameter, temporal-difference error \\
+$\rho$ & spectral radius of the linearised closed-loop step map \\
+$g,p$ & Hedges' $g$ effect size, $p$-value \\
 \end{tabular}
 
 \section{Introduction}
@@ -142,6 +149,24 @@ happens when the effectors are commanded by separate agents that cannot see
 the whole wing, which is the question this paper answers on a specific,
 validated testbed (Figure~\ref{fig:schematic}).
 
+Why learn the control law at all, when classical synthesis is mature? With
+one controller per surface and local sensing only, the best decentralised
+linear controller is generally not computable: optimal synthesis under a
+decentralised information structure is convex only when that structure is
+quadratically invariant \cite{rotkowitz2006characterization}, which a
+wing's line of locally sensed surfaces is not, and the classical recourse
+is to design each local law separately and accept the loss
+\cite{siljak1991decentralized,bakule2008decentralized}. A learned law can be
+optimised directly within the information constraint, against the nonlinear
+plant (travel and rate limits, jammed surfaces), and against the same
+performance specification it is later judged on
+(Section~\ref{sec:reward}). Learning-based and data-driven controllers have
+been designed this way for servo and positioning systems
+\cite{zamfirache2023rlservo,hou2011mfac,roman2025homfc}. The price is the
+loss of the stability guarantees that classical synthesis provides, which
+we therefore check explicitly (Sections~\ref{sec:stability-method}
+and~\ref{sec:stability}).
+
 Posing the problem with one agent per surface makes credit assignment the
 central difficulty, and for a physical reason: every surface acts on the
 \emph{same} coupled bending--torsion mode, so a reward built from the whole
@@ -149,10 +174,13 @@ wing's response says little about which surface helped. Standard
 multi-agent reinforcement learning remedies estimate that decomposition
 statistically from returns a policy happens to collect
 \cite{sunehag2018vdn,rashid2018qmix,foerster2018coma}. Our first observation
-is that this class of plant does not require estimation at all: for a
-structural system whose energy budget is exactly additive across control
-inputs, the credit decomposition is available in closed form from the
-equations of motion themselves.
+is that this class of plant does not require that part of the estimation:
+because the control inputs enter the energy budget additively, each
+surface's share of the \emph{instantaneous} energy flow is available in
+closed form from the equations of motion. It is not a full solution to
+credit assignment -- it says nothing about the delayed consequences of an
+action, which still have to be learned -- and Section~\ref{sec:method}
+states exactly which counterfactual it covers.
 
 Our second observation is the one we would most want a practitioner to take
 away. Every mechanism we tried -- credit signals, communication schemes,
@@ -222,18 +250,41 @@ parameters online, answering a different question from ours -- robustness
 to model error at one control point, not what changes when the control
 points are separate decision-makers.
 
+Several surfaces acting on one wing is not new in itself; what has
+remained centralised is the decision-making. Zhao
+\cite{multisurface2009} studied flutter suppression of a high-aspect-ratio
+wing with multiple control surfaces; Cassaro et al.\
+\cite{distributedsurfaces2014} suppressed flutter and limit-cycle
+oscillation of a pitch--plunge section in the wind tunnel by coordinated
+actuation of five spoilers; Stanford \cite{aeroservoelastic2016}
+co-optimised a transport wing box with distributed trailing-edge surfaces
+and an LQR flutter-suppression law, using a closed-loop flutter constraint
+to relax the open-loop requirement and save structural mass. In each case
+the surfaces are coordinated by one designer-chosen law with access to the
+whole wing's state or a model of it. The most recent systematic review of
+active flutter suppression \cite{aer2026review} classifies the algorithms
+in use and lists multi-actuated, spanwise-deformable wings among the open
+problems; it does not report a multi-agent or learned decentralised
+treatment.
+
 Deep reinforcement learning has also been applied directly to flutter
-suppression \cite{stallflutter2025,circulation2023,flyingwing2022}, but
-every instance shares the same structural assumption as the classical
-literature it replaces a hand-designed gain in: one learning agent, one
-effector, one global observation. A recent follow-up to the camber-morphing
+suppression \cite{stallflutter2025,circulation2023,flyingwing2022} and to
+its neighbours: proximal policy optimisation driving aerodynamic flaps
+against long-span bridge flutter \cite{bridgeflutter2025}, Q-learning
+compared with model predictive control on a pitch--plunge apparatus
+\cite{qlearnmpc2026}, and a PPO-trained neural controller rejecting
+turbulent gusts on a vortex-lattice/finite-element flexible wing, where it
+outperformed PD and LQG designs \cite{gustdrl2026}. Every instance we found
+shares the same structural assumption as the classical literature it
+replaces a hand-designed gain in: one learning agent and one global
+observation, whether it commands one effector or several jointly. A recent follow-up to the camber-morphing
 line distills a trained single-agent controller into a transparent policy
 via Shapley additive explanations \cite{shapley2026stallflutter} -- a
 credit-assignment concept applied \emph{post hoc} to interpret an
 already-fitted network, unlike our closed-form decomposition of the reward
 several agents train against \emph{before} training begins. Shalymov et
 al.\ \cite{shalymov2020feathers} frame a wing's surface as many small
-adaptively-controlled ``feathers,'' which is multi-agent \emph{control} in
+rotating ``feathers'' governed by a speed-gradient law, which is multi-agent \emph{control} in
 the classical sense rather than separate \emph{learning} agents estimating
 from partial observability, the distinction that gives rise to the
 credit-assignment question this paper poses.
@@ -252,7 +303,38 @@ sharing one coupled physical plant -- answered with an
 energy-conserving aeroelastic plant the analogous decomposition is
 available in closed form, without fitting a mixing network to team
 return, and we validate that difference directly against a VDN-style
-baseline of our own (Section~\ref{sec:ablations}). Multi-agent RL has also
+baseline of our own and against a centralised-critic MAPPO baseline
+\cite{yu2022mappo} (Section~\ref{sec:ablations}). The same group has
+since moved to four spring-connected beams \cite{qiu2023fourbeams} and to
+moving coupled beams \cite{qiu2025qmixppg}. Table~\ref{tab:related}
+sets out, from what each paper reports, the dimensions on which these
+studies and ours differ: the plant, who decides, and where each
+actuator's share of the outcome comes from.
+
+\begin{table}[t]
+\centering
+\caption{Comparison with the closest multi-actuator and multi-agent
+vibration and flutter-control studies, restricted to what each paper
+reports in its title, abstract or (for this work) text. ``Joint'' means a
+single law or agent commanding every actuator from a common observation.}
+\label{tab:related}
+\footnotesize
+\begin{tabular}{@{}p{2.3cm}p{3.0cm}p{2.4cm}p{4.6cm}@{}}
+\toprule
+Study & Plant & Decision-makers & Per-actuator contribution \\
+\midrule
+\cite{aeroservoelastic2016} & Transport wing box, distributed TE surfaces & Joint (LQR) & Not needed: one gain from a full model \\
+\cite{distributedsurfaces2014} & Pitch--plunge section, 5 spoilers (wind tunnel) & Joint, coordinated & Not needed \\
+\cite{shalymov2020feathers} & Wing with rotating ``feathers'' & Many agents, model-based (speed gradient) & From the speed-gradient law; no learning \\
+\cite{circulation2023,stallflutter2025,flyingwing2022,gustdrl2026} & Airfoil or flexible wing & One RL agent & Not needed (single agent) \\
+\cite{qiu2022ppobeams} & Three coupled flexible beams (rig) & One PPO agent & Not needed (single agent) \\
+\cite{qiu2022vdnbeams} & Three coupled flexible beams & One agent per beam & Learned: VDN additive value factorisation fitted to team return \\
+This work & Cantilever wing, 3 (and 8) TE surfaces, local sensing & One PPO agent per surface & Closed form: $D_k=(\dot q^{\top} b_k)(\delta_k-c_k)$, Proposition~\ref{prop:diff}; delayed effects still learned \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Multi-agent RL has also
 reached distributed aerospace control at the vehicle level rather than the
 structural one: graph-based MARL coordinates large UAV swarms
 \cite{zhao2024uavswarm}, and comparable architectures coordinate UAV
@@ -324,6 +406,24 @@ if one exists in the classical or single-agent-learned literature, the
 credit-assignment argument of Section~\ref{sec:method} should carry over
 to it with no change beyond the reward's physical definition.
 
+A separate line of data-driven control relaxes the need for a model
+without learning a policy by trial and error. Model-free adaptive control
+replaces the plant by a dynamic linearisation estimated online from
+input--output data \cite{hou2011mfac,hou2013mfacbook}, and its higher-order
+variant comes with a bounded-input bounded-output closed-loop argument
+\cite{hou2013homfac}; Roman, Precup and co-workers tune higher-order
+model-free controllers by fictitious reference iterative tuning and compare
+them with active-disturbance-rejection designs on laboratory cranes
+\cite{roman2025homfc,roman2025adrc}; and reinforcement learning combined
+with metaheuristic optimisers has been compared with classical tuning on
+real-time servo position control \cite{zamfirache2023rlservo}, a combination
+surveyed in the context of optimal control in
+\cite{precup2025optimization,precup2025rlchapter}. These methods are
+single-loop and centralised in the sense that matters here: one controller
+sees the loop it closes. They do not address the decomposition question
+that arises when several controllers act on one shared mode, which is the
+question our credit signal answers.
+
 Finally, our central caution about exploration scale has direct precedent
 in general-purpose reinforcement learning
 \cite{henderson2018matters,engstrom2020implementation,andrychowicz2021what,
@@ -331,8 +431,13 @@ agarwal2021precipice,yu2022mappo}, which has repeatedly found
 implementation and hyperparameter choices dominating algorithmic novelty.
 What we add is a case in which the dominant hyperparameter is
 \emph{computable in advance} from a classical design of the same plant,
-which is not true of the hyperparameters that literature studies. No prior
-study we are aware of combines multi-agent treatment of a wing's individual
+which is not true of the hyperparameters that literature studies. To
+check novelty we searched OpenAlex on 19 December 2026 with six queries
+combining \{multi-agent, decentralised, distributed\} with
+\{reinforcement learning\} and \{flutter, aeroelastic, gust load
+alleviation\}, and screened the roughly sixty returned records by title and
+abstract; together with the review \cite{aer2026review}, this found no study
+that combines multi-agent treatment of a wing's individual
 control surfaces, a closed-form (rather than estimated) credit signal, and
 validation of the plant against a higher-fidelity solver; that combination,
 and the negative and cautionary results it surfaces, is this paper's
@@ -361,8 +466,9 @@ the structural energy $E$,
 \label{eq:objective}
 \end{equation}
 negative when the wing is being damped. Stating the objective this way
-matters later: it lets the per-agent credit and the evaluation metric be
-literally the same quantity (Section~\ref{sec:log}).
+matters later: the shared part of the training reward telescopes to it
+exactly, and the per-agent credit is each surface's share of the
+logarithmic energy rate (Section~\ref{sec:reward}).
 
 \subsection{Model}
 \label{sec:plant}
@@ -378,11 +484,22 @@ modes; aerodynamics are strip theory carrying the full Theodorsen
 non-circulatory terms \cite{theodorsen1935}, with circulatory lag realised
 by two Wagner lag states per strip \cite{jones1940}, giving
 \begin{equation}
-M \ddot q + C \dot q + K q \;=\; L\, x_{\mathrm{w}} + B \delta
-+ b_{\mathrm{g}} w_{\mathrm{g}} ,
+M \ddot q + C(U)\, \dot q + K(U)\, q \;=\; U^2 L\, x_{\mathrm{w}} + B(U)\, \delta
++ b_{\mathrm{g}}(U)\, w_{\mathrm{g}} ,
 \label{eq:eom}
 \end{equation}
-a 56-dimensional state: four modal coordinates and rates, plus two wake
+with $M = M_{\mathrm{s}} + M_{\mathrm{a}}$ the structural plus apparent
+(entrained-air) mass, $C(U) = C_{\mathrm{s}} + U C_{\mathrm{a}}$,
+$K(U) = K_{\mathrm{s}} + U^2 K_{\mathrm{a}}$, $B(U) = U^2 \hat B$, and the
+wake states obeying a linear lag equation driven by the three-quarter-chord
+downwash. Each actuator is a rate-limited first-order lag,
+\begin{equation}
+\dot\delta_k = \operatorname{sat}_{\dot{\bar\delta}_k}\!\Big(\frac{\delta_k^{\mathrm{c}} - \delta_k}{\tau_k}\Big),
+\qquad |\delta_k| \le \bar\delta_k ,
+\label{eq:actuator}
+\end{equation}
+where $\delta_k^{\mathrm{c}}$ is the command. This gives a 56-dimensional
+aeroelastic state: four modal coordinates and rates, plus two wake
 states on each of 24 strips. Full parameters are tabulated in the
 Supplemental Material (Section S3) for reproducibility. The model agrees
 with the published Goland cantilever wing \cite{goland1945} to better than
@@ -447,149 +564,301 @@ recurs twice more below as an independent check on other findings.
 \section{Method}
 \label{sec:method}
 
-Differentiating the aeroelastic energy
-$E=\tfrac12 \dot q^{\top} M \dot q + \tfrac12 q^{\top} K q$ along
-trajectories of \eqref{eq:eom} gives
+\subsection{Energy budget and the closed-form credit}
+\label{sec:credit}
+
+Let $E = \tfrac12 \dot q^{\top} M \dot q + \tfrac12 q^{\top} K_{\mathrm{s}} q$
+be the mechanical energy of the structure together with its entrained air
+($M = M_{\mathrm{s}} + M_{\mathrm{a}}$, both symmetric; $K_{\mathrm{s}}$
+symmetric). Differentiating along trajectories of \eqref{eq:eom} with
+$w_{\mathrm{g}}=0$ gives
 \begin{equation}
 \dot E
-= \underbrace{-\dot q^{\top} C \dot q}_{\text{dissipation}}
-+ \underbrace{\dot q^{\top} L x_{\mathrm{w}}}_{\text{wake exchange}}
-+ \sum_{k} \underbrace{(\dot q^{\top} b_k)\, \delta_k}_{P_k} ,
+= \underbrace{-\dot q^{\top} C(U)\, \dot q}_{\text{dissipation}}
+\;\underbrace{-\,U^2 \dot q^{\top} K_{\mathrm{a}} q}_{\text{circulatory stiffness work}}
++ \underbrace{U^2 \dot q^{\top} L\, x_{\mathrm{w}}}_{\text{wake exchange}}
++ \sum_{k=1}^{N} \underbrace{\big(\dot q^{\top} b_k(U)\big)\, \delta_k}_{P_k},
 \label{eq:budget}
 \end{equation}
-with $b_k$ the $k$th column of $B$. The final term is exactly additive
-across agents; $P_k<0$ means surface $k$ removes energy from the structure.
+with $b_k$ the $k$th column of $B$. The two aerodynamic terms in the middle
+are the energy source of flutter: they are not sign-definite, and
+$K_{\mathrm{a}}$ is not symmetric. The last term is the only one that
+depends on the deflections, and it is a sum of one term per surface;
+$P_k<0$ means that surface $k$ is removing energy at that instant.
 
-\begin{proposition}[Closed-form difference reward]
+We use the difference reward \cite{wolpert2002difference} in its
+state-conditioned form. Write $z = (q, \dot q, x_{\mathrm{w}})$ for the
+aeroelastic state and $G(z,\delta)$ for an instantaneous objective. The
+difference reward of agent $k$ compares the objective with agent $k$'s
+deflection as it is and with that deflection replaced by a default value
+$c_k$, everything else held fixed:
+$D_k(z,\delta) = G(z,\delta) - G(z,\delta_{-k}, c_k)$.
+
+\begin{proposition}[Closed-form, state-conditioned difference reward]
 \label{prop:diff}
-For a global objective whose only agent-dependent term is the control power
-in \eqref{eq:budget}, the difference reward $D_k = G(z) - G(z_{-k})$ admits
-the closed form $D_k = -P_k$. No counterfactual rollout, learned mixing
-network, or centralised critic is required to evaluate it.
+Assume (A1) that the control enters \eqref{eq:eom} only through the
+generalized force $B(U)\delta$, linearly in $\delta$ (linear flap
+derivatives, no $\dot\delta$ or $\ddot\delta$ loads); (A2) that the
+counterfactual replaces $\delta_k$ by the default $c_k$ at the same state
+$z$ and the same airspeed $U$; and (A3) that the objective is
+$G = \dot E$ from \eqref{eq:budget}. Then, for every state $z$, every
+deflection vector $\delta$, every airspeed $U$, and any coupling through
+$C$, $K_{\mathrm{a}}$ and $L$,
+\begin{equation}
+D_k(z,\delta) = \big(\dot q^{\top} b_k(U)\big)\,(\delta_k - c_k),
+\qquad
+\sum_{k=1}^{N} D_k(z,\delta) = G(z,\delta) - G(z,c),
+\label{eq:dk}
+\end{equation}
+so with the null default $c_k = 0$, $D_k = P_k$, and the credits of all
+agents add up exactly to the total control contribution with no interaction
+remainder. No counterfactual rollout, learned mixing network, or centralised
+critic is needed to evaluate them.
 \end{proposition}
 \begin{proof}
-Removing agent $k$ sets $\delta_k=0$. Every other term of \eqref{eq:budget}
-is independent of $\delta_k$, and the control-power term is a sum over
-agents, so the difference collapses to $(\dot q^{\top} b_k)\delta_k$.
+At fixed $z$, $\dot q$ is fixed, and $\ddot q$ enters \eqref{eq:budget} only
+through $\dot q^{\top} M \ddot q$, which \eqref{eq:eom} replaces by forces.
+Every term of \eqref{eq:budget} except the last is independent of
+$\delta$, and the last is linear in $\delta$ with coefficient
+$\dot q^{\top} b_k$ on $\delta_k$. $G$ is therefore affine in $\delta$, so
+replacing $\delta_k$ by $c_k$ changes it by exactly
+$(\dot q^{\top} b_k)(\delta_k - c_k)$, and the differences sum to
+$G(z,\delta) - G(z,c)$.
 \end{proof}
 
-Projecting onto the in-vacuo modes keeps the separation in agent \emph{and}
-mode: agent $k$'s contribution to mode $r$ is $\dot\eta_r (v_r^{\top}
-b_k)\delta_k$, where the modal residue $v_r^{\top} b_k$ decides whether a
-surface damps or excites that mode and whose sign inverts under control
-reversal -- the quantity Section~\ref{sec:credit-sensitivity} stress-tests
-against identification error.
-
-Used directly, $-P_k$ fails instructively: it is maximised by having energy
-available to extract, so an agent is rewarded for \emph{sustaining} the
-oscillation. Policies trained on it held the wing at a bounded but undamped
-amplitude, scoring $+0.265\,\mathrm{s}^{-1}$ against $-0.06$ for a
-hand-tuned collocated damper -- reward hacking, not myopia. Dividing
-\eqref{eq:budget} by $E$ repairs it,
+Three points bound what Proposition~\ref{prop:diff} does and does not
+claim. First, it holds at every state and every point in the envelope
+because the coupling terms do not depend on $\delta$ at a fixed state;
+the coupled dynamics enter only through the state itself, which every agent
+then sees on the next step. Second, the energy matters: the identity holds
+for $E$ with the total mass $M$. Our implementation normalises the reward
+and evaluates performance with the structural energy
+$E_{\mathrm{s}} = \tfrac12 \dot q^{\top} M_{\mathrm{s}} \dot q
++ \tfrac12 q^{\top} K_{\mathrm{s}} q$, for which the exact sensitivity of
+$\dot E_{\mathrm{s}}$ to $\delta_k$ is
+$\dot q^{\top} M_{\mathrm{s}} M^{-1} b_k$ rather than $\dot q^{\top} b_k$.
+The apparent mass is 4--10\,\% of the structural mass on this wing (the
+eigenvalues of $M_{\mathrm{s}}^{-1} M_{\mathrm{a}}$), and along the
+critical mode at $1.05$--$1.45\,\Uf$ the two credits have the same sign in
+\SI{99.6}{\percent} of phases and differ by a median of \SI{9}{\percent} in
+magnitude; $P_k$ is therefore exact for $E$ and a close surrogate for the
+structural energy used in the reward normalisation and the evaluation.
+Third, the proposition is instantaneous. A trajectory-level difference
+reward compares returns of the factual trajectory with one in which agent
+$k$ holds $\delta_k = c_k$ from time $t$ onwards. The two trajectories
+start from the same state and diverge at a rate bounded by the forcing
+$b_k \delta_k$, so over one control interval
 \begin{equation}
-\frac{\mathrm{d}}{\mathrm{d}t}\log E
-= \frac{-\dot q^{\top} C \dot q + \dot q^{\top} L x_{\mathrm{w}} + \sum_k P_k}{E},
-\qquad
-r_k = -\frac{P_k}{E + \varepsilon},
-\label{eq:logcredit}
+\int_t^{t+\Delta t} \Big[\dot E(s) - \dot E^{(-k)}(s)\Big]\,\mathrm{d}s
+= \int_t^{t+\Delta t} P_k(s)\,\mathrm{d}s + O(\Delta t^2),
+\label{eq:onestep}
 \end{equation}
+because every shared term in \eqref{eq:budget} is Lipschitz in the state.
+Over longer horizons the trajectories separate through the coupled modes and
+the other agents' responses, and $P_k$ no longer measures agent $k$'s
+contribution to the return. The closed form is exact for the instantaneous
+energy flow and myopic about its consequences; Section~\ref{sec:reward}
+supplies the long-horizon part with a shared term.
+
+Projecting onto the in-vacuo modes keeps the separation in agent \emph{and}
+mode: agent $k$'s contribution to mode $r$ is
+$\dot\eta_r (v_r^{\top} b_k)\delta_k$, where the sign of the modal residue
+$v_r^{\top} b_k$ decides whether the surface damps or excites that mode,
+and inverts under control reversal -- the quantity
+Section~\ref{sec:credit-sensitivity} stress-tests against identification
+error. The credit needs $b_k(U)$, i.e.\ a model of the control influence;
+it needs nothing about $C$, $K_{\mathrm{a}}$, $L$ or the wake.
+
+\subsection{Design problem and its reinforcement-learning surrogate}
+\label{sec:reward}
 \label{sec:log}
-and because $E$ is a shared scalar the decomposition survives division
-exactly, so Proposition~\ref{prop:diff} carries over to the log-decay rate:
-scale invariant, and coinciding with the evaluated objective
-\eqref{eq:objective}. Making this change inverted the sign of the outcome,
-from $+0.265$ to $-0.291\,\mathrm{s}^{-1}$, with training divergence
-falling from \SI{0.8}{\percent} to \SI{0.0}{\percent}.
 
-\begin{remark}
-The exact signal remains myopic: cross-mode coupling through $C$ and the
-wake means an agent may have to inject energy into one mode so another can
-extract more from the coupled pair. We add potential-based shaping
-\cite{ng1999shaping} on $\log E$, with a shaping discount of one rather
-than the RL discount -- a discount below one leaves a constant negative
-leakage reward once the wing is damped ($-6.91$ per step, $-977$ over an
-episode for a perfect controller), which an invariance theorem cannot
-excuse if it ranks a ringing wing above a damped one.
-\end{remark}
-
-We use shared-parameter multi-agent PPO
-\cite{schulman2017ppo,yu2022mappo} with generalised advantage estimation
-\cite{schulman2016gae} and per-agent advantages, on-policy because the
-plant is cheap to simulate and the per-agent credit is recomputed exactly
-at every step rather than replayed. Writing $\pi_\theta$ for the shared
-policy and $V_\phi$ for its value head, agent $k$'s advantage is estimated
-from its own reward stream $r_k$ by
+The performance specification is an optimisation problem over decentralised
+control laws. Let $\Pi_{\mathrm{dec}}$ be the set of laws in which surface
+$k$'s command depends only on its own observation history,
+$\delta_k^{\mathrm{c}}(t) = \bar\delta_k\,\pi_k(o_k(t))$. Over the
+distribution $\mathcal{D}$ of flight conditions $U \in [\Uf, 1.5\Uf]$,
+initial deformations and surface jams used for training, we seek
 \begin{equation}
-\hat A_k^t = \sum_{l=0}^{T-t-1} (\gamma\lambda)^l\, \delta_k^{t+l},
+\min_{\pi \in \Pi_{\mathrm{dec}}}\;
+\mathbb{E}_{\mathcal{D}}\big[\bar\lambda_T\big]
+\quad\text{s.t.}\quad
+\eqref{eq:eom},\ \eqref{eq:actuator},\
+\Pr\big[\,|w_{\mathrm{tip}}(t)| > w_{\max}\,\big] = 0,
 \qquad
-\delta_k^t = r_k^t + \gamma V_\phi(s^{t+1}) - V_\phi(s^t),
+\bar\lambda_T = \frac{1}{2T}\log\frac{E_{\mathrm{s}}(T)}{E_{\mathrm{s}}(0)}
+= \frac{1}{T}\int_0^T \lambda\,\mathrm{d}t ,
+\label{eq:design}
+\end{equation}
+with $\lambda$ the decay rate \eqref{eq:objective}, $T = \SI{2}{\second}$,
+and $w_{\max} = \SI{0.9}{\metre}$ the tip excursion at which an episode is
+declared divergent. In evaluation, $\bar\lambda_T$ is estimated as half the
+least-squares slope of $\log E_{\mathrm{s}}(t)$ over the episode, which
+equals the endpoint expression for an exponential envelope and is less
+sensitive to the phase at which the episode ends. The evaluation in Section~\ref{sec:design} reports
+exactly these quantities: $\bar\lambda_T$ per condition (the specification
+$\bar\lambda_T < 0$), the divergence fraction (the safety constraint), and
+the RMS deflection (actuation cost).
+
+The per-agent reward used to solve \eqref{eq:design} by reinforcement
+learning is
+\begin{equation}
+r_k^t = \underbrace{-\frac{P_k^t}{E_{\mathrm{s}}^t + \varepsilon}}_{\text{closed-form credit}}
++ w\,\frac{\Phi^{t+1}-\Phi^{t}}{\Delta t}
+- c_{\mathrm{e}}\Big(\frac{\delta_k^t}{\bar\delta_k}\Big)^{2}
+- c_{\mathrm{r}}\Big(\frac{\delta_k^t-\delta_k^{t-1}}{\dot{\bar\delta}_k\,\Delta t}\Big)^{2}
+- c_{\mathrm{d}}\,\mathbb{1}[\text{diverged}],
+\qquad
+\Phi = -\log\frac{E_{\mathrm{s}}+\varepsilon}{E_{\mathrm{ref}}},
+\label{eq:reward}
+\end{equation}
+with $w=1$, $c_{\mathrm{e}} = 0.02$, $c_{\mathrm{r}} = 0.01$,
+$c_{\mathrm{d}} = 20$, $\Delta t = \SI{5}{\milli\second}$, and a floor
+$\varepsilon = 10^{-3}E_{\mathrm{ref}}$. Dividing the credit by the energy is
+what makes it usable: $-P_k$ alone is maximised by having energy available to
+extract, so an agent is rewarded for \emph{sustaining} the oscillation, and
+policies trained on it held the wing at a bounded but undamped amplitude.
+Because $E$ is a scalar shared by all agents, the decomposition of
+Proposition~\ref{prop:diff} survives the division: the shared terms of
+\eqref{eq:budget} still cancel in every agent's difference, and the credit is
+agent $k$'s contribution to the logarithmic energy rate. The shaping term is
+potential-based \cite{ng1999shaping} with a shaping discount of one, so it
+telescopes:
+\begin{equation}
+\sum_{t=0}^{T/\Delta t-1} \frac{\Phi^{t+1}-\Phi^{t}}{\Delta t}
+= \frac{\Phi^{T}-\Phi^{0}}{\Delta t}
+= -\frac{1}{\Delta t}\log\frac{E_{\mathrm{s}}(T)+\varepsilon}{E_{\mathrm{s}}(0)+\varepsilon}
+\;\approx\; -\frac{2T}{\Delta t}\,\bar\lambda_T ,
+\label{eq:telescope}
+\end{equation}
+with equality when $\varepsilon \ll E_{\mathrm{s}}$. The shared term's
+undiscounted return is therefore the objective of \eqref{eq:design}, up to a
+positive constant; the penalty terms relax the actuation cost and the
+safety constraint with fixed multipliers. (A shaping discount below one, as
+in the standard invariance theorem, leaves a constant negative reward once
+the wing is damped -- $-6.91$ per step on this plant -- which would rank a
+ringing wing above a damped one.) The two parts of \eqref{eq:reward} are
+complementary: the credit tells each agent, exactly and per step, how much
+energy its own surface removed; the shaping term carries the shared,
+long-horizon objective that \eqref{eq:onestep} shows the credit cannot.
+Section~\ref{sec:ablations} measures each part alone and together. PPO
+discounts with $\gamma = 0.995$, about a one-second horizon, so in
+training the telescoping holds over a moving one-second window rather than
+the whole episode.
+
+The classical baselines solve a different problem: an LQ cost
+$\int (z^{\top} Q z + \delta^{\top} R \delta)\,\mathrm{d}t$ with fixed weights,
+not \eqref{eq:design}. Section~\ref{sec:objective-dlqg} therefore adds a
+decentralised LQG whose weights are tuned to minimise the objective of
+\eqref{eq:design} on the training distribution, so that the learned and
+classical laws are compared on the same specification.
+
+\subsection{Control law and training}
+\label{sec:law}
+
+Every agent runs the same network with shared parameters $\theta$ and a
+one-hot agent identity $e_k$:
+\begin{equation}
+\delta_k^{\mathrm{c}}(t) = \bar\delta_k\,
+\operatorname{clip}_{[-1,1]}\!\big(\mu_\theta(o_k(t), e_k)\big),
+\qquad
+\mu_\theta(o,e) = \tanh\!\big(w_3^{\top} \tanh(W_2 \tanh(W_1 [o; e] + b_1) + b_2) + b_3\big),
+\label{eq:law}
+\end{equation}
+with two hidden layers of 128 units. The observation $o_k \in \mathbb{R}^7$
+holds the station's forward and aft accelerations, local plunge rate,
+twist and twist rate, the surface's own normalised deflection, and the
+normalised airspeed. In the residual variant the command is
+$\bar\delta_k\operatorname{clip}(u_k^{\mathrm{dLQG}} + 0.3\,\mu_\theta)$,
+with $u_k^{\mathrm{dLQG}}$ the decentralised LQG law of
+Section~\ref{sec:design}. During training the action is sampled from
+$\mathcal{N}(\mu_\theta, \sigma^2)$ with a learned, state-independent
+$\sigma$ shared across agents whose initial value $\sigma_0$ is the quantity
+swept in Section~\ref{sec:exploration}; evaluation uses the mean
+\eqref{eq:law}. The final layer is scaled by $0.01$ at initialisation so a
+fresh policy is close to a no-op, which makes the residual variant
+well-posed from the first update.
+
+The parameters $\theta$ are computed by shared-parameter multi-agent PPO
+\cite{schulman2017ppo,yu2022mappo} with generalised advantage estimation
+\cite{schulman2016gae}, applied to \eqref{eq:reward}. With $V_\phi$ the
+value head, agent $k$'s advantage is computed from its own reward stream,
+\begin{equation}
+\hat A_k^t = \sum_{l=0}^{T_{\mathrm{r}}-t-1} (\gamma\lambda_{\mathrm{GAE}})^l\, \zeta_k^{t+l},
+\qquad
+\zeta_k^t = r_k^t + \gamma V_\phi(s^{t+1}) - V_\phi(s^t),
 \label{eq:gae}
 \end{equation}
-sharing the centralised value baseline $V_\phi$ across agents while keeping
-the advantage itself, and hence the credit each agent trains on, per-agent
-and exact -- the estimated part of standard multi-agent PPO is variance
-reduction, not the credit assignment Proposition~\ref{prop:diff} already
-resolved in closed form. Parameters update on the clipped surrogate
+with rollout length $T_{\mathrm{r}}$ and $\lambda_{\mathrm{GAE}} = 0.95$, so
+the value function reduces variance while the credit each agent trains on
+stays its own. Parameters are updated on the clipped surrogate
 \begin{equation}
 \mathcal{L}(\theta) = \mathbb{E}_{k,t}\Big[
 \min\big(\rho_k^t(\theta)\, \hat A_k^t,\;
 \operatorname{clip}(\rho_k^t(\theta), 1{-}\epsilon, 1{+}\epsilon)\, \hat A_k^t\big)
 \Big],
+\qquad
+\rho_k^t(\theta) = \frac{\pi_\theta(a_k^t \mid o_k^t)}{\pi_{\theta_{\mathrm{old}}}(a_k^t \mid o_k^t)},
 \label{eq:ppo}
 \end{equation}
-\begin{equation}
-\rho_k^t(\theta) = \frac{\pi_\theta(a_k^t \mid o_k^t)}{\pi_{\theta_{\mathrm{old}}}(a_k^t \mid o_k^t)},
-\label{eq:ppo-ratio}
-\end{equation}
-summed with the usual value-function and entropy terms. Updates run on
-sequences of consecutive steps with a detached stored hidden state; sampling
-shuffled individual timesteps, as we did initially, gives a recurrent
-encoder no temporal gradient at all \cite{hausknecht2015drqn} -- one
-illustrative run under the old sampler reached $-0.213\,\mathrm{s}^{-1}$
-against $-0.566\pm0.123$ for the same variant under the sequence-based
-sampler used everywhere else. Algorithm~\ref{alg:mocca} summarises one
-full update; hyperparameters and network architecture (the trunk, an
-optional recurrent phasor encoder, optional spanwise-line consensus, and
-an optional phase-locked action head -- the mechanisms ablated in
-Section~\ref{sec:ablations} under the names \texttt{recurrent\_only},
-\texttt{mocca\_nohead}/\texttt{mocca}, and \texttt{comm\_raw}) are given in
-the Supplemental Material (Section S1) to stay within the journal's
-length guidance.
+with $\epsilon = 0.2$, summed with value-function and entropy terms.
+Updates run on sequences of consecutive steps with a detached stored hidden
+state, because sampling shuffled single timesteps gives a recurrent encoder
+no temporal gradient \cite{hausknecht2015drqn}. Algorithm~\ref{alg:mocca}
+lists one update with the equation each step implements; the remaining
+hyperparameters and the optional recurrent, consensus and phase-locked
+modules ablated in Section~\ref{sec:ablations} (\texttt{recurrent\_only},
+\texttt{mocca\_nohead}, \texttt{mocca}, \texttt{comm\_raw}) are given in the
+Supplemental Material (Section S1).
 
 \begin{algorithm}[t]
-\caption{Training with the blended (exact-plus-shaping) credit}
+\caption{One training update for problem \eqref{eq:design} with reward \eqref{eq:reward}}
 \label{alg:mocca}
 \begin{algorithmic}[1]
-\State Assemble $M,C,K,L,B$ at the sampled airspeed; small-gain init of the
-action head
-\For{each update}
-  \State Ease the task distribution by the curriculum fraction
-  \For{$t=1,\dots,T$}
-    \State Each agent $k$ acts on its own $o_k^t$; step the coupled plant and
-    actuators
-    \State $P_k^t \gets (\dot q^\top b_k)\,\delta_k^t$
-    \Comment{closed form, Proposition~\ref{prop:diff}}
-    \State $r_k^t \gets -P_k^t/(E^t+\varepsilon)
-      + w\,[\Phi^{t+1}-\Phi^{t}]/\Delta t$
-    \Comment{$\Phi=-\log\frac{E+\varepsilon}{E_{\mathrm{ref}}}$}
-  \EndFor
-  \State Compute per-agent GAE advantages \eqref{eq:gae}
-  \For{each epoch, each minibatch of \emph{sequences}}
-    \State Unroll $L_{\mathrm{bptt}}$ steps from a detached hidden state; zero it
-    where an episode ended
-    \State Update on the clipped objective \eqref{eq:ppo} plus value loss
-    minus entropy bonus
-  \EndFor
+\State Sample $U$, initial deformation and jam from $\mathcal{D}$ for each of
+128 parallel episodes; assemble $M, C(U), K(U), L, B(U)$ of \eqref{eq:eom}
+\For{$t=1,\dots,T_{\mathrm{r}}$}
+  \State Each agent $k$ samples $a_k^t \sim \mathcal{N}(\mu_\theta(o_k^t,e_k),\sigma^2)$
+  \Comment{law \eqref{eq:law}}
+  \State Integrate \eqref{eq:eom}--\eqref{eq:actuator} over $\Delta t$ (RK4, 5 substeps)
+  \State $P_k^t \gets (\dot q^\top b_k)\,\delta_k^t$
+  \Comment{Proposition~\ref{prop:diff}, \eqref{eq:dk}}
+  \State $r_k^t \gets$ credit $+$ shaping $-$ penalties
+  \Comment{\eqref{eq:reward}}
+\EndFor
+\State Compute per-agent advantages $\hat A_k^t$
+\Comment{\eqref{eq:gae}}
+\For{4 epochs, 4 minibatches of 32-step \emph{sequences}}
+  \State Unroll from a detached hidden state, zeroed where an episode ended
+  \State Gradient step on \eqref{eq:ppo} $+$ value loss $-$ entropy bonus
 \EndFor
 \end{algorithmic}
 \end{algorithm}
 
-Every head's final layer is scaled by $0.01$ at
-initialisation so a fresh policy is close to a no-op, which is what makes
-the residual variants of Section~\ref{sec:results} well-posed from the
-first update. Actions are Gaussian with a learned, state-independent
-log-standard-deviation shared across agents -- the quantity swept in
-Section~\ref{sec:exploration}.
+\subsection{Closed-loop stability}
+\label{sec:stability-method}
+
+A learned law has no stability guarantee by construction. As in
+data-driven and learning-based control generally
+\cite{precup2025optimization,brunke2022safelearning}, any statement about
+stability rests on a model of the plant; here one is available, so we use it
+to check the trained law after the fact. With the policy mean
+\eqref{eq:law} in the loop, the closed loop is a discrete-time map
+$\xi^{t+1} = F(\xi^t)$ on $\xi = (z, \delta)$, which we linearise
+numerically about the rest state by central differences of the full
+simulation step (RK4 substeps, actuator lag, observation model). The
+learned law is locally exponentially stable at airspeed $U$ if the
+spectral radius of the Jacobian satisfies $\rho(\partial F/\partial \xi) < 1$,
+and $\sigma = \ln\rho/\Delta t$ is then the slowest closed-loop decay rate,
+the small-signal counterpart of $\lambda$. We report two local margins:
+the interval of output gains $\alpha$ for which the law
+$\alpha\,\mu_\theta$ remains stable, and the control-authority margin, the
+largest reduction of the true control influence $B$ the loop tolerates,
+defined exactly as for the decentralised LQG in
+Section~\ref{sec:robust-baseline}. These are small-signal results; they
+exclude saturation and rate limits and do not certify the nonlinear closed
+loop, for which the divergence rates of Section~\ref{sec:design} remain the
+evidence.
 
 \section{Experimental evaluation}
 \label{sec:design}
@@ -850,26 +1119,86 @@ than every algorithmic choice we made, and it is cheap to check.
 \subsection{Sensitivity to control-influence identification error}
 \label{sec:credit-sensitivity}
 
-The credit signal's sign is decided by the modal residue $v_r^{\top} b_k$,
-free in simulation but requiring an identified control-influence estimate
-on hardware; a wrong sign rewards a surface for exciting a mode rather
-than damping it. Modelling identification error as an independent relative
-perturbation on each entry of $B$, the most fragile surface--mode pairing
-flips sign at just \SI{11}{\percent} relative error, essentially
-speed-invariant across the flight envelope; every other entry tolerates
-more, up to entries that do not flip within $\pm100\,\%$ error at all
-(full per-entry results in the Supplemental Material, Section S6). Under a
-\emph{uniform} per-surface scale error instead, every sign flips
-simultaneously only at $-100\,\%$ (classical control reversal); the
-plant's own $+90\,\%$ UVLM control-authority overestimate
-(Section~\ref{sec:sharpy}) moves the assumed value \emph{away} from that
-boundary, a safety factor of roughly $2$--$3\times$ in the direction that
-already occurred. Retraining with the credit signal's belief about control
-authority perturbed by a uniform $\pm\SI{60}{\percent}$ (three seeds) does
-not collapse performance or reverse its sign in either direction
-(Supplemental Material, Section S6): moderate uniform identification error
-degrades gracefully rather than catastrophically, though we have not
-tested past the $-100\,\%$ reversal boundary itself.
+The credit signal $D_k$ of Eq.~\eqref{eq:dk} needs the control-influence
+columns $b_k(U)$. In simulation they are exact; on hardware they would be
+identified, for example from control-surface frequency-response tests on top
+of a ground vibration test, and an error in them could score a surface for
+exciting the flutter mode rather than damping it. The original submission
+summarised this with a single figure (``the most fragile pairing flips sign
+at \SI{11}{\percent} relative error'') and described it incorrectly: that
+number is the ratio of the smallest modal residue $|v_r^{\top}b_k|$ to the
+largest residue in the same modal row (mode~2, the first torsion mode, and
+the mid-span aileron), i.e.\ the noise level, relative to that row's
+largest residue, at which additive noise would reach the residue's
+magnitude. It is not a per-entry relative error on $B$. We replace it with
+the analysis below, which models the error on $B$ itself, considers
+structured and correlated errors, and separates two quantities that the
+original figure conflated.
+
+\paragraph{Error models} With $s$ the relative error magnitude and $z$
+standard normal, we perturb $B$ (i)~entry-wise, $B_{ik}(1+s z_{ik})$;
+(ii)~per surface, $b_k(1+s z_k)$ with $\operatorname{corr}(z_k,z_l)=
+\rho^{|k-l|}$, $\rho\in\{0,0.5,0.9\}$, the effect of a wrong surface
+effectiveness that may be correlated along the span; (iii)~per modal row,
+a wrong modal force; (iv)~by a rank-one matrix $s\,\|B\|_F(nm)^{-1/2}uv^{\top}$
+correlated across modes and surfaces; and (v)~physically, by perturbing
+each surface's hinge angle and recomputing its column of $B$ from the
+thin-airfoil flap derivatives and the model's own strip weights. Each
+setting uses $10^4$ draws with common random numbers across $s$.
+
+\paragraph{Two measures} The first is the error level $s^{*}$ at which the
+probability that \emph{any} of the $n_{\mathrm{modes}}\times N$ residues
+changes sign reaches \SI{5}{\percent}. It is very small for most models --
+\SI{1.8}{\percent} for entry-wise and row errors, \SI{1.2}{\percent} for the
+rank-one error and \SI{0.8}{\percent} for hinge-angle error -- because some
+residues are near-cancellations of several entries of $B$; only per-surface
+effectiveness errors, which cannot flip a residue unless $1+sz_k<0$, need
+$s^{*}=45$--\SI{53}{\percent} (Supplemental Material, Section S6). But a sign
+flip on a residue that carries little of the motion barely changes the
+credit. The second measure therefore weights by what the agents are actually
+paid for: along the least-stable open-loop mode at 72 phases, the
+energy-weighted misattribution
+\begin{equation}
+m = \frac{\sum_{t,k} |\hat D_k^t|\,\mathbb{1}\big[\operatorname{sign}\hat D_k^t \ne
+\operatorname{sign}D_k^t\big]}{\sum_{t,k}|\hat D_k^t|}
+\label{eq:misattribution}
+\end{equation}
+is the fraction of credit assigned with the wrong sign when $\hat b_k$
+replaces $b_k$. Table~\ref{tab:credit-misattribution} reports the error
+level $s^{**}$ at which the mean of $m$ reaches \SI{5}{\percent}. It is
+about \SI{60}{\percent} for every model except the rank-one error
+(63--\SI{72}{\percent}) and the hinge-angle error, which never reaches it
+within $s\le 1$; at $s=0.3$ the mean misattribution is below
+\SI{1.5}{\percent} for every model and the 95th percentile is below
+\SI{8}{\percent} (rank-one) and \SI{1}{\percent} (all others). The ranking
+inverts relative to $s^{*}$: the hinge-angle error flips residues most
+easily but only those that carry little credit.
+
+\begin{table}[t]
+\centering
+\caption{Credit misattribution under structured identification error.
+$s^{**}$: relative error at which the mean energy-weighted misattribution
+$\bar m$ (Eq.~\ref{eq:misattribution}) along the least-stable open-loop mode
+reaches \SI{5}{\percent}; $\bar m$ at two error levels. $10^4$ draws per
+setting. Sign-flip thresholds $s^*$ for the same models are in the
+Supplemental Material, Section S6.}
+\label{tab:credit-misattribution}
+\footnotesize
+\input{revision/tab_credit_misattribution.tex}
+\end{table}
+
+\paragraph{Retraining under structured error} The open-loop measure says
+how wrong the credit is, not what the learner does with it. We therefore
+retrained the blended-credit agents with the credit computed from a wrong,
+spatially correlated per-surface effectiveness, $\hat b_k=b_k(1+e_k)$ with
+$e=sz$, $\rho=0.5$, a fresh draw per seed, at $s=0.3$ and $s=0.6$ (ten seeds
+each), while the plant itself was unchanged. \CREDITERRRESULT{} The
+authority-corrected retraining of Section~\ref{sec:authority} is the
+complementary test, in which the plant's authority, not the credit's belief
+about it, is changed. These results bound the credit's sensitivity on this
+model only; a hardware implementation would still need its control-influence
+estimate validated, and we have not studied a credit signal that adapts that
+estimate online.
 
 \section{Discussion and conclusion}
 \label{sec:discussion}
