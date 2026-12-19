@@ -186,6 +186,7 @@ def _run_one(variant: Variant, seed: int, args, outdir: Path) -> None:
         from aegis.physics.wing import goland_with_surfaces
 
         task["wing"] = goland_with_surfaces(args.surfaces)
+    task["control_authority_scale"] = args.authority_scale
     train_config = EnvConfig(
         reward_mode=variant.reward_mode,
         comm_mode=variant.comm_mode,
@@ -232,6 +233,7 @@ def _run_one(variant: Variant, seed: int, args, outdir: Path) -> None:
         residual_authority=variant.residual_authority,
         speed_ratio_range=(1.0, 1.5),
         episode_duration=2.0,
+        control_authority_scale=args.authority_scale,
         **({"wing": task["wing"]} if args.surfaces else {}),
     )
     controller = LearnedController(trainer.policy, trainer.device)
@@ -256,6 +258,7 @@ def _run_one(variant: Variant, seed: int, args, outdir: Path) -> None:
         # Recorded so analyses do not have to infer the exploration scale from
         # the output directory. It turned out to be the dominant hyperparameter.
         "initial_sigma": float(np.exp(args.log_std)),
+        "control_authority_scale": args.authority_scale,
         "entropy_coefficient": args.entropy,
         "train_seconds": elapsed,
         "log": log.as_dict(),
@@ -308,6 +311,11 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--easy", action="store_true",
         help="train on the single easiest condition (capability probe)",
+    )
+    parser.add_argument(
+        "--authority-scale", type=float, default=1.0,
+        help="scale on the control-influence matrix for training and evaluation "
+        "(1.0 keeps the nominal plant); recorded in the output payload",
     )
     parser.add_argument("--outdir", default="runs")
     return parser.parse_args()

@@ -46,7 +46,11 @@ class BatchedFlutterEnv:
         # replaced mid-comparison and controllers would face different work.
         self.auto_reset = auto_reset
         self.n_envs = n_envs
-        self.model = AeroelasticModel(config.wing, config.density)
+        self.model = AeroelasticModel(
+            config.wing,
+            config.density,
+            control_authority_scale=config.control_authority_scale,
+        )
         self.scales = NormalizationScales.derive(self.model, config.reference_tip_plunge)
         self.flutter_speed = self.model.flutter_point().airspeed
 
@@ -66,6 +70,12 @@ class BatchedFlutterEnv:
         self._tau = np.asarray([s.actuator_tau for s in config.wing.surfaces])
         self._travel = np.asarray([s.max_deflection for s in config.wing.surfaces])
         self._max_rate = np.asarray([s.max_rate for s in config.wing.surfaces])
+        # Actuator knobs act on the true actuator only; the controllers' design
+        # models keep the nominal values.
+        if config.actuator_tau_scale != 1.0:
+            self._tau = self._tau * config.actuator_tau_scale
+        if config.actuator_rate_scale != 1.0:
+            self._max_rate = self._max_rate * config.actuator_rate_scale
 
         self.control_dt = config.control_dt
         self.substeps = config.substeps
@@ -180,7 +190,7 @@ class BatchedFlutterEnv:
         self._airspeed[:] = speeds
         a, control, gust, force = self.model.batch_state_space(speeds)
         self._a_matrix[:] = a
-        self._control_matrix[:] = control
+        self._control_matrix[:] = self._true_control(control)
         self._gust_matrix[:] = gust
         self._force_matrix[:] = force
         self._credit_force_matrix[:] = force * (
@@ -222,6 +232,16 @@ class BatchedFlutterEnv:
             self._base.reset(self.n_envs)
         return self._observations()
 
+    def _true_control(self, control: np.ndarray) -> np.ndarray:
+        """Control influence of the true plant, which may carry an authority mismatch.
+
+        Only the dynamics use this. ``_credit_force_matrix`` and the controllers'
+        design models are deliberately left at the nominal value.
+        """
+        if self.config.plant_authority_mismatch == 1.0:
+            return control
+        return control * self.config.plant_authority_mismatch
+
     def _reset_subset(self, indices: np.ndarray) -> None:
         if indices.size == 0:
             return
@@ -233,7 +253,7 @@ class BatchedFlutterEnv:
 
         a, control, gust, force = self.model.batch_state_space(speeds)
         self._a_matrix[indices] = a
-        self._control_matrix[indices] = control
+        self._control_matrix[indices] = self._true_control(control)
         self._gust_matrix[indices] = gust
         self._force_matrix[indices] = force
         self._credit_force_matrix[indices] = force * (
@@ -424,6 +444,16 @@ class BatchedFlutterEnv:
             ],
             axis=-1,
         )
+        if self.config.sensor_noise_std > 0.0:
+            # Noise touches only the five measured channels, before messages are
+            # built, so neighbours receive the noisy readings a real sensor would
+            # give. With the default std of 0 no random numbers are drawn.
+            noise = self.rng.normal(
+                0.0,
+                self.config.sensor_noise_std,
+                size=(self.n_envs, self.n_agents, 5),
+            )
+            local[..., :5] += noise
         observation = np.concatenate([local, self._messages(local)], axis=-1).astype(
             np.float32
         )

@@ -88,17 +88,33 @@ class FlutterPoint:
 class AeroelasticModel:
     """Speed-parameterised modal aeroelastic model of a wing with control surfaces."""
 
-    def __init__(self, wing: WingProperties, density: float = SEA_LEVEL_DENSITY):
+    def __init__(
+        self,
+        wing: WingProperties,
+        density: float = SEA_LEVEL_DENSITY,
+        control_authority_scale: float = 1.0,
+    ):
         if density <= 0:
             raise ValueError(f"density must be positive, got {density}")
+        if control_authority_scale <= 0:
+            raise ValueError(
+                "control_authority_scale must be positive, "
+                f"got {control_authority_scale}"
+            )
         self.wing = wing
         self.density = density
+        self.control_authority_scale = float(control_authority_scale)
 
         self._strip_centers, self._strip_widths = _strip_grid(wing)
         self._plunge_rows, self._twist_rows = self._modal_rows()
         self._assemble_structural()
         self._assemble_aerodynamic()
         self._assemble_control()
+        if self.control_authority_scale != 1.0:
+            # Scaling the unit control columns here, rather than at each consumer,
+            # keeps every downstream quantity (state space, batched state space,
+            # control influence, modal residues, classical synthesis) consistent.
+            self._control_unit = self._control_unit * self.control_authority_scale
 
     # ------------------------------------------------------------------ sizes
     @property

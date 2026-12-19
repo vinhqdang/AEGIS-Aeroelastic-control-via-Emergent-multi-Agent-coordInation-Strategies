@@ -124,7 +124,37 @@ class EnvConfig:
     # original, uninformed-of-error credit exactly.
     credit_identification_error: float = 0.0
 
+    # Revision knobs. All defaults reproduce the original task exactly, and no
+    # knob that is at its default draws any random numbers.
+    #
+    # Scales the control-influence matrix of the model that everyone uses: the
+    # true plant, the credit signal and any base controller. Models a plant whose
+    # flap effectiveness has been corrected (e.g. to a UVLM value).
+    control_authority_scale: float = 1.0
+    # Scales ONLY the true plant's control influence (``_control_matrix`` in the
+    # dynamics). The credit signal's belief and every controller's design model
+    # are unchanged. Models effectiveness uncertainty at evaluation time.
+    plant_authority_mismatch: float = 1.0
+    # Additive zero-mean Gaussian noise, in normalised observation units, on the
+    # five measured local channels (forward accel, aft accel, plunge rate, twist,
+    # twist rate) of every agent's observation.
+    sensor_noise_std: float = 0.0
+    # Multipliers on the true actuator time constant and max deflection rate.
+    actuator_tau_scale: float = 1.0
+    actuator_rate_scale: float = 1.0
+
     def __post_init__(self) -> None:
+        for name in (
+            "control_authority_scale",
+            "plant_authority_mismatch",
+            "actuator_tau_scale",
+            "actuator_rate_scale",
+        ):
+            value = getattr(self, name)
+            if not value > 0.0:
+                raise ValueError(f"{name} must be positive, got {value}")
+        if self.sensor_noise_std < 0.0:
+            raise ValueError(f"sensor_noise_std must be non-negative, got {self.sensor_noise_std}")
         if self.comm_mode not in COMM_MODES:
             raise ValueError(f"comm_mode must be one of {COMM_MODES}, got {self.comm_mode}")
         if self.reward_mode not in REWARD_MODES:
@@ -198,7 +228,11 @@ class FlutterSuppressionEnv(ParallelEnv):
 
     def __init__(self, config: EnvConfig | None = None):
         self.config = config if config is not None else EnvConfig()
-        self.model = AeroelasticModel(self.config.wing, self.config.density)
+        self.model = AeroelasticModel(
+            self.config.wing,
+            self.config.density,
+            control_authority_scale=self.config.control_authority_scale,
+        )
         self.sensors = SensorArray(self.model)
         self.scales = NormalizationScales.derive(
             self.model, self.config.reference_tip_plunge
