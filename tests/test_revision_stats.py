@@ -91,15 +91,17 @@ def test_parse_run_excludes_diverged_healthy_cell(feasibility):
     record = rs.parse_run(payload, flags, cells)
     assert record["healthy_excluded"] == 1
     assert math.isnan(record["per_speed"][1])
-    assert record["healthy_decay"] == pytest.approx(np.mean([-0.5, -0.56]))
+    # The diverged healthy condition keeps its measured rate (inclusive mean).
+    assert record["healthy_decay"] == pytest.approx(np.mean([-0.5, -0.53, -0.56]))
     assert record["held"] == 5  # feasible cells 0,1,2,3,4,6 minus diverged 3
 
 
-def test_parse_run_all_healthy_diverged_gives_nan(feasibility):
+def test_parse_run_all_healthy_diverged_keeps_rates(feasibility):
     flags, cells = feasibility
     payload = _run_payload("residual_only", 2, 0.30, diverged={0, 3, 6})
     record = rs.parse_run(payload, flags, cells)
-    assert math.isnan(record["healthy_decay"])
+    assert record["healthy_decay"] == pytest.approx(np.mean([-0.5, -0.53, -0.56]))
+    assert all(math.isnan(v) for v in record["per_speed"])
     assert record["healthy_excluded"] == 3
     assert record["held"] == 3  # feasible cells 1,2,4 remain (cell 5 infeasible)
 

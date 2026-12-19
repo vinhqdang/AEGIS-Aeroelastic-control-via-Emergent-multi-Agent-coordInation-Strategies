@@ -8,11 +8,13 @@ Reads every run JSON written by scripts/train_agents.py under a root directory
     tab_*.tex           booktabs tabular fragments for the manuscript
 
 Per run:
-    healthy_decay       mean suppression_rate over healthy conditions
-                        (jam_surface < 0) that did not diverge (NaN if none)
-    healthy_excluded    healthy conditions excluded because divergence_rate > 0
+    healthy_decay       mean suppression_rate over the three healthy conditions
+                        (jam_surface < 0); a condition with divergence keeps its
+                        measured growth rate (positive), so it is penalised
+    healthy_excluded    healthy conditions with divergence_rate > 0
     held                feasible conditions (paper/results.json) with divergence 0
-    per-speed values    healthy suppression at 1.05, 1.25, 1.45 (NaN if diverged)
+    per-speed values    healthy suppression at 1.05, 1.25, 1.45 (NaN, printed D,
+                        if any episode diverged)
 
 Usage::
 
@@ -44,7 +46,10 @@ MAIN_GROUPS = (
     "arch_s005",
     "surf8_s005",
     "authority_s005",
+    "crediterr_col030",
+    "crediterr_col060",
 )
+CREDITERR_GROUPS = ("crediterr_col030", "crediterr_col060")
 SWEEP_GLOBS = ("sweep_blended_s*", "sweep_residual_s*")
 SWEEP_VARIANTS = ("ippo_blended", "residual_only")
 SWEEP_SOURCE_GROUPS = ("credit_s005", "credit_s030")
@@ -102,8 +107,12 @@ def parse_run(
             held += 1
 
         if surface < 0:
-            if divergence == 0.0:
+            # Every healthy condition counts toward the healthy decay, diverged
+            # or not: a diverged condition contributes its measured (positive)
+            # growth rate, so divergence is penalised rather than dropped.
+            if math.isfinite(suppression):
                 healthy_all.append(suppression)
+            if divergence == 0.0:
                 for k, target in enumerate(HEALTHY_SPEEDS):
                     if abs(speed - target) < 1e-6:
                         per_speed[k] = suppression
@@ -502,6 +511,32 @@ def _sweep_table(rows: list[dict]) -> str:
     return "\n".join(lines)
 
 
+def _per_seed_table(groups: dict, names: tuple[str, ...]) -> str:
+    """Long per-seed table: healthy decay at each speed (D = diverged),
+    healthy mean, and conditions held."""
+    lines = [
+        r"\begin{longtable}{llrrrrrr}",
+        r"\toprule",
+        r"Group & Variant & Seed & $1.05\,U_\mathrm{f}$ & $1.25\,U_\mathrm{f}$ & $1.45\,U_\mathrm{f}$ & Healthy mean & Held \\",
+        r"\midrule",
+        r"\endhead",
+    ]
+
+    def cell(v: float) -> str:
+        return r"\texttt{D}" if not math.isfinite(v) else f"${v:+.3f}$"
+
+    for name in names:
+        for r in sorted(groups.get(name) or [], key=lambda r: (r["variant"], r["seed"])):
+            mean = "--" if not math.isfinite(r["healthy_decay"]) else f"${r['healthy_decay']:+.3f}$"
+            lines.append(
+                f"\\texttt{{{_esc(name)}}} & \\texttt{{{_esc(r['variant'])}}} & {r['seed']} & "
+                + " & ".join(cell(v) for v in r["per_speed"])
+                + f" & {mean} & {r['held']} \\\\"
+            )
+    lines += [r"\bottomrule", r"\end{longtable}", ""]
+    return "\n".join(lines)
+
+
 # --------------------------------------------------------------------------
 # Analysis
 # --------------------------------------------------------------------------
@@ -575,6 +610,17 @@ def analyse(root: Path, results_path: Path) -> dict:
             continue
         arch_pairs.append((variant, sample("arch_s005", variant), "ippo_blended", sample("credit_s005", "ippo_blended")))
     families["F2_arch_vs_blended"] = run_family("F2_arch_vs_blended", arch_pairs)
+
+    # F8: blended credit computed from a wrong per-surface effectiveness
+    # (plant unchanged) against the exact-credit blended runs.
+    crediterr_pairs = []
+    if groups.get("credit_s005") is not None:
+        for group in CREDITERR_GROUPS:
+            if groups.get(group):
+                crediterr_pairs.append(
+                    (group, sample(group, "ippo_blended"), "ippo_blended", sample("credit_s005", "ippo_blended"))
+                )
+    families["F8_crediterr"] = run_family("F8_crediterr", crediterr_pairs)
 
     # F6: two-way ANOVA on the variants present in both credit groups.
     factorial = None
@@ -708,6 +754,19 @@ def write_outputs(result: dict, out: Path) -> None:
     if vs.get("authority_s005") is not None:
         tex["tab_authority.tex"] = _variant_table(rows_for("authority_s005"))
         tex["tab_authority_tests.tex"] = _tests_table(fams["F5_authority"]["comparisons"])
+    if any(vs.get(g) for g in CREDITERR_GROUPS):
+        rows = []
+        if "ippo_blended" in vs.get("credit_s005", {}):
+            ref = vs["credit_s005"]["ippo_blended"]
+            rows.append(("exact $b_k$", ref["healthy_decay"], ref["held"]))
+        for group, label in zip(CREDITERR_GROUPS, ("$s=0.3$", "$s=0.6$")):
+            st = vs.get(group, {}).get("ippo_blended")
+            if st is not None:
+                rows.append((label, st["healthy_decay"], st["held"]))
+        tex["tab_crediterr.tex"] = _variant_table(rows)
+        tex["tab_crediterr_tests.tex"] = _tests_table(fams["F8_crediterr"]["comparisons"])
+    per_seed_groups = ("credit_s005", "credit_s030", "arch_s005", "authority_s005", "surf8_s005", *CREDITERR_GROUPS)
+    tex["tab_per_seed.tex"] = _per_seed_table(groups, per_seed_groups)
     if result["factorial"] is not None:
         tex["tab_factorial.tex"] = _factorial_table(result["factorial"])
     if result["sweep"]:
