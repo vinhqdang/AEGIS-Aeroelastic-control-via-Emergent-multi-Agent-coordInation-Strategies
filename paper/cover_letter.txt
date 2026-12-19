@@ -24,8 +24,8 @@ them we rebuilt the evidence rather than re-describing it:
 - Proposition 1 now states its counterfactual, horizon and assumptions and
   distinguishes the instantaneous from the trajectory difference reward.
 - A decentralised LQG tuned to the same objective as the learned
-  controllers, with a complexity comparison, replaces the default-weight
-  baseline as the reference.
+  controllers, with a complexity comparison, is added as the main classical
+  reference.
 - New experiments: a centralised-critic (MAPPO) baseline; retraining under
   structured identification error and on an authority-corrected plant; the
   eight-surface wing at the main-text standard; a factorial analysis of
@@ -38,7 +38,8 @@ Several conclusions changed as a result, and we report them as found. The
 closed-form credit is sufficient on this plant but not necessary: a
 log-energy-shaped team reward performs equally well. The objective-matched
 decentralised LQG damps faster on average than the learned controllers,
-which retain an advantage only at the top of the speed envelope. The
+which retain an advantage only at the top of the speed envelope, from large
+initial deflections. The
 architecture result reverses at eight surfaces. The exploration finding is
 now presented as specific to this plant and algorithm, with its mechanism
 labelled a hypothesis. We also correct an error in the original

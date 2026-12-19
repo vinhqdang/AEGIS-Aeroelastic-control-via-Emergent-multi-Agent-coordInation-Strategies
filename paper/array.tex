@@ -82,7 +82,7 @@ performs equally well, whereas undecomposed energy rewards fail with
 independent learners, value decomposition and a centralised critic. The
 learned controllers damp less, on average, than a decentralised LQG tuned to
 the same objective, but damp the top of the speed envelope, where that design
-grows; linearised analysis confirms local stability there. Added
+grows from a large initial deflection; both are locally stable there. Added
 communication does not help with three surfaces but does with eight, and on
 this plant the initial exploration scale changes damping threefold. We state
 which conclusions are limited to this model and which remain hypotheses.
@@ -1021,8 +1021,8 @@ as held, but growing. All ten blended-credit policies decay at
 $1.45\,\Uf$ (mean $-0.92$, range $-2.27$ to $-0.26$), as do all five
 residual policies. This is the only respect in which a learned law is
 better than every decentralised classical design here, and
-Section~\ref{sec:stability} checks it with an independent, small-signal
-measure.
+Section~\ref{sec:stability} shows that it is a large-amplitude effect:
+both are locally stable at that speed.
 
 \emph{Whether the reward assigns credit decides whether learning works at
 all.} The three variants trained on a single undecomposed team reward --
@@ -1271,7 +1271,51 @@ $\sigma_0=0.05$, ten policies per variant.}
 \subsection{Closed-loop stability of the learned laws}
 \label{sec:stability}
 
-%%STAB%%
+The method of Section~\ref{sec:stability-method} was applied to every
+feedforward policy of the credit ablation and to the raw-communication
+policies (the recurrent and consensus variants carry internal state and are
+not covered by the static-map linearisation), at the three evaluation
+speeds, and to the default decentralised LQG (Table~\ref{tab:stability}).
+Two checks support the linearisation: the slowest decay rate $\sigma$ is
+correlated with the evaluated healthy decay over all policy--speed pairs
+(Pearson $0.75$, $n=206$), and a nonlinear simulation from a
+\SI{e-4}{\metre} modal perturbation reproduces $\sigma$ to within
+$1.5\,\mathrm{s}^{-1}$ at $1.25$ and $1.45\,\Uf$ for the two policies
+checked (at $1.05\,\Uf$ the simulated decay is dominated by a faster mode
+and is quicker than $\sigma$).
+
+\begin{table}[t]
+\centering
+\caption{Linearised closed-loop stability: number of policies locally
+stable, median slowest decay rate $\sigma=\ln\rho/\Delta t$, median gain
+margin interval (output gain $\alpha$ on the policy) and median
+control-authority margin. Ten policies per learned variant,
+$\sigma_0=0.05$. A margin of $1.000$ marks a loop already unstable.}
+\label{tab:stability}
+\fittable{revision/tab_stability.tex}
+\end{table}
+
+Every blended-credit and every shaping-only policy is locally
+exponentially stable at all three speeds, with median $\sigma$ between
+$-6.4$ and $-9.0\,\mathrm{s}^{-1}$, a gain-margin interval of about
+$[0.25,1.55]$ at $1.45\,\Uf$ and a control-authority margin of $0.07$--$0.23$
+(blended) and $0.10$--$0.32$ (shaping); the closed-form credit alone is
+stable at the two lower speeds but at $1.45\,\Uf$ in only three of ten
+policies. The undecomposed-reward policies are unstable at $1.25$ and
+$1.45\,\Uf$ in every run, consistent with their divergence in evaluation.
+The default decentralised LQG is also locally stable at all three speeds,
+with authority margins of $0.10$--$0.16$, slightly below the blended
+policies' at the two higher speeds, and a wider gain-margin interval. Its
+growth at $1.45\,\Uf$ in Table~\ref{tab:main} is therefore a
+large-amplitude effect -- the \SI{0.05}{\metre} initial plunge drives the
+surfaces into their travel and rate limits -- not a small-signal
+instability; the learned policies' advantage there is in the nonlinear,
+saturated regime that they were trained in and the LQ design was not. The
+gap between the small-signal $\sigma$ (around $-7\,\mathrm{s}^{-1}$) and the
+evaluated decay of the learned laws (around $-0.9$) has the same cause.
+These results are local: they say nothing about the region of attraction
+and do not certify the nonlinear closed loop.
+
 
 \subsection{Robustness and disturbance rejection}
 \label{sec:robustness}
@@ -1605,7 +1649,10 @@ normalisation; an undecomposed energy reward fails with independent
 learners, value decomposition and a centralised critic alike. (iii)~The
 learned laws trail every decentralised LQG design on mean healthy decay --
 by a factor of about five against the design tuned to the same objective --
-but, unlike those designs, damp the healthy $1.45\,\Uf$ condition%%DISCSTAB%%.
+but, unlike those designs, damp the healthy $1.45\,\Uf$ condition from a
+large initial deflection. Both the learned and the classical laws are
+locally stable there (Section~\ref{sec:stability}); the difference lies in
+the saturated, large-amplitude regime.
 (iv)~With three surfaces, added communication and consensus mechanisms do
 not help and two of four hurt; with eight surfaces, raw neighbour sharing
 helps. (v)~Training on a credit computed from a 30--60\,\% structured

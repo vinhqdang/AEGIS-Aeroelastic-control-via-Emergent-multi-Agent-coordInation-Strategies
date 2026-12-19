@@ -9,6 +9,7 @@
 \usepackage[hidelinks]{hyperref}
 \usepackage{xr-hyper}
 \externaldocument{array}
+\externaldocument[S-]{array_supplemental}
 
 \newcommand{\Uf}{U_{\mathrm{f}}}
 \newenvironment{comment}{\par\medskip\noindent\color{black!70}\itshape}{\par}
@@ -43,7 +44,7 @@ over the three healthy speeds, with a diverged condition keeping its
 measured positive growth rate, so divergence is penalised rather than
 dropped), \emph{conditions held}, the treatment of the three infeasible
 conditions, the tests and the multiplicity families. All earlier
-aggregates are replaced; Table~S\ref{tab:per-seed} lists every run.
+aggregates are replaced; Table~\ref{S-tab:per-seed} lists every run.
 \item \textbf{Statistics.} Welch $t$ with Hedges' $g$, bootstrap 95\%
 intervals of differences, $t$-intervals of means, ratios of standard
 deviations with bootstrap intervals, Holm correction within families fixed
@@ -70,7 +71,8 @@ better than either part (Section~\ref{sec:ablations}). (b)~The
 objective-matched decentralised LQG damps about five times faster than the
 learned controllers on average; the learned laws keep an advantage only at
 the top of the envelope ($1.45\,\Uf$), where every decentralised LQG design
-grows. (c)~The negative architecture result holds for three surfaces but
+grows from a large initial deflection (a saturation effect: both are locally
+stable there). (c)~The negative architecture result holds for three surfaces but
 reverses at eight. (d)~The exploration result is now scoped to this plant
 and algorithm, with its mechanism labelled a hypothesis. (e)~The original
 ``11\%'' identification-error figure was described incorrectly; it is
@@ -287,7 +289,7 @@ decay includes diverged conditions at their measured growth rate;
 ``held'' counts feasible conditions with no diverged episode; the three
 oracle-infeasible conditions are excluded for every controller.
 Table~\ref{tab:main} uses these definitions for classical and learned rows
-alike; Table~S\ref{tab:per-seed} lists every run; every summary table gives
+alike; Table~\ref{S-tab:per-seed} lists every run; every summary table gives
 95\% intervals.
 \end{reply}
 
@@ -456,7 +458,15 @@ stability analysis of the learned law (spectral radius of the Jacobian of
 the full discrete-time step map, slowest decay rate, gain and
 control-authority margins), citing the suggested chapter
 \cite{precup2025rlchapter} on reinforcement learning applied to optimal
-control. Section~\ref{sec:stability} reports the results. %%R6STAB%%
+control. Section~\ref{sec:stability} reports the results (Table~\ref{tab:stability}):
+every blended-credit and shaping-only policy is locally exponentially stable
+at all three evaluation speeds, with gain and control-authority margins
+comparable to the decentralised LQG's, while the undecomposed-reward
+policies are unstable above $1.05\,\Uf$. The analysis also corrected one
+of our own readings: the decentralised LQG is locally stable at
+$1.45\,\Uf$ too, so its growth there in evaluation is a large-amplitude,
+saturation effect, and the paper now says so. These are small-signal
+results and are stated as not certifying the nonlinear loop.
 \end{reply}
 
 \begin{comment}
