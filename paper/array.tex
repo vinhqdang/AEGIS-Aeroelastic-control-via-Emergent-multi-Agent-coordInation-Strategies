@@ -25,6 +25,8 @@
 \usepackage{algpseudocode}
 \usepackage{url}
 \usepackage[hidelinks]{hyperref}
+\newcommand{\fittable}[1]{\resizebox{\linewidth}{!}{\input{#1}}}
+\def\UrlBreaks{\do\/\do\-\do\_\do\.}
 
 \newtheorem{proposition}{Proposition}
 \newtheorem{remark}{Remark}
@@ -316,7 +318,7 @@ reports in its title, abstract or (for this work) text. ``Joint'' means a
 single law or agent commanding every actuator from a common observation.}
 \label{tab:related}
 \footnotesize
-\begin{tabular}{@{}p{2.3cm}p{3.0cm}p{2.4cm}p{4.6cm}@{}}
+\begin{tabular}{@{}p{2.2cm}p{2.8cm}p{2.3cm}p{4.3cm}@{}}
 \toprule
 Study & Plant & Decision-makers & Per-actuator contribution \\
 \midrule
@@ -682,14 +684,16 @@ $\delta_k^{\mathrm{c}}(t) = \bar\delta_k\,\pi_k(o_k(t))$. Over the
 distribution $\mathcal{D}$ of flight conditions $U \in [\Uf, 1.5\Uf]$,
 initial deformations and surface jams used for training, we seek
 \begin{equation}
+\begin{gathered}
 \min_{\pi \in \Pi_{\mathrm{dec}}}\;
 \mathbb{E}_{\mathcal{D}}\big[\bar\lambda_T\big]
 \quad\text{s.t.}\quad
 \eqref{eq:eom},\ \eqref{eq:actuator},\
 \Pr\big[\,|w_{\mathrm{tip}}(t)| > w_{\max}\,\big] = 0,
-\qquad
+\\
 \bar\lambda_T = \frac{1}{2T}\log\frac{E_{\mathrm{s}}(T)}{E_{\mathrm{s}}(0)}
 = \frac{1}{T}\int_0^T \lambda\,\mathrm{d}t ,
+\end{gathered}
 \label{eq:design}
 \end{equation}
 with $\lambda$ the decay rate \eqref{eq:objective}, $T = \SI{2}{\second}$,
@@ -705,13 +709,15 @@ the RMS deflection (actuation cost).
 The per-agent reward used to solve \eqref{eq:design} by reinforcement
 learning is
 \begin{equation}
-r_k^t = \underbrace{-\frac{P_k^t}{E_{\mathrm{s}}^t + \varepsilon}}_{\text{closed-form credit}}
+\begin{split}
+r_k^t ={}& \underbrace{-\frac{P_k^t}{E_{\mathrm{s}}^t + \varepsilon}}_{\text{closed-form credit}}
 + w\,\frac{\Phi^{t+1}-\Phi^{t}}{\Delta t}
 - c_{\mathrm{e}}\Big(\frac{\delta_k^t}{\bar\delta_k}\Big)^{2}
-- c_{\mathrm{r}}\Big(\frac{\delta_k^t-\delta_k^{t-1}}{\dot{\bar\delta}_k\,\Delta t}\Big)^{2}
-- c_{\mathrm{d}}\,\mathbb{1}[\text{diverged}],
+- c_{\mathrm{r}}\Big(\frac{\delta_k^t-\delta_k^{t-1}}{\dot{\bar\delta}_k\,\Delta t}\Big)^{2}\\
+&- c_{\mathrm{d}}\,\mathbb{1}[\text{diverged}],
 \qquad
 \Phi = -\log\frac{E_{\mathrm{s}}+\varepsilon}{E_{\mathrm{ref}}},
+\end{split}
 \label{eq:reward}
 \end{equation}
 with $w=1$, $c_{\mathrm{e}} = 0.02$, $c_{\mathrm{r}} = 0.01$,
@@ -761,10 +767,12 @@ classical laws are compared on the same specification.
 Every agent runs the same network with shared parameters $\theta$ and a
 one-hot agent identity $e_k$:
 \begin{equation}
+\begin{gathered}
 \delta_k^{\mathrm{c}}(t) = \bar\delta_k\,
 \operatorname{clip}_{[-1,1]}\!\big(\mu_\theta(o_k(t), e_k)\big),
-\qquad
+\\
 \mu_\theta(o,e) = \tanh\!\big(w_3^{\top} \tanh(W_2 \tanh(W_1 [o; e] + b_1) + b_2) + b_3\big),
+\end{gathered}
 \label{eq:law}
 \end{equation}
 with two hidden layers of 128 units. The observation $o_k \in \mathbb{R}^7$
@@ -795,12 +803,14 @@ with rollout length $T_{\mathrm{r}}$ and $\lambda_{\mathrm{GAE}} = 0.95$, so
 the value function reduces variance while the credit each agent trains on
 stays its own. Parameters are updated on the clipped surrogate
 \begin{equation}
+\begin{gathered}
 \mathcal{L}(\theta) = \mathbb{E}_{k,t}\Big[
 \min\big(\rho_k^t(\theta)\, \hat A_k^t,\;
 \operatorname{clip}(\rho_k^t(\theta), 1{-}\epsilon, 1{+}\epsilon)\, \hat A_k^t\big)
 \Big],
-\qquad
+\\
 \rho_k^t(\theta) = \frac{\pi_\theta(a_k^t \mid o_k^t)}{\pi_{\theta_{\mathrm{old}}}(a_k^t \mid o_k^t)},
+\end{gathered}
 \label{eq:ppo}
 \end{equation}
 with $\epsilon = 0.2$, summed with value-function and entropy terms.
@@ -977,7 +987,7 @@ Supplemental Table~S5.}
 \label{tab:main}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
-\input{revision/tab_main.tex}
+\fittable{revision/tab_main.tex}
 \end{table}
 
 Table~\ref{tab:main} gives the comparison. Four findings follow from it,
@@ -1062,7 +1072,7 @@ objective of the learned controllers. Healthy decay per speed and mean
 [s$^{-1}$]; Stabilised counts feasible conditions held.}
 \label{tab:objective-dlqg}
 \footnotesize
-\input{revision/tab_objective_dlqg.tex}
+\fittable{revision/tab_objective_dlqg.tex}
 \end{table}
 
 The comparison also needs to be of similar complexity
@@ -1079,7 +1089,7 @@ neither is favoured by a complexity budget an order of magnitude apart.
 \caption{Implementation complexity per agent.}
 \label{tab:complexity}
 \footnotesize
-\input{revision/tab_complexity.tex}
+\fittable{revision/tab_complexity.tex}
 \end{table}
 
 \subsection{Credit assignment}
@@ -1120,7 +1130,7 @@ and ratio of standard deviations with bootstrap interval.}
 \label{tab:ablation-credit-tests}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
-\input{revision/tab_credit_s005_tests.tex}
+\fittable{revision/tab_credit_s005_tests.tex}
 \end{table}
 
 Tables~\ref{tab:ablation-credit} and~\ref{tab:ablation-credit-tests} give
@@ -1201,7 +1211,7 @@ blended-credit policy, Holm-corrected over the four comparisons (bottom).}
 \vspace{4pt}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
-\input{revision/tab_arch_tests.tex}
+\fittable{revision/tab_arch_tests.tex}
 \end{table}
 
 The eight-surface wing, which the original submission reported only as a
@@ -1287,7 +1297,7 @@ data.}
 \label{tab:robustness}
 \scriptsize
 \setlength{\tabcolsep}{2.5pt}
-\input{revision/tab_robustness.tex}
+\fittable{revision/tab_robustness.tex}
 \end{table}
 
 Four observations. (i)~Sensor noise reduces every controller's measured
@@ -1338,7 +1348,7 @@ plunge in mm is given. (D$x$\%): share of diverged episodes.}
 \label{tab:disturbance}
 \tiny
 \setlength{\tabcolsep}{2pt}
-\input{revision/tab_disturbance.tex}
+\fittable{revision/tab_disturbance.tex}
 \end{table}
 
 
@@ -1412,7 +1422,7 @@ over the four differential cases.}
 \label{tab:phase-function}
 \scriptsize
 \setlength{\tabcolsep}{2.5pt}
-\input{revision/tab_phase_function.tex}
+\fittable{revision/tab_phase_function.tex}
 \end{table}
 
 
@@ -1573,7 +1583,7 @@ against exact $b_k$ are tested in one Holm family of two.}
 
 \vspace{4pt}
 \scriptsize
-\input{revision/tab_crediterr_tests.tex}
+\fittable{revision/tab_crediterr_tests.tex}
 \end{table}
 
 \section{Discussion and conclusion}
@@ -1694,8 +1704,8 @@ The plant model, classical baselines, training and evaluation code, every
 run file of the revision campaign (configuration, seed, training log and
 evaluation), and the scripts that produce every table and figure in this
 paper and its Supplemental Material are publicly available, without
-registration or password, at
-\url{https://github.com/vinhqdang/AEGIS-Aeroelastic-control-via-Emergent-multi-Agent-coordInation-Strategies},
+registration or password, at\\
+{\scriptsize\url{https://github.com/vinhqdang/AEGIS-Aeroelastic-control-via-Emergent-multi-Agent-coordInation-Strategies}},\\
 tag \texttt{array-revision-1}.
 
 \section*{CRediT authorship contribution statement}
