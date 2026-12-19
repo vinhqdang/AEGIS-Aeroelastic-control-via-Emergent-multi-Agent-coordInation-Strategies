@@ -756,8 +756,8 @@ def main(argv: list[str] | None = None) -> None:
             "n_boot": args.n_boot,
             "boot_seed": args.boot_seed,
             "max_runs": args.max_runs,
-            "healthy_decay": "mean suppression_rate over healthy conditions with zero divergence "
-                             "(scripts/revision_stats.py parse_run); more negative is better",
+            "healthy_decay": "mean suppression_rate over all healthy conditions, a diverged one keeping its "
+                             "measured growth rate (scripts/revision_stats.py parse_run); more negative is better",
             "delay_convention": "surface k receives the action produced d_k control steps earlier; "
                                 "zeros before the first action; control_dt = 5 ms",
             "policies": [

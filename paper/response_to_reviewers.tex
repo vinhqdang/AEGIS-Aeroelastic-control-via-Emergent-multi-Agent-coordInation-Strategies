@@ -172,7 +172,15 @@ and (iii)~test its function in two ways: correlation of the measured phase
 gradient with healthy decay across all trained policies, and an
 intervention that delays individual surface commands so as to change the
 gradient while a uniform delay of equal mean does not
-(Section~\ref{sec:phase}). %%R2PHASE%%
+(Section~\ref{sec:phase}). The gradient is moderately correlated with
+decay across 140 policies (Spearman $\rho=-0.39$, 95\% interval
+$[-0.52,-0.24]$). The intervention shows that spanwise timing is
+functional -- with the same mean delay, one distribution of delays leaves
+damping intact and its mirror image diverges in every episode -- but also
+that the outcome is governed mostly by the outboard surface's timing, not
+by the scalar gradient; we state that limitation and no longer present the
+gradient as the mechanism. The earlier phase figure, which mixed runs from
+before the revision, is withdrawn.
 \end{reply}
 
 \begin{comment}
@@ -481,7 +489,10 @@ papers.
 \begin{reply}
 Section~\ref{sec:robustness} adds Dryden vertical-turbulence disturbance
 rejection at three intensities for the classical and learned laws, alongside
-sensor-noise, actuator and off-design tests. %%R6ROB%% We cite higher-order
+sensor-noise, actuator and off-design tests. The credit-bearing policies
+reject turbulence nearly as well as the decentralised LQG designs
+(Table~\ref{tab:disturbance}), and the undecomposed-reward policies diverge
+under it. We cite higher-order
 model-free and data-driven control and active disturbance rejection
 \cite{hou2013homfac,roman2025homfc,roman2025adrc} in the Introduction and
 Discussion.
