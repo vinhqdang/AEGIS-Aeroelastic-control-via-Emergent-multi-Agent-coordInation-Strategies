@@ -516,6 +516,10 @@ def _per_seed_table(groups: dict, names: tuple[str, ...]) -> str:
     healthy mean, and conditions held."""
     lines = [
         r"\begin{longtable}{llrrrrrr}",
+        r"\caption{Every trained policy: healthy decay rate [1/s] per speed "
+        r"(\texttt{D}: episodes diverged in that condition; the healthy mean then "
+        r"includes its measured, positive growth rate), healthy mean, and feasible "
+        r"conditions held (of six).}\label{tab:per-seed} \\",
         r"\toprule",
         r"Group & Variant & Seed & $1.05\,U_\mathrm{f}$ & $1.25\,U_\mathrm{f}$ & $1.45\,U_\mathrm{f}$ & Healthy mean & Held \\",
         r"\midrule",

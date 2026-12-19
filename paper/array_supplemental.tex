@@ -11,6 +11,7 @@
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{array}
 \usepackage{booktabs}
+\usepackage{longtable}
 \usepackage{graphicx}
 \usepackage{siunitx}
 \usepackage{algorithm}
@@ -27,6 +28,9 @@
 \title{Supplemental Material: Closed-Form Energy-Based Credit Assignment for\\ Multi-Agent Reinforcement Learning Control of Distributed Flutter Suppression}
 \author{}
 \date{}
+
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
 
 \begin{document}
 \maketitle
@@ -208,50 +212,41 @@ Action-head output-layer gain (init.) & 0.01 \\
 \subsection*{Compute and reproducibility}
 
 Every learned variant trains for $1.5{\times}10^6$ environment steps
-across 128 vectorised environments on a single NVIDIA RTX 5000 Ada
-(laptop) GPU, using PyTorch 2.6. Across the 86 training runs behind the
-main results and ablations, median wall-clock training time is
-\SI{331}{\second} (minimum \SI{246}{\second} for a plain policy, maximum
-\SI{1115}{\second} for the full \texttt{mocca} architecture, whose GRU
-encoder and consensus rounds are the most expensive forward pass in the
-ablation set), at a median throughput of $4.5{\times}10^3$ environment
-steps per second -- the batched environment rather than the network is the
-bottleneck at this scale. The full set of runs reported in this paper --
-the credit and architecture ablations, the eight-surface scaling probe,
-and every additional probe in Section~S5 -- totals \SI{12.7}{\hour} of GPU
-time; no result in this paper required infrastructure beyond a single
-workstation GPU.
+across 128 vectorised environments, using PyTorch 2.6. The revision
+campaign (290 runs: 279 trained for the revision and 11 earlier runs of
+identical configuration reused, all evaluated with the same harness) ran
+on CPU, four runs in parallel on a four-core machine, with a median
+wall-clock time per run of \SI{243}{\second} (range
+\SIrange{160}{710}{\second}) and \SI{22.8}{\hour} of run time in total.
+No result in this paper requires infrastructure beyond a single
+workstation. Every run's seed, configuration, training log and evaluation
+are stored in its JSON file in \texttt{results/revision\_runs}.
 
 \subsection*{Training convergence}
 
-Figure~\ref{fig:learning} gives the training-time behaviour behind every
-learned number in the main text: mean structural energy and divergence
-rate over training on the curriculum task distribution, averaged across
-seeds. Every variant is within a small margin of its asymptote by
-\num{750000} of the \num{1500000} environment steps budgeted, confirming
-the training budget was chosen with headroom rather than tuned to
-convergence after the fact. \texttt{residual\_only} starts substantially
-lower than every other variant and stays there for the first
-\num{200000} steps, the training-time signature of the small-gain
-initialisation: it inherits the decentralised LQG base law's performance
-from update one rather than the near-open-loop performance every other
-variant starts from. The divergence rate -- a training statistic, not the
-evaluation metric of the main text's results table -- spikes above
-\SI{0.5}{\percent} only in the first few thousand steps, before any policy
-has learned anything and while the curriculum is still easing in, and
-settles below \SI{0.15}{\percent} thereafter for every variant: the
-curriculum keeps training itself stable even where the resulting policy
-later struggles on the harder end of the evaluation grid.
+Figure~\ref{fig:learning} shows the seed-mean training-time structural
+energy and divergence rate for every variant at $\sigma_0=0.05$. The
+training distribution is a curriculum: airspeed and jam severity widen over
+roughly the first \num{600000} steps, so training energy \emph{rises}
+while the task gets harder and is not by itself a convergence measure.
+After the curriculum has widened, the credit-bearing and architecture
+variants decline slowly: their mean $\log_{10}$ training energy falls by
+$0.01$--$0.09$ decades between the windows
+\numrange{1.0e6}{1.25e6} and \numrange{1.25e6}{1.5e6} steps, with a
+divergence rate near \SI{0.1}{\percent}. The three undecomposed-reward
+variants plateau an order of magnitude higher in energy and at about
+\SI{0.6}{\percent} divergence. Results are therefore reported at a fixed
+budget of $1.5\times10^{6}$ steps, not at full convergence; the slow
+residual improvement of the credit-bearing variants means their reported
+decay rates are, if anything, conservative.
 
 \begin{figure}[h]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_learning.pdf}
 \caption{Training-time mean structural energy (left, log scale) and
-divergence rate (right) against environment steps, averaged over seeds,
-for every credit and architecture variant. All variants reach a stable
-plateau well inside the training budget; \texttt{residual\_only} converges
-fastest because it starts from a decentralised LQG base law rather than
-from scratch.}
+divergence rate (right) against environment steps, averaged over seeds
+(number of seeds in the legend), for every credit and architecture variant
+at $\sigma_0=0.05$ and for the residual policy.}
 \label{fig:learning}
 \end{figure}
 
@@ -582,98 +577,30 @@ This paper & \checkmark & \checkmark & \checkmark \\
 \end{tabular}
 \end{table}
 
-\section*{S5. Additional probes}
+\section*{S5. Per-run results}
 \label{sec:s5}
 
-The results in the main text are held to a fixed standard: six seeds,
-Welch's $t$-test, Cohen's $d$ and Hedges' $g$, Holm-Bonferroni corrected.
-Several further questions arose directly out of those results and were
-checked, but not all to the same standard; they are reported here as
-probes rather than findings.
+Table~\ref{tab:per-seed} lists every policy trained in the revision
+campaign that enters a main-text table: the credit ablation at
+$\sigma_0=0.05$ and $0.30$, the architecture ablation, the
+authority-corrected retraining, the eight-surface wing and the
+identification-error retraining. The exploration sweep's per-run values
+are in the released statistics files. All values are computed by
+\texttt{scripts/revision\_stats.py} from the run files in
+\texttt{results/revision\_runs}, with the definitions of the main text's
+protocol subsection.
 
-\paragraph{Exploration-scale variance at six seeds versus two}
-An initial two-seed pilot of the spread behind the plateau discussed in
-the main text's exploration-scale section suggested it fell sharply
-between the conventional and matched scale ($0.132$ at $\sigma=0.30$ to
-$0.016$ at $\sigma=0.05$); the six-seed measurement reported in the main
-text does not confirm that ($0.325$ at $\sigma=0.30$ to $0.257$ at
-$\sigma=0.05$), a second instance in this study of a two-seed spread
-understating the true variance, alongside the credit-versus-shaping
-correction in the credit-assignment ablation. The interior optimum and the
-factor-of-two effect on the mean are what survive at six seeds; the claim
-that the spread itself shrinks sharply at the matched scale does not, and
-the main text does not make it.
+The original submission also reported four one- or two-seed probes
+(residual policies with communication or a health channel, and an encoder
+supervised on the true modal phasor). They were not rerun under the
+revised protocol and are withdrawn; no conclusion in the revised paper
+rests on them. The eight-surface case, previously a probe here, is now in
+the main text at ten seeds.
 
-\paragraph{Eight-surface scaling}
-Section~V of the main text reports that all nine evaluation conditions
-become feasible for the learned policies at eight surfaces. Table~\ref{tab:probes}
-gives the numbers behind that sentence, one or two seeds each at
-$\sigma=0.05$; every healthy-decay value is listed per seed, not averaged,
-because two points do not estimate a standard deviation.
-
-\begin{table}[h]
-\centering
-\caption{Additional probes, one or two seeds each, at $\sigma=0.05$.
-\texttt{-{}-} marks a probe not run for that variant.}
-\label{tab:probes}
-\small
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.6cm}l>{\raggedright\arraybackslash}p{3.4cm}c@{}}
-\toprule
-Probe & Variant & Healthy decay [1/s], per seed & Held \\
-\midrule
-\multicolumn{4}{@{}p{0.97\linewidth}@{}}{\emph{Do the negative mechanisms of the architecture ablation also hurt as a residual correction?}} \\
-residual + raw comm. & \texttt{residual\_comm} & $-0.697,\ -0.247$ & 6/9, 6/9 \\
-residual + health-channel consensus & \texttt{residual\_health} & $-0.518,\ -0.066$ & 5/9, 5/9 \\
-\addlinespace
-\multicolumn{4}{@{}p{0.97\linewidth}@{}}{\emph{Does supervising the encoder on the true modal phasor help?}} \\
-supervised encoder, plain head & \texttt{aux\_encoder} & $-0.219,\ -0.029$ & 5/9, 5/9 \\
-supervised encoder, residual & \texttt{aux\_residual} & $-0.431,\ -0.510$ & 5/9, 5/9 \\
-\addlinespace
-\multicolumn{4}{@{}p{0.97\linewidth}@{}}{\emph{Eight-surface scaling}} \\
-consensus, plain head, $N{=}8$ & \texttt{mocca\_nohead} & $-0.028,\ -0.015$ & 9/9, 8/9 \\
-recurrent only, $N{=}8$ & \texttt{recurrent\_only} & $+0.135,\ -0.011$ & 9/9, 9/9 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\paragraph{The negative architecture result survives moving to a residual
-policy} The plain-policy architecture ablation found that consensus and
-raw neighbour sharing hurt. Applying the same two mechanisms to a policy
-that corrects a decentralised LQG base law instead of replacing it -- the
-setting where \texttt{residual\_only} is the strongest result in the paper
-at $-1.53\,\mathrm{s}^{-1}$ -- gives \texttt{residual\_comm} at $-0.697$
-and $-0.247$ and \texttt{residual\_health} at $-0.518$ and $-0.066$: both
-clearly below \texttt{residual\_only}, at both seeds. The negative result
-is not an artefact of the specific plain-policy setting it was first
-measured in.
-
-\paragraph{Supervising the encoder on ground truth does not help}
-\texttt{aux\_encoder} adds a loss term supervising the phasor encoder
-directly on the true modal phasor -- privileged information, unavailable
-outside simulation -- rather than letting the encoder's representation be
-shaped purely by the RL objective. Both seeds ($-0.219$, $-0.029$) sit
-below the un-supervised \texttt{mocca\_nohead} result of
-$-0.308\pm0.169$, and the residual counterpart \texttt{aux\_residual}
-($-0.431$, $-0.510$) sits far below \texttt{residual\_only}'s $-1.53$. We
-read this as mild evidence that the credit signal already supplies what
-the encoder needs to represent, and that an additional supervised loss
-competes with, rather than complements, the policy gradient here.
-
-\paragraph{Eight surfaces changes what ``held'' means, not just how many}
-The numbers behind ``all nine conditions become feasible at eight
-surfaces'' deserve a more careful reading than ``held'' alone provides:
-\texttt{mocca\_nohead} holds nine of nine and eight of nine conditions, but
-at a healthy-condition decay rate of only $-0.028$ and $-0.015$ -- an
-order of magnitude weaker than the three-surface result for the same
-architecture. \texttt{recurrent\_only} holds every condition at both
-seeds, yet one seed's healthy-condition decay is \emph{positive}
-($+0.135$). ``Held'' here means the episode did not cross the divergence
-threshold within its duration, not that the wing was driven to a
-decisively damped state; a bounded, barely-growing oscillation can hold a
-condition by this criterion without being a controller we would
-recommend. We stand by the qualitative claim that eight-surface
-architectures fail less catastrophically than three-surface ones, and
-retract any stronger reading of it than that.
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\input{revision/tab_per_seed.tex}
+}
 
 \section*{S6. Sensitivity to control-influence identification error}
 \label{sec:s6}

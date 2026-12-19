@@ -1,0 +1,13 @@
+% held uses the 3-surface feasibility list (not validated for 8 surfaces)
+\begin{tabular}{lrrrrr}
+\toprule
+Comparison & $\Delta$ mean [95\% CI] & Hedges' $g$ & $p_{\mathrm{Welch}}$ & $p_{\mathrm{Holm}}$ & SD ratio [95\% CI] \\
+\midrule
+\texttt{comm\_raw} vs \texttt{ippo\_blended} & $-0.490$ $[-0.825, -0.155]$ & $-1.16$ & $0.0148$ & $0.0443$$^{*}$ & $1.08$ $[0.43, 2.66]$ \\
+\texttt{comm\_raw} vs \texttt{ippo\_physics} & $-0.344$ $[-0.660, -0.010]$ & $-0.83$ & $0.0678$ & $0.136$ & $1.15$ $[0.47, 1.95]$ \\
+\texttt{comm\_raw} vs \texttt{ippo\_shared} & $-1.951$ $[-2.313, -1.563]$ & $-4.18$ & $<0.001$ & $<0.001$$^{*}$ & $0.90$ $[0.37, 1.82]$ \\
+\texttt{ippo\_blended} vs \texttt{ippo\_physics} & $+0.145$ $[-0.162, +0.457]$ & $0.37$ & $0.402$ & $0.402$ & $1.06$ $[0.45, 1.80]$ \\
+\texttt{ippo\_blended} vs \texttt{ippo\_shared} & $-1.461$ $[-1.807, -1.104]$ & $-3.24$ & $<0.001$ & $<0.001$$^{*}$ & $0.83$ $[0.35, 1.64]$ \\
+\texttt{ippo\_physics} vs \texttt{ippo\_shared} & $-1.607$ $[-1.951, -1.249]$ & $-3.65$ & $<0.001$ & $<0.001$$^{*}$ & $0.78$ $[0.49, 1.47]$ \\
+\bottomrule
+\end{tabular}

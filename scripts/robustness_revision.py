@@ -101,12 +101,13 @@ LEARNED_SELECTION = (
     ("arch_s005", ("comm_raw",)),
     ("sweep_residual_s005", ("residual_only",)),
 )
-CLASSICAL_KEYS = ("local_fb", "lqg_local", "dlqg_local")
+CLASSICAL_KEYS = ("local_fb", "lqg_local", "dlqg_local", "dlqg_objective")
 
 LABELS = {
     "local_fb": "Local rate feedback",
     "lqg_local": "LQG, centralised",
     "dlqg_local": "LQG, decentralised",
+    "dlqg_objective": "LQG, decentralised, objective-matched",
     "ippo_shared": "IPPO, shared reward",
     "vdn_shared": "VDN, shared reward",
     "mappo_shared": "MAPPO, shared reward",
@@ -280,6 +281,13 @@ def classical_subjects(model: AeroelasticModel, speed_range, control_dt: float) 
         "lqg_local": BatchedLQG(model, speed_range, control_dt),
         "dlqg_local": BatchedDecentralizedLQG(model, speed_range, control_dt),
     }
+    # Objective-matched decentralised LQG: the four design weights tuned to the
+    # RL objective by scripts/objective_matched_dlqg.py (stored in its JSON).
+    tuned = Path(__file__).resolve().parents[1] / "paper" / "revision" / "objective_matched_dlqg.json"
+    if tuned.exists():
+        params = json.loads(tuned.read_text())["best"]["params"]
+        controllers["dlqg_objective"] = BatchedDecentralizedLQG(
+            model, speed_range, control_dt, **params)
     return [Subject(key, LABELS[key], "classical", None, None, controller, base)
             for key, controller in controllers.items()]
 
@@ -618,7 +626,7 @@ def write_figure(path: Path, controllers: dict) -> None:
 
 def _line_style(entry: dict, index: int) -> dict:
     if entry["kind"] == "classical":
-        dash = ("--", ":", "-.")[CLASSICAL_KEYS.index(entry["key"])]
+        dash = ("--", ":", "-.", (0, (5, 1, 1, 1, 1, 1)))[CLASSICAL_KEYS.index(entry["key"])]
         return {"color": INK, "ls": dash, "marker": None}
     return {"color": CONTROLLER_COLORS[index % len(CONTROLLER_COLORS)], "ls": "-",
             "marker": "o"}

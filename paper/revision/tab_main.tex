@@ -1,0 +1,21 @@
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+Controller & 1.05, healthy & 1.05, jam 8\textdegree & 1.05, jam 14\textdegree & 1.25, healthy & 1.25, jam 8\textdegree & 1.45, healthy & $n$ & Healthy mean & Held \\
+\midrule
+Local rate feedback & $-0.06$ & $-0.10$ & $-0.12$ & $-0.01$ & \texttt{D} & \texttt{D} & 1 & $+0.16$ & 4/6 \\
+LQR, full state, scheduled & $-4.61$ & $-0.12$ & $-0.10$ & $-4.93$ & \texttt{D} & $-5.68$ & 1 & $-5.08$ & 5/6 \\
+LQG, centralised & $-4.71$ & $-0.13$ & $-0.11$ & $-5.38$ & \texttt{D} & $-6.45$ & 1 & $-5.52$ & 5/6 \\
+LQG, decentralised & $-5.42$ & $-0.09$ & $-0.08$ & $-1.07$ & \texttt{D} & $+0.32$ & 1 & $-2.05$ & 5/6 \\
+LQG, decentralised, margin-tuned & $-4.17$ & $-0.11$ & $-0.10$ & $-0.82$ & \texttt{D} & $+0.18$ & 1 & $-1.60$ & 5/6 \\
+LQG, decentralised, objective-matched & $-7.14$ & $-0.08$ & $-0.08$ & $-6.91$ & \texttt{D} & $+0.16$ & 1 & $-4.63$ & 5/6 \\
+Fault-aware oracle & $-4.54$ & $-0.06$ & $-0.06$ & $-4.93$ & $-0.12$ & $-5.74$ & 1 & $-5.07$ & 6/6 \\
+\midrule
+Blended credit & $-0.91$ & $-0.06$ & $-0.02$ & $-0.86$ & \texttt{D} & $-0.92$ & 10 & $-0.90\pm0.31$ & $5.0/6$ \\
+Closed-form credit only & $-0.88$ & $-0.06$ & $-0.07$ & $-0.88$ & \texttt{D} & $-0.26$ & 10 & $-0.67\pm0.22$ & $5.0/6$ \\
+Shaping only & $-1.02$ & $-0.10$ & $+0.12$$^{\mathrm{D}5}$ & $-0.79$ & \texttt{D} & $-0.78$ & 10 & $-0.86\pm0.24$ & $4.5/6$ \\
+Naive shared reward & $-0.50$$^{\mathrm{D}4}$ & \texttt{D} & \texttt{D} & \texttt{D} & \texttt{D} & \texttt{D} & 10 & $+0.87\pm0.45$ & $0.6/6$ \\
+Value decomposition (VDN-style) & $-0.98$$^{\mathrm{D}3}$ & \texttt{D} & \texttt{D} & \texttt{D} & \texttt{D} & \texttt{D} & 10 & $+0.69\pm0.55$ & $0.7/6$ \\
+Centralised critic (MAPPO) & $-0.25$$^{\mathrm{D}2}$ & \texttt{D} & \texttt{D} & \texttt{D} & \texttt{D} & \texttt{D} & 10 & $+0.79\pm0.43$ & $0.8/6$ \\
+Residual on decentralised LQG & $-1.93$ & $-0.07$ & $-0.07$ & $-2.25$ & \texttt{D} & $-1.34$ & 5 & $-1.84\pm0.60$ & $5.0/6$ \\
+\bottomrule
+\end{tabular}
