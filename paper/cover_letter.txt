@@ -18,7 +18,7 @@ them we rebuilt the evidence rather than re-describing it:
 
 - All learned results now come from one training campaign (290 runs, ten
   seeds per main variant) under a single, fully defined protocol, with
-  pre-specified Holm-corrected test families, effect sizes, bootstrap
+  Holm-corrected test families, effect sizes, bootstrap
   confidence intervals and a per-run table. The mixed aggregates of the
   original submission are replaced.
 - Proposition 1 now states its counterfactual, horizon and assumptions and
@@ -35,11 +35,12 @@ them we rebuilt the evidence rather than re-describing it:
   functional test of the learned spanwise phase pattern.
 
 Several conclusions changed as a result, and we report them as found. The
-closed-form credit is sufficient on this plant but not necessary: a
-log-energy-shaped team reward performs equally well. The objective-matched
+closed-form credit, together with the communication channel, is effective
+on this plant but not necessary: a log-energy-shaped team reward reaches the
+same mean damping. The objective-matched
 decentralised LQG damps faster on average than the learned controllers,
-which retain an advantage only at the top of the speed envelope, from large
-initial deflections. The
+which retain an advantage only at the top of the speed envelope, where the
+gain-scheduled LQG is unstable. The
 architecture result reverses at eight surfaces. The exploration finding is
 now presented as specific to this plant and algorithm, with its mechanism
 labelled a hypothesis. We also correct an error in the original

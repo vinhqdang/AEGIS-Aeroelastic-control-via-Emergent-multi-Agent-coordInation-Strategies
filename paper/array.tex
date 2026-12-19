@@ -63,29 +63,29 @@
                   city={Ho Chi Minh City}, country={Vietnam}}
 
 \begin{abstract}
-Distributed flutter suppression with one learning agent per control
-surface requires credit assignment: every surface acts on the same coupled
-mode, so a whole-wing reward does not say which surface helped. For a
-structural plant whose control inputs enter the energy budget additively,
-each agent's share of the instantaneous energy flow is available in closed
-form from the equations of motion. We use this, normalised by the structural
-energy, as a per-agent reward for decentralised proximal policy optimisation
-on a strip-theory Goland wing cross-checked against an unsteady
-vortex-lattice solver, and evaluate it in one ten-seed campaign with
-pre-specified, multiplicity-corrected tests. The closed-form credit is
-sufficient: it trains every policy to hold all flight and jammed-surface
-conditions that decentralised classical designs hold, without an estimated
-credit, and its results are unchanged by 30--60\,\% structured
-identification error in the control influence and by retraining at reduced
-control authority. It is not necessary: a log-energy-shaped team reward
-performs equally well, whereas undecomposed energy rewards fail with
-independent learners, value decomposition and a centralised critic. The
-learned controllers damp less, on average, than a decentralised LQG tuned to
-the same objective, but damp the top of the speed envelope, where that design
-grows from a large initial deflection; both are locally stable there. Added
-communication does not help with three surfaces but does with eight, and on
-this plant the initial exploration scale changes damping threefold. We state
-which conclusions are limited to this model and which remain hypotheses.
+With one learning agent per control surface, distributed flutter
+suppression requires credit assignment: every surface acts on the same
+coupled mode. For a structural plant whose control inputs enter the energy
+budget additively, each agent's share of the instantaneous energy flow is
+available in closed form. We use it, normalised by the structural energy,
+as a per-agent reward for decentralised proximal policy optimisation on a
+strip-theory Goland wing cross-checked against a vortex-lattice solver, in
+one ten-seed campaign with multiplicity-corrected tests. Combined with
+log-energy shaping, the credit trains every policy to hold all conditions
+that decentralised classical designs hold and to be locally stable across
+the speed envelope; alone, it holds the same conditions but is locally
+stable at the highest speed in three of ten policies. A shaped team reward
+without per-agent credit reaches the same mean damping, so the credit is
+not necessary, whereas undecomposed energy rewards fail with independent
+learners, value decomposition and a centralised critic. Structured
+identification error of 30--60\,\% does not detectably change the blended
+reward's results, and the qualitative conclusions survive retraining at
+reduced control authority. The learned controllers damp less on average
+than a decentralised LQG tuned to the same objective, but damp the top of
+the envelope, where the gain-scheduled LQG grows. Neighbour communication
+improves the blended policy with eight surfaces but not three, and on this plant the exploration
+scale changes damping threefold. We state which conclusions are limited to
+this model and which remain hypotheses.
 \end{abstract}
 
 % Four authors' worth of affiliation and email footnotes push the frontmatter
@@ -147,8 +147,8 @@ central controller: the hardware is already distributed even where the
 control law is not. Reinforcement learning has also been applied to flutter
 suppression with encouraging results
 \cite{circulation2023,stallflutter2025,flyingwing2022}, but every instance
-we are aware of uses a single agent commanding a single effector from a
-global observation. Taking the hardware trend seriously means asking what
+we are aware of uses a single agent, commanding one effector or several
+from a global observation. Taking the hardware trend seriously means asking what
 happens when the effectors are commanded by separate agents that cannot see
 the whole wing, which is the question this paper answers on a specific,
 validated testbed (Figure~\ref{fig:schematic}).
@@ -196,8 +196,8 @@ error, reduced control authority, sensor noise, actuator degradation and
 turbulence. The answer is more qualified than the derivation might suggest,
 and we report it as found. A second, plant-specific observation concerns
 exploration: on this wing the initial exploration scale of the Gaussian
-policy changed damping by a factor of three, more than any change of credit
-signal at a fixed scale, which echoes the general finding that
+policy changed damping by a factor of three, comparable to the differences
+between the working reward signals at a fixed scale, which echoes the general finding that
 implementation and hyperparameter choices can dominate algorithmic ones
 \cite{henderson2018matters,engstrom2020implementation,andrychowicz2021what}.
 
@@ -214,7 +214,7 @@ problem, its reinforcement-learning surrogate, the resulting control law
 and training algorithm, and an after-the-fact linearised stability analysis
 of the learned closed loop (Sections~\ref{sec:reward}--\ref{sec:stability-method}).
 \item A ten-seed, multiplicity-corrected evaluation showing that the
-closed-form credit is sufficient but not necessary on this plant, that it is
+closed-form credit is effective but not necessary on this plant, that it is
 robust to structured identification error and to reduced control authority,
 and that undecomposed energy rewards fail with three standard multi-agent
 methods (Sections~\ref{sec:ablations}--\ref{sec:authority} and
@@ -919,7 +919,8 @@ all of those numbers are replaced by the quantities defined here.
 $1.5\times10^{6}$ environment steps with the hyperparameters of
 Supplemental Material Section~S1, at initial exploration $\sigma_0=0.05$
 unless stated. Each variant in the main comparisons is trained from ten
-independent seeds (0--9); each point of the exploration sweep uses five.
+independent seeds (0--9); the residual policy and each further point of
+the exploration sweep use five.
 A seed fixes network initialisation, exploration noise and the sequence of
 training conditions; runs of different variants with the same seed index
 share no randomness that would pair them, so every comparison treats runs
@@ -948,8 +949,9 @@ infeasible conditions are never counted, for any controller. A held
 condition may still have a slightly positive $\bar\lambda_T$ -- growth too
 slow to reach $w_{\max}$ within the window -- so the tables show both. A
 variant is summarised by the mean and standard deviation of these numbers
-over its runs, with a 95\% $t$-interval for the mean; every run's values
-are listed in Supplemental Table~S5. We use \emph{reliability} only in
+over its runs, with a 95\% $t$-interval for the mean; the values of every
+run in the main comparisons are listed in Supplemental Table~S5, and those
+of the sweep in the released statistics file. We use \emph{reliability} only in
 this operational sense: a smaller seed-to-seed standard deviation of
 healthy decay and a larger mean number of conditions held.
 
@@ -1021,8 +1023,9 @@ as held, but growing. All ten blended-credit policies decay at
 $1.45\,\Uf$ (mean $-0.92$, range $-2.27$ to $-0.26$), as do all five
 residual policies. This is the only respect in which a learned law is
 better than every decentralised classical design here, and
-Section~\ref{sec:stability} shows that it is a large-amplitude effect:
-both are locally stable at that speed.
+Section~\ref{sec:stability} traces the decentralised LQG's growth to a
+small-signal instability of its gain-scheduled implementation at that
+non-design speed.
 
 \emph{Whether the reward assigns credit decides whether learning works at
 all.} The three variants trained on a single undecomposed team reward --
@@ -1080,9 +1083,10 @@ The comparison also needs to be of similar complexity
 59-state observer and a nine-point gain schedule, $36\,639$ stored entries,
 and about $4\,071$ multiply--accumulates per step plus speed interpolation;
 the feedforward policy has $18\,050$ parameters, shared by all agents, no
-internal state, and about $17\,792$ multiply--accumulates per step. Both run
-well inside the \SI{5}{\milli\second} control period on embedded hardware;
-neither is favoured by a complexity budget an order of magnitude apart.
+internal state, and about $17\,792$ multiply--accumulates per step, about
+$4.4$ times the LQG's. The policy thus stores fewer parameters and needs
+more arithmetic; both are of the same order of magnitude and well within a
+\SI{5}{\milli\second} control period on embedded hardware.
 
 \begin{table}[t]
 \centering
@@ -1151,9 +1155,12 @@ ten runs per variant and was not part of a pre-specified family; we report
 it as observed rather than as a tested claim.
 
 What this supports is narrower than the original submission claimed. The
-closed-form signal is a sufficient per-agent credit on this plant: used
+closed-form signal is an adequate per-agent credit on this plant: used
 alone, with no estimation step, it trains all ten policies to hold every
-condition the classical decentralised designs hold. It is not necessary:
+condition the classical decentralised designs hold, although at
+$1.45\,\Uf$ four of the ten grow slowly and only three are locally stable
+(Section~\ref{sec:stability}), which the combination with shaping
+removes. It is not necessary:
 log-energy shaping of the team reward reaches the same mean. What the team
 reward needs, on this evidence, is the logarithmic normalisation of
 Section~\ref{sec:log}, which both successful terms share and all three
@@ -1164,8 +1171,9 @@ claim the closed form is the only, or the best, way to supply that.
 \paragraph{Dependence on exploration scale} At $\sigma_0=0.30$ the ranking
 changes (Supplemental Table~S5): shaping alone ($-0.42\pm0.13$) is now
 ahead of blended credit ($-0.30\pm0.06$, $p_{\mathrm{Holm}}=0.034$), blended
-is ahead of the closed form alone ($-0.20\pm0.04$, $p_{\mathrm{Holm}}=0.001$),
-and every credit-bearing variant holds all six conditions. A two-way
+is ahead of the closed form alone ($-0.20\pm0.04$, $p_{\mathrm{Holm}}=0.001$);
+the blended and closed-form policies hold all six conditions, and shaping
+alone $5.8$. A two-way
 type-II ANOVA on healthy decay with exploration scale ($\sigma_0\in\{0.05,
 0.30\}$) and variant (the four variants run at both scales) as factors
 (Table~\ref{tab:factorial}) attributes most of the variance to the variant
@@ -1220,7 +1228,8 @@ standard (Table~\ref{tab:surf8}; surfaces of equal span, surface~3 from the
 root jammed in the jam conditions). Here sharing raw neighbour
 observations \emph{helps}: \texttt{comm\_raw} reaches $-1.03\pm0.42$
 against $-0.54\pm0.39$ for the plain blended policy ($g=-1.16$,
-$p_{\mathrm{Holm}}=0.044$). Every credit-bearing variant holds all nine
+$p_{\mathrm{Holm}}=0.044$; against the closed form alone the difference,
+$-0.34$, is not significant, $p_{\mathrm{Holm}}=0.14$). Every credit-bearing variant holds all nine
 conditions in every run but one (one blended policy diverges on the
 \SI{14}{\degree} jam at $1.45\,\Uf$); the undecomposed team reward holds
 $2.2$ of nine. We have not computed the oracle feasibility set for eight
@@ -1257,7 +1266,8 @@ unchanged: the three log-normalised variants beat the team reward
 ($p_{\mathrm{Holm}}<0.001$) and do not differ significantly from one another
 except that shaping beats the closed form alone ($p_{\mathrm{Holm}}=0.010$).
 The ordering of the four variants agrees with the nominal plant up to one
-swap of adjacent ranks (blended and shaping; Kendall $\tau=0.67$).
+swap of adjacent ranks (blended and shaping; Kendall $\tau=0.67$, which
+with four variants is a description, not a test).
 
 \begin{table}[t]
 \centering
@@ -1303,16 +1313,25 @@ $[0.25,1.55]$ at $1.45\,\Uf$ and a control-authority margin of $0.07$--$0.23$
 stable at the two lower speeds but at $1.45\,\Uf$ in only three of ten
 policies. The undecomposed-reward policies are unstable at $1.25$ and
 $1.45\,\Uf$ in every run, consistent with their divergence in evaluation.
-The default decentralised LQG is also locally stable at all three speeds,
-with authority margins of $0.10$--$0.16$, slightly below the blended
-policies' at the two higher speeds, and a wider gain-margin interval. Its
-growth at $1.45\,\Uf$ in Table~\ref{tab:main} is therefore a
-large-amplitude effect -- the \SI{0.05}{\metre} initial plunge drives the
-surfaces into their travel and rate limits -- not a small-signal
-instability; the learned policies' advantage there is in the nonlinear,
-saturated regime that they were trained in and the LQ design was not. The
-gap between the small-signal $\sigma$ (around $-7\,\mathrm{s}^{-1}$) and the
-evaluated decay of the learned laws (around $-0.9$) has the same cause.
+The decentralised LQG \emph{designed at} each evaluation speed is also
+locally stable, with authority margins of $0.10$--$0.16$ and a wider
+gain-margin interval than the learned policies. The \emph{implemented}
+decentralised LQG, however, interpolates gains and observers between nine
+design speeds, and at $1.45\,\Uf$, which is not a design point, it grows
+from every initial amplitude we tried: $+0.32$, $+0.87$, $+1.87$, $+2.90$ and
+$+3.33\,\mathrm{s}^{-1}$ for initial tip plunges of $50$, $20$, $5$, $1$ and
+\SI{0.1}{\milli\metre} (objective-matched design: $+0.16$ to $+1.93$;
+released script \texttt{dlqg\_amplitude\_check.py}). Growth that is fastest
+at small amplitude is a small-signal instability of the scheduled
+implementation, bounded at large amplitude by the actuator limits; it is
+not a saturation effect. The learned laws, linearised exactly as
+implemented, have no such gap. We did not linearise the scheduled LQG
+itself, and a denser schedule would probably remove the instability; the
+comparison at $1.45\,\Uf$ is therefore between the controllers as built,
+not between the best achievable of each kind. The gap between the
+small-signal $\sigma$ of the learned laws (around $-7\,\mathrm{s}^{-1}$) and
+their evaluated decay (around $-0.9$) reflects the large initial deflection,
+which drives the surfaces into their travel and rate limits.
 These results are local: they say nothing about the region of attraction
 and do not certify the nonlinear closed loop.
 
@@ -1425,8 +1444,12 @@ policies respond at about \SI{1}{\hertz} with essentially no gradient. The
 gradient is correlated with healthy decay (Spearman $\rho=-0.39$, 95\%
 interval $[-0.52,-0.24]$, $n=140$; Figure~\ref{fig:phase-function}, left),
 most strongly within the blended-credit policies ($\rho=-0.78$, $n=20$);
-the per-policy estimate is noisy, however, and the correlation is moderate
-overall.
+the per-policy estimate is noisy, however, the correlation is moderate
+overall and partly reflects differences between variants (within the
+shaping-only policies it is $-0.24$, not significant). Nor is the pattern
+necessary for holding conditions: the closed-form-only policies respond at
+about 2\,Hz with little gradient, yet hold the same five conditions,
+though less robustly at $1.45\,\Uf$ (Section~\ref{sec:stability}).
 
 \paragraph{Intervention} To test function rather than association, each of
 the twenty blended-credit policies was evaluated with the command of
@@ -1443,8 +1466,9 @@ span decides between full damping and divergence. The data also show what
 the scalar gradient misses: the outcome is governed mostly by the
 outboard surface's timing -- the surface with the largest authority over
 the flutter mode -- and $(3,2,1)$, which steepens the measured gradient,
-still degrades the result. We therefore claim that the learned policies
-coordinate their timing along the span and that this timing matters; we do
+still degrades the result. We therefore claim that the blended-credit
+policies coordinate their timing along the span and that, for them, this
+timing matters; we do
 not claim the gradient is the mechanism.
 
 \begin{figure}[t]
@@ -1641,22 +1665,29 @@ per-agent reward built from the closed-form instantaneous credit of
 Proposition~\ref{prop:diff}, normalised by the structural energy, trains
 decentralised PPO agents that hold every feasible condition the
 decentralised classical designs hold, in all ten seeds, with no estimation
-step in the reward. (ii)~That credit is sufficient but not necessary: a
-shared log-energy-shaped reward reaches the same mean decay, and the
-combination of the two is not significantly better than either. What
+step in the reward; combined with log-energy shaping, every policy is also
+locally stable at all three speeds, whereas the credit alone leaves the
+highest speed marginal (three of ten policies locally stable). (ii)~The
+per-agent credit is not necessary: a shared log-energy-shaped reward
+reaches the same mean decay (holding slightly fewer conditions), and the
+combination of the two is not significantly better than either on mean
+decay. What
 separates the variants that learn from those that do not is the logarithmic
 normalisation; an undecomposed energy reward fails with independent
 learners, value decomposition and a centralised critic alike. (iii)~The
-learned laws trail every decentralised LQG design on mean healthy decay --
-by a factor of about five against the design tuned to the same objective --
-but, unlike those designs, damp the healthy $1.45\,\Uf$ condition from a
-large initial deflection. Both the learned and the classical laws are
-locally stable there (Section~\ref{sec:stability}); the difference lies in
-the saturated, large-amplitude regime.
+learned laws without a classical base trail every decentralised LQG design
+on mean healthy decay -- by a factor of about five against the design tuned
+to the same objective -- and the residual policy trails the default and
+objective-matched designs; but, unlike those designs, the learned laws damp
+the healthy $1.45\,\Uf$ condition. The learned laws are locally stable there; the
+implemented, gain-scheduled LQGs are not at that non-design speed
+(Section~\ref{sec:stability}).
 (iv)~With three surfaces, added communication and consensus mechanisms do
 not help and two of four hurt; with eight surfaces, raw neighbour sharing
-helps. (v)~Training on a credit computed from a 30--60\,\% structured
-identification error, or on a plant with $1/1.9$ of the control authority,
+helps the blended policy ($p_{\mathrm{Holm}}=0.044$; not significant against
+the closed form alone). (v)~Training the blended reward on a credit computed
+from a 30--60\,\% structured identification error does not detectably change
+its result, and retraining on a plant with $1/1.9$ of the control authority
 leaves the qualitative conclusions unchanged. (vi)~On this plant and
 algorithm, the initial exploration scale changes healthy decay by a factor
 of three over $\sigma_0\in[0.02,0.30]$ and interacts with the choice of
@@ -1731,14 +1762,15 @@ $\sigma_0\in[0.01,0.30]$.
 
 For a structural plant whose control inputs enter the energy budget
 additively, each agent's share of the instantaneous energy flow is
-available in closed form, and, normalised by the energy, it is a
-sufficient per-agent reward for decentralised reinforcement learning of
-flutter suppression on the model studied: it trains reliably, without an
-estimated credit, and tolerates substantial identification error. It is
-not the only adequate signal -- a log-energy-shaped team reward does as
-well -- and the resulting controllers do not match a decentralised LQG
+available in closed form, and, normalised by the energy and combined with
+log-energy shaping, it is an effective per-agent reward for decentralised
+reinforcement learning of flutter suppression on the model studied: it
+trains consistently across seeds without an estimated credit, and the
+blended reward tolerates substantial structured identification error. It
+is not the only adequate signal -- a log-energy-shaped team reward reaches
+the same mean damping -- and the resulting controllers do not match a decentralised LQG
 tuned to the same objective on mean damping, although they damp the top of
-the envelope where that design does not. The open questions are whether
+the envelope where its gain-scheduled implementation does not. The open questions are whether
 the credit's advantages persist on a higher-fidelity plant with more
 surfaces, where communication already begins to pay, and whether a learned
 correction can be bounded and monitored well enough to fly.

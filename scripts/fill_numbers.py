@@ -1,4 +1,4 @@
-"""Generate ``paper/numbers.tex`` from ``paper/results.json``.
+"""Generate ``paper/numbers.tex`` from ``paper/results.json`` (classical rows).
 
 Numeric macros only. The narrative macros live in ``paper/narrative.tex`` and are
 written by hand.
@@ -35,27 +35,17 @@ def main() -> None:
         _macro("TotalCells", str(len(conditions))),
     ]
 
+    # Classical controllers only. Learned results come from the revision
+    # campaign (results/revision_runs) via scripts/revision_stats.py and the
+    # tables in paper/revision/; the learned entries of results.json predate it.
     for key, controller in controllers.items():
+        if controller["kind"] == "learned":
+            continue
         name = _camel(key)
         lines.append(_macro(f"{name}Stabilised", str(controller["stabilised"])))
         healthy = controller["healthy_suppression"]
         healthy_text = "n/a" if healthy != healthy else f"{healthy:.2f}"
         lines.append(_macro(f"{name}Healthy", healthy_text))
-
-    learned = [c for c in payload["controllers"] if c["kind"] == "learned"]
-    if learned:
-        best_robust = max(learned, key=lambda c: c["stabilised"])
-        best_nominal = min(
-            (c for c in learned if c["healthy_suppression"] == c["healthy_suppression"]),
-            key=lambda c: c["healthy_suppression"],
-            default=best_robust,
-        )
-        lines += [
-            _macro("BestRobustVariant", _escape(best_robust["key"])),
-            _macro("BestRobustStabilised", str(best_robust["stabilised"])),
-            _macro("BestNominalVariant", _escape(best_nominal["key"])),
-            _macro("BestNominalHealthy", f"{best_nominal['healthy_suppression']:.2f}"),
-        ]
 
     # Narrative macros deliberately live in paper/narrative.tex and are written
     # by hand. Prose that argues a direction must not come from a template when

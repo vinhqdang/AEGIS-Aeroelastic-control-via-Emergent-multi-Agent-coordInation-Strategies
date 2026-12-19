@@ -36,19 +36,21 @@ manuscript; ``S'' numbers refer to the revised Supplemental Material.
 \begin{enumerate}
 \item \textbf{One campaign, one protocol.} Every learned result now comes
 from a single training campaign of 290 runs at a budget of
-$1.5\times10^6$ steps: ten independent seeds for each main variant (six in
-the original), five per point of the exploration sweep. A new subsection
+$1.5\times10^6$ steps (279 trained for the revision and 11 earlier runs of
+identical configuration, all evaluated with the same harness): ten
+independent seeds for each main variant (six in the original), five for
+the residual policy and for each further point of the exploration sweep. A new subsection
 (Section~\ref{sec:protocol}) defines every quantity: the per-episode decay
 rate, the per-condition value, the run-level \emph{healthy decay} (mean
 over the three healthy speeds, with a diverged condition keeping its
 measured positive growth rate, so divergence is penalised rather than
 dropped), \emph{conditions held}, the treatment of the three infeasible
 conditions, the tests and the multiplicity families. All earlier
-aggregates are replaced; Table~\ref{S-tab:per-seed} lists every run.
+aggregates are replaced; Table~\ref{S-tab:per-seed} lists every run of
+the main comparisons, and the released statistics file every sweep run.
 \item \textbf{Statistics.} Welch $t$ with Hedges' $g$, bootstrap 95\%
 intervals of differences, $t$-intervals of means, ratios of standard
-deviations with bootstrap intervals, Holm correction within families fixed
-in advance, and a two-way ANOVA of exploration scale $\times$ credit signal
+deviations with bootstrap intervals, Holm correction within stated families, and a two-way ANOVA of exploration scale $\times$ credit signal
 (Table~\ref{tab:factorial}).
 \item \textbf{A fair classical reference.} A decentralised LQG whose four
 design weights are tuned to the learned controllers' own objective
@@ -70,9 +72,10 @@ team reward reaches the same mean, and the combination is not significantly
 better than either part (Section~\ref{sec:ablations}). (b)~The
 objective-matched decentralised LQG damps about five times faster than the
 learned controllers on average; the learned laws keep an advantage only at
-the top of the envelope ($1.45\,\Uf$), where every decentralised LQG design
-grows from a large initial deflection (a saturation effect: both are locally
-stable there). (c)~The negative architecture result holds for three surfaces but
+the top of the envelope ($1.45\,\Uf$), where the gain-scheduled
+decentralised LQG designs grow; the learned laws are locally stable there,
+and the scheduled LQG is unstable at that non-design speed even from a
+0.1\,mm initial deflection. (c)~The negative architecture result holds for three surfaces but
 reverses at eight. (d)~The exploration result is now scoped to this plant
 and algorithm, with its mechanism labelled a hypothesis. (e)~The original
 ``11\%'' identification-error figure was described incorrectly; it is
@@ -106,7 +109,9 @@ makes the myopia explicit. On entanglement with shaping and on
 necessity/sufficiency, the new ablation separates the two terms at ten
 seeds (Tables~\ref{tab:ablation-credit}--\ref{tab:ablation-credit-tests}).
 The closed-form term alone trains all ten policies to hold every condition
-the decentralised classical designs hold (sufficiency on this plant); a
+the decentralised classical designs hold, although at the highest speed
+only three of ten are locally stable, which the combination with shaping
+removes; a
 shaped team reward without it reaches the same mean, and the combination
 is not significantly better than either part ($p_{\mathrm{Holm}}=1$ and
 $0.44$), so the term is not necessary. The abstract, contributions and
@@ -181,7 +186,10 @@ functional -- with the same mean delay, one distribution of delays leaves
 damping intact and its mirror image diverges in every episode -- but also
 that the outcome is governed mostly by the outboard surface's timing, not
 by the scalar gradient; we state that limitation and no longer present the
-gradient as the mechanism. The earlier phase figure, which mixed runs from
+gradient as the mechanism. We also report that the
+pattern is not necessary for holding conditions: the closed-form-only
+policies respond at about 2\,Hz with little gradient yet hold the same five
+conditions, less robustly at the highest speed. The earlier phase figure, which mixed runs from
 before the revision, is withdrawn.
 \end{reply}
 
@@ -460,12 +468,14 @@ control-authority margins), citing the suggested chapter
 \cite{precup2025rlchapter} on reinforcement learning applied to optimal
 control. Section~\ref{sec:stability} reports the results (Table~\ref{tab:stability}):
 every blended-credit and shaping-only policy is locally exponentially stable
-at all three evaluation speeds, with gain and control-authority margins
-comparable to the decentralised LQG's, while the undecomposed-reward
-policies are unstable above $1.05\,\Uf$. The analysis also corrected one
-of our own readings: the decentralised LQG is locally stable at
-$1.45\,\Uf$ too, so its growth there in evaluation is a large-amplitude,
-saturation effect, and the paper now says so. These are small-signal
+at all three evaluation speeds, with control-authority margins of $0.07$--$0.23$ (decentralised LQG designed
+at each speed: $0.10$--$0.16$) and a narrower gain-margin interval than the
+LQG; the closed-form credit alone is locally stable at $1.45\,\Uf$ in three
+of ten policies, and the undecomposed-reward policies are unstable above
+$1.05\,\Uf$. We also checked the implemented, gain-scheduled LQG at
+$1.45\,\Uf$, a non-design speed: it grows from every initial amplitude
+down to 0.1\,mm, i.e.\ it is small-signal unstable there,
+which explains its growth in evaluation. These are small-signal
 results and are stated as not certifying the nonlinear loop.
 \end{reply}
 
@@ -486,7 +496,9 @@ We agree and have added that comparison (Section~\ref{sec:objective-dlqg}).
 The decentralised LQG's four design weights are tuned to maximise the same
 healthy-decay objective the learned controllers are trained on;
 Table~\ref{tab:complexity} compares stored parameters and per-step
-operations. The objective-matched design improves mean healthy decay from
+operations: the policy stores about half the parameters per agent and
+needs about 4.4 times the multiply--accumulates; both are of the same order
+and well within the control period. The objective-matched design improves mean healthy decay from
 $-2.05$ to $-4.63\,\mathrm{s}^{-1}$ and damps faster than the learned laws
 on average, but still grows at $1.45\,\Uf$, where the learned laws decay.
 We report this outcome as the main classical comparison.

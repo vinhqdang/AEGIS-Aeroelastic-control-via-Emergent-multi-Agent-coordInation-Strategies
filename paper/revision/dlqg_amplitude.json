@@ -1,0 +1,75 @@
+{
+  "speed_ratio": 1.45,
+  "rows": [
+    {
+      "controller": "dlqg_local",
+      "initial_tip_plunge_m": 0.05,
+      "decay_rate": 0.32001338182664985,
+      "divergence_rate": 0.0,
+      "rms_deflection_rad": 0.026907093768582847
+    },
+    {
+      "controller": "dlqg_local",
+      "initial_tip_plunge_m": 0.02,
+      "decay_rate": 0.867184503447897,
+      "divergence_rate": 0.0,
+      "rms_deflection_rad": 0.024549699296672604
+    },
+    {
+      "controller": "dlqg_local",
+      "initial_tip_plunge_m": 0.005,
+      "decay_rate": 1.8722409382071856,
+      "divergence_rate": 0.0,
+      "rms_deflection_rad": 0.02079574509842475
+    },
+    {
+      "controller": "dlqg_local",
+      "initial_tip_plunge_m": 0.001,
+      "decay_rate": 2.8987952490823594,
+      "divergence_rate": 0.0,
+      "rms_deflection_rad": 0.01563428073878383
+    },
+    {
+      "controller": "dlqg_local",
+      "initial_tip_plunge_m": 0.0001,
+      "decay_rate": 3.3337030190674106,
+      "divergence_rate": 0.0,
+      "rms_deflection_rad": 0.004530266687784887
+    },
+    {
+      "controller": "dlqg_objective",
+      "initial_tip_plunge_m": 0.05,
+      "decay_rate": 0.1602814404680604,
+      "divergence_rate": 0.0,
+      "rms_deflection_rad": 0.022274224984512873
+    },
+    {
+      "controller": "dlqg_objective",
+      "initial_tip_plunge_m": 0.02,
+      "decay_rate": 0.7848008275338936,
+      "divergence_rate": 0.0,
+      "rms_deflection_rad": 0.019103700520864908
+    },
+    {
+      "controller": "dlqg_objective",
+      "initial_tip_plunge_m": 0.005,
+      "decay_rate": 1.70072880908445,
+      "divergence_rate": 0.0,
+      "rms_deflection_rad": 0.013457093528657454
+    },
+    {
+      "controller": "dlqg_objective",
+      "initial_tip_plunge_m": 0.001,
+      "decay_rate": 1.9261895892073817,
+      "divergence_rate": 0.0,
+      "rms_deflection_rad": 0.004094139618961905
+    },
+    {
+      "controller": "dlqg_objective",
+      "initial_tip_plunge_m": 0.0001,
+      "decay_rate": 1.9261896504428737,
+      "divergence_rate": 0.0,
+      "rms_deflection_rad": 0.00040941401299002717
+    }
+  ]
+}

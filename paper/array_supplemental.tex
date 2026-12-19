@@ -1,5 +1,6 @@
-%% Supplemental material for "Physics-Exact Credit Assignment for Multi-Agent
-%% Flutter Suppression" (submitted to Array). Cited from the main text; not
+%% Supplemental material for "Closed-Form Energy-Based Credit Assignment for
+%% Multi-Agent Reinforcement Learning Control of Distributed Flutter
+%% Suppression" (Array, revised). Cited from the main text; not
 %% subject to the journal's length guidance. Reproduces, unabridged,
 %% material moved out of the main text to keep it a manageable length --
 %% every finding stated here is covered by the same seed count and
@@ -46,14 +47,13 @@ cross-referenced from the main text by name, not by number.
 \subsection*{Network architecture}
 
 Figure~\ref{fig:architecture} shows the full policy pipeline. Every variant
-feeds agent $k$'s local observation $o_k^t \in \mathbb{R}^{12}$,
+feeds agent $k$'s local observation $o_k^t \in \mathbb{R}^{7}$,
 concatenated with a one-hot agent identity and (when enabled) an incoming
 consensus message $e_k^t$, through a two-layer $\tanh$ multilayer
 perceptron of width 128 to a latent $\ell_k^t$. Parameters are shared
 across agents; only the one-hot identity varies, which keeps the parameter
-count independent of the number of surfaces and is what makes the
-eight-surface scaling probe (Section~S5) possible without retraining a
-wider network.
+count independent of the number of surfaces; the eight-surface wing of the
+main text uses the same network with an eight-way identity.
 
 \begin{figure}[h]
 \centering
@@ -124,10 +124,9 @@ $\tanh(\mathrm{MLP})$ output at the top of Figure~\ref{fig:architecture}.
 
 \paragraph{Critic}
 The critic is a separate two-layer MLP taking the same per-agent input as
-the actor by default; a fully centralised critic (fed the true modal state
-instead) was tried and made no measurable difference, consistent with this
-being a dense-reward, low-partial-observability credit problem rather than
-one where value estimation is the bottleneck. Every head has its final
+the actor by default. The MAPPO baseline of the main text instead uses one
+centralised critic fed privileged global state (modal coordinates and
+rates, deflections and airspeed), available in training only. Every head has its final
 layer scaled by $0.01$ at initialisation so a fresh policy is close to a
 no-op, which is what makes the residual variants well-posed from the first
 update rather than starting by fighting the base controller.
@@ -197,7 +196,7 @@ Discount $\gamma$ & 0.995 \\
 GAE $\lambda$ & 0.95 \\
 PPO clip range & 0.2 \\
 Value loss coefficient & 0.5 \\
-Entropy coefficient & $2\times 10^{-3}$ (0 in the exploration sweep) \\
+Entropy coefficient & $2\times 10^{-3}$ \\
 Max gradient norm & 0.5 \\
 Curriculum fraction & 0.4 of training \\
 Hidden layer width (trunk) & 128 \\
@@ -236,9 +235,7 @@ $0.01$--$0.09$ decades between the windows
 divergence rate near \SI{0.1}{\percent}. The three undecomposed-reward
 variants plateau an order of magnitude higher in energy and at about
 \SI{0.6}{\percent} divergence. Results are therefore reported at a fixed
-budget of $1.5\times10^{6}$ steps, not at full convergence; the slow
-residual improvement of the credit-bearing variants means their reported
-decay rates are, if anything, conservative.
+budget of $1.5\times10^{6}$ steps, not at full convergence.
 
 \begin{figure}[h]
 \centering
@@ -479,26 +476,6 @@ the unstable mode.}
 \label{fig:timedomain}
 \end{figure}
 
-\begin{figure}[h]
-\centering
-\includegraphics[width=\textwidth]{figures/fig_comparison.pdf}
-\caption{Decay rate by controller and condition. Hatching marks
-divergence. The same data as the main text's results table, shown
-graphically.}
-\label{fig:comparison}
-\end{figure}
-
-\begin{figure}[h]
-\centering
-\includegraphics[width=\textwidth]{figures/fig_ablation.pdf}
-\caption{Every controller and variant on one axis. Top: feasible
-conditions held without divergence, out of the six the fault-aware oracle
-shows are stabilisable. Bottom: mean decay rate on healthy conditions. The
-learned variants (purple) match the classical rungs on robustness while
-trailing them on nominal damping, except for \texttt{residual\_only},
-which is the strongest learned result on both axes simultaneously.}
-\label{fig:ablation}
-\end{figure}
 
 \subsection*{Cross-validation against an unsteady vortex-lattice solver}
 
@@ -534,8 +511,10 @@ control authority by a factor of $1.9$, grid-converged to within
 
 \paragraph{Consequence} Every controller in this study, classical and
 learned, was evaluated on the same plant and received the same inflated
-authority, so relative comparisons, ablations and significance tests are
-unaffected. Absolute decay rates would not transfer unchanged to a UVLM
+authority, but that does not by itself make the comparisons transfer; the
+main text therefore retrains the learned variants on an authority-corrected
+plant and evaluates the classical designs under authority mismatch.
+Absolute decay rates would not transfer unchanged to a UVLM
 plant, and we do not claim they would. The two discrepancies act in
 opposite directions -- a harder flutter problem, an easier control problem
 -- so they cannot be combined into a single safety factor.
@@ -684,7 +663,8 @@ The original submission reported a three-seed pilot in which every entry of
 $B$ was perturbed independently by up to $\pm60\,\%$. That pilot is
 superseded. The main text (identification-error subsection) instead
 retrains the blended policy with the credit signal computed from a
-column-structured error, the model with the lowest flip threshold in
+column-structured (per-surface effectiveness) error with spanwise
+correlation, the model of a wrong surface effectiveness in
 Table~\ref{tab:s6-structured}, at $s=0.3$ and $s=0.6$, at the full training
 budget and the main-text seed count, and tests the result against the
 exact-$b_k$ policy within its own Holm family. Per-seed values for those
