@@ -1,7 +1,6 @@
-%% Highlights for "Physics-Exact Credit Assignment for Multi-Agent Flutter
-%% Suppression", submitted to the Journal of Sound and Vibration.
-%% Elsevier requirement: 3-5 bullet points, max 85 characters each
-%% (including spaces).
+%% Highlights for "Closed-Form Energy-Based Credit Assignment for Multi-Agent
+%% Reinforcement Learning Control of Distributed Flutter Suppression" (Array,
+%% revised). Elsevier requirement: 3-5 bullet points, max 85 characters each.
 \documentclass[11pt]{article}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
@@ -10,10 +9,10 @@
 
 \begin{document}
 \begin{itemize}
-\item Per-agent credit for multi-agent flutter suppression is derived in closed form.
-\item Closed-form credit beats naive and value-decomposition baselines after correction.
-\item Exploration scale, not algorithm choice, dominated performance by a factor of two.
-\item Six-rung classical baseline ladder and UVLM cross-validation ground the comparison.
-\item Learned policies trail decentralised LQG on average, but hold a condition it cannot.
+\item Per-agent credit for distributed flutter suppression follows in closed form.
+\item Energy-normalised credit trains all ten seeds; undecomposed rewards fail.
+\item A log-energy-shaped team reward performs as well: sufficient, not necessary.
+\item Credit tolerates 30--60\% structured identification error in retraining.
+\item An objective-matched decentralised LQG damps faster, except at high speed.
 \end{itemize}
 \end{document}

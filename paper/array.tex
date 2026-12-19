@@ -888,6 +888,15 @@ method. Every controller is scored on the same physical quantities over
 identical episodes, since PPO return cannot rank runs whose reward
 functions differ.
 
+Each element of Section~\ref{sec:method} has a corresponding test here.
+The evaluation metric is the objective of the design problem
+\eqref{eq:design}; each term of the surrogate reward \eqref{eq:reward} is
+ablated in Section~\ref{sec:ablations}; the control law \eqref{eq:law} is
+the deterministic policy evaluated throughout; the stability method of
+Section~\ref{sec:stability-method} is applied in
+Section~\ref{sec:stability}; and the modal residues on which the credit
+\eqref{eq:dk} depends are perturbed in Section~\ref{sec:credit-sensitivity}.
+
 \subsection{Protocol, metrics and statistics}
 \label{sec:protocol}
 
@@ -1539,10 +1548,13 @@ correction can be bounded and monitored well enough to fly.
 This work received no external funding or grant support.
 
 \section*{Data and Code Availability}
-The plant, baselines, training code, evaluation harness, and the SHARPy
-cross-validation and sensitivity-analysis scripts referenced throughout
-this paper and its Supplemental Material are available at the project
-repository.
+The plant model, classical baselines, training and evaluation code, every
+run file of the revision campaign (configuration, seed, training log and
+evaluation), and the scripts that produce every table and figure in this
+paper and its Supplemental Material are publicly available, without
+registration or password, at
+\url{https://github.com/vinhqdang/AEGIS-Aeroelastic-control-via-Emergent-multi-Agent-coordInation-Strategies},
+tag \texttt{array-revision-1}.
 
 \section*{CRediT authorship contribution statement}
 \textbf{Quang-Vinh Dang}: Conceptualization, Methodology, Software, Formal

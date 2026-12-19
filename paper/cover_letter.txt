@@ -1,85 +1,60 @@
-September 12, 2026
+December 19, 2026
 
-Dear Editor-in-Chief,
+Dear Editor,
 
-We are pleased to submit our manuscript, "Physics-Exact Credit Assignment
-for Multi-Agent Flutter Suppression," for consideration as a Regular Paper
-in Array. This submission is a transfer, via Elsevier's Article Transfer
-Service, of manuscript JSV-D-26-02695 from the Journal of Sound and
-Vibration, which recommended Array among its suggested destinations after
-declining the manuscript as outside its scope.
+Re: Revision of manuscript ARRAY-D-26-05954, "Closed-Form Energy-Based
+Credit Assignment for Multi-Agent Reinforcement Learning Control of
+Distributed Flutter Suppression"
 
-This manuscript has been submitted to three prior venues, each of which
-returned it as outside their scope, for three different reasons. The
-Journal of Guidance, Control, and Dynamics found it insufficiently narrow
-to guidance, navigation, and flight control in the sense that journal
-covers. AIAA Journal returned it as outside its scope of fundamentals and
-methods contributions because of its applied nature. The Journal of Sound
-and Vibration, most recently, found it outside its scope of sound- and
-vibration-phenomena contributions and suggested a journal on control or a
-specialist aircraft journal instead. Read together, we believe these three
-verdicts agree on what this manuscript actually is: a multi-agent
-reinforcement-learning method, validated on a physically grounded
-aeroelastic control problem, rather than a contribution to any of those
-three fields' own core subject matter. We believe Array -- whose scope
-explicitly includes Artificial Intelligence, Machine Learning and
-Robotics, and Control and Signal Processing, alongside Interdisciplinary
-Applications -- is the venue where that is the point of the paper rather
-than a categorisation difficulty.
+We thank you and the four reviewers for a careful and constructive
+assessment, and we submit the revised manuscript, its Supplemental
+Material, and a point-by-point response to every reviewer comment.
 
-The paper studies active flutter suppression on a wing with several
-independently actuated trailing-edge surfaces, each commanded by its own
-reinforcement-learning agent from local sensing alone -- the setting a
-physically distributed avionics architecture actually presents, as opposed
-to the single-agent, single-effector, globally-observed setting the
-existing flutter-suppression literature uses throughout. Posing the problem
-this way exposes a credit-assignment question with a physical answer: for
-this class of energy-conserving structural plant, we show that the
-per-agent credit multi-agent reinforcement learning normally has to
-estimate is instead available in closed form directly from the equations of
-motion, and we validate it against a naive undecomposed reward and an
-adapted value-decomposition baseline (Holm-Bonferroni corrected across the
-full comparison family), against a six-rung classical baseline ladder
-(including a fully decentralised LQG synthesised from the same sensing the
-learned agents have), and against an unsteady vortex-lattice solver for the
-underlying plant. A second, more general finding follows from the same
-study: on this problem, the initial policy-exploration scale dominated
-every algorithmic choice we tried, by a factor of two, and is computable in
-advance from a classical design -- a diagnostic we believe generalises to
-other physical control tasks with a narrow useful actuation band. We report
-two negative results (learned communication did not help; a shaping-based
-refinement did not survive correction for multiple comparisons once
-compared against the full family of alternatives) at the same statistical
-standard as the positive ones.
+The reviewers' central concerns were the strength of the theoretical claim,
+statistical power and the consistency of the reported metrics, the fairness
+of the classical comparison, the scope of the exploration finding, the
+treatment of identification error, and closed-loop stability. To answer
+them we rebuilt the evidence rather than re-describing it:
 
-The manuscript's author list is restored here to the full collaborative
-team for this project; the three prior submissions listed the
-corresponding author alone. We disclose this change transparently and will
-complete Array's Authorship Change Request process, with written
-confirmation from all four authors, alongside this submission.
+- All learned results now come from one training campaign (290 runs, ten
+  seeds per main variant) under a single, fully defined protocol, with
+  pre-specified Holm-corrected test families, effect sizes, bootstrap
+  confidence intervals and a per-run table. The mixed aggregates of the
+  original submission are replaced.
+- Proposition 1 now states its counterfactual, horizon and assumptions and
+  distinguishes the instantaneous from the trajectory difference reward.
+- A decentralised LQG tuned to the same objective as the learned
+  controllers, with a complexity comparison, replaces the default-weight
+  baseline as the reference.
+- New experiments: a centralised-critic (MAPPO) baseline; retraining under
+  structured identification error and on an authority-corrected plant; the
+  eight-surface wing at the main-text standard; a factorial analysis of
+  exploration scale and credit signal; linearised closed-loop stability of
+  the learned laws; robustness to sensor noise, actuator degradation and
+  off-design speed; Dryden-turbulence disturbance rejection; and a
+  functional test of the learned spanwise phase pattern.
 
-Other than the three prior submissions disclosed above, this manuscript, in
-whole or in substantial part, has not previously been submitted elsewhere.
-We will provide any further disclosure the editorial system requests. We
-declare no conflicts of interest, and no funding was received for this
-work. Data and code needed to reproduce every result are cited in the
-manuscript's Data and Code Availability section.
+Several conclusions changed as a result, and we report them as found. The
+closed-form credit is sufficient on this plant but not necessary: a
+log-energy-shaped team reward performs equally well. The objective-matched
+decentralised LQG damps faster on average than the learned controllers,
+which retain an advantage only at the top of the speed envelope. The
+architecture result reverses at eight surfaces. The exploration finding is
+now presented as specific to this plant and algorithm, with its mechanism
+labelled a hypothesis. We also correct an error in the original
+identification-error analysis, as explained in the response.
 
-Thank you for your consideration. We look forward to your response.
+Code, run data and analysis scripts are public, without a password, at
+https://github.com/vinhqdang/AEGIS-Aeroelastic-control-via-Emergent-multi-Agent-coordInation-Strategies
+(tag array-revision-1).
+
+The authors declare no conflicts of interest, and no funding was received
+for this work.
 
 Sincerely,
 
 Quang-Vinh Dang (corresponding author)
-Senior Lecturer, School of Computing
 British University Vietnam, Hung Yen, Vietnam
 vinh.dq4@buv.edu.vn
 
-Hai Dang Nguyen
-XTECH AI Technology, Ho Chi Minh City, Vietnam
-
-Ngoc Minh La
-Vietnamese German University, Ho Chi Minh City, Vietnam
-
-Minh Ngoc Dinh
-School of Data Science & Information Technology, Millennia University,
-Ho Chi Minh City, Vietnam
+on behalf of all authors: Hai Dang Nguyen, Ngoc Minh La, Minh Ngoc Dinh

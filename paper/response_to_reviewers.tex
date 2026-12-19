@@ -1,0 +1,583 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xr-hyper}
+\externaldocument{array}
+
+\newcommand{\Uf}{U_{\mathrm{f}}}
+\newenvironment{comment}{\par\medskip\noindent\color{black!70}\itshape}{\par}
+\newenvironment{reply}{\par\smallskip\noindent\textbf{Response.}\ }{\par\medskip}
+\setlist{itemsep=2pt,topsep=3pt}
+
+\title{Response to the reviewers\\[4pt]\large ARRAY-D-26-05954: Closed-Form
+Energy-Based Credit Assignment for Multi-Agent Reinforcement Learning
+Control of Distributed Flutter Suppression}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{To the editor and all reviewers}
+
+We thank the four reviewers for detailed and demanding reports. Several of
+the concerns could only be answered with new evidence, so instead of
+editing the original text around them we rebuilt the experimental part of
+the paper. Section and equation numbers below refer to the revised
+manuscript; ``S'' numbers refer to the revised Supplemental Material.
+
+\paragraph{Changes common to several comments}
+\begin{enumerate}
+\item \textbf{One campaign, one protocol.} Every learned result now comes
+from a single training campaign of 290 runs at a budget of
+$1.5\times10^6$ steps: ten independent seeds for each main variant (six in
+the original), five per point of the exploration sweep. A new subsection
+(Section~\ref{sec:protocol}) defines every quantity: the per-episode decay
+rate, the per-condition value, the run-level \emph{healthy decay} (mean
+over the three healthy speeds, with a diverged condition keeping its
+measured positive growth rate, so divergence is penalised rather than
+dropped), \emph{conditions held}, the treatment of the three infeasible
+conditions, the tests and the multiplicity families. All earlier
+aggregates are replaced; Table~S\ref{tab:per-seed} lists every run.
+\item \textbf{Statistics.} Welch $t$ with Hedges' $g$, bootstrap 95\%
+intervals of differences, $t$-intervals of means, ratios of standard
+deviations with bootstrap intervals, Holm correction within families fixed
+in advance, and a two-way ANOVA of exploration scale $\times$ credit signal
+(Table~\ref{tab:factorial}).
+\item \textbf{A fair classical reference.} A decentralised LQG whose four
+design weights are tuned to the learned controllers' own objective
+(Section~\ref{sec:objective-dlqg}, Table~\ref{tab:objective-dlqg}), with a
+complexity comparison (Table~\ref{tab:complexity}).
+\item \textbf{New experiments.} A MAPPO (centralised critic) baseline;
+retraining under structured identification error
+(Table~\ref{tab:crediterr}) and on an authority-corrected plant
+(Section~\ref{sec:authority}); the eight-surface wing at ten seeds
+(Table~\ref{tab:surf8}); linearised closed-loop stability of the learned
+laws (Section~\ref{sec:stability}); robustness to sensor noise, actuator
+degradation, authority mismatch and off-design speed, and Dryden-turbulence
+disturbance rejection (Section~\ref{sec:robustness}); and a functional
+test of the spanwise phase pattern (Section~\ref{sec:phase}).
+\item \textbf{Conclusions that changed.} We report these plainly because
+several reviewers anticipated them. (a)~The closed-form credit is
+\emph{sufficient} on this plant but not \emph{necessary}: a log-energy-shaped
+team reward reaches the same mean, and the combination is not significantly
+better than either part (Section~\ref{sec:ablations}). (b)~The
+objective-matched decentralised LQG damps about five times faster than the
+learned controllers on average; the learned laws keep an advantage only at
+the top of the envelope ($1.45\,\Uf$), where every decentralised LQG design
+grows. (c)~The negative architecture result holds for three surfaces but
+reverses at eight. (d)~The exploration result is now scoped to this plant
+and algorithm, with its mechanism labelled a hypothesis. (e)~The original
+``11\%'' identification-error figure was described incorrectly; it is
+corrected and replaced (Section~\ref{sec:credit-sensitivity}).
+\item \textbf{Code.} Public, no password:
+\url{https://github.com/vinhqdang/AEGIS-Aeroelastic-control-via-Emergent-multi-Agent-coordInation-Strategies},
+tag \texttt{array-revision-1}, including every run file.
+\end{enumerate}
+
+%=====================================================================
+\section*{Reviewer 2}
+
+\begin{comment}
+2.1 Proposition 1 is narrow and its significance overstated: it follows
+from additivity, does not address the difficulties of Dec-POMDPs, the
+exact signal is myopic and its effect is entangled with shaping; necessity
+and sufficiency are not shown.
+\end{comment}
+\begin{reply}
+We agree with each part and have changed both the statement and the
+claims. Proposition~\ref{prop:diff} now states assumptions (A1)--(A3)
+explicitly -- control entering the equations of motion only through
+$B(U)\delta$, a counterfactual that replaces $\delta_k$ by a default $c_k$
+at the same state and airspeed, and an instantaneous objective -- and
+the text says directly that it is a consequence of additivity and covers
+only the instantaneous counterfactual, not delayed consequences, partial
+observability or non-stationarity of the other learners
+(Section~\ref{sec:credit}). Equation~\eqref{eq:onestep} bounds the one-step
+discrepancy to the trajectory difference reward ($O(\Delta t^2)$), which
+makes the myopia explicit. On entanglement with shaping and on
+necessity/sufficiency, the new ablation separates the two terms at ten
+seeds (Tables~\ref{tab:ablation-credit}--\ref{tab:ablation-credit-tests}).
+The closed-form term alone trains all ten policies to hold every condition
+the decentralised classical designs hold (sufficiency on this plant); a
+shaped team reward without it reaches the same mean, and the combination
+is not significantly better than either part ($p_{\mathrm{Holm}}=1$ and
+$0.44$), so the term is not necessary. The abstract, contributions and
+conclusion now say exactly this.
+\end{reply}
+
+\begin{comment}
+2.2 Underpowered (six seeds; only blended vs physics survives Holm); does
+not beat shaping; VDN is adapted rather than faithful; the naive shared
+baseline has high variance; no confidence intervals on variance ratios.
+\end{comment}
+\begin{reply}
+All main variants now have ten seeds (Section~\ref{sec:protocol}). With
+the inclusive metric and ten seeds the blended-vs-physics difference no
+longer survives correction ($g=-0.80$, $p_{\mathrm{Holm}}=0.44$), and we
+say so; what survives, with $|g|=3.1$--$4.6$ and $p_{\mathrm{Holm}}<0.001$ in
+all nine comparisons, is the gap between every log-normalised reward and
+every undecomposed team reward. We describe the VDN baseline as an adaptation
+(additive value factorisation in an actor-critic, not VDN's
+discrete-action $Q$-learning) and add MAPPO with a centralised critic on
+privileged state; both fail in the same way as the naive reward, and the
+three do not differ ($p_{\mathrm{Holm}}=1$). Ratios of standard deviations
+now carry bootstrap 95\% intervals (Table~\ref{tab:ablation-credit-tests}).
+We have removed the earlier claim that the closed-form credit is ``more
+reliable'' than the estimated alternatives; reliability is now defined
+operationally (Section~\ref{sec:protocol}) and is reported per variant.
+\end{reply}
+
+\begin{comment}
+2.3 The exploration finding rests on one plant, one algorithm and a narrow
+$\sigma$ range; it is not an RL methodological contribution; the
+capability probe does not rule out optimisation, architecture or
+reward-scaling confounds.
+\end{comment}
+\begin{reply}
+Agreed. Section~\ref{sec:exploration} is retitled ``Exploration scale on
+this plant'', reports every setting run (Table~\ref{tab:sweep},
+$\sigma_0\in\{0.01,\dots,0.30\}$, two policy classes), states that the
+finding holds for one plant, one algorithm and that range, and labels the
+amplitude-mismatch mechanism a hypothesis, listing the confounds the
+reviewer names as not ruled out. The capability probe is no longer used as
+evidence. The two-way ANOVA (Table~\ref{tab:factorial}) shows a large
+$\sigma\times$credit interaction, so exploration scale and credit signal
+are not separable effects; the contribution list no longer presents the
+finding as a methodological contribution to RL.
+\end{reply}
+
+\begin{comment}
+2.4 The architecture negative result is overstated; the eight-surface case
+is in the supplement at a lower standard; phase coordination is post hoc,
+the cross-spectrum is not validated and its functional importance is not
+shown.
+\end{comment}
+\begin{reply}
+With ten seeds, two of the four mechanisms are significantly worse than the
+plain policy, not four, and the text says so (Section~\ref{sec:architecture}).
+The eight-surface wing is now in the main text at ten seeds
+(Table~\ref{tab:surf8}), and there the result reverses: raw neighbour
+sharing improves on the plain policy ($g=-1.16$, $p_{\mathrm{Holm}}=0.044$).
+The negative result is therefore stated as specific to three surfaces.
+For the phase pattern we now (i)~define ``emergent coordination''
+operationally, (ii)~validate the cross-spectral estimator on the classical
+ladder, where its result can be checked against the eigenvalue analysis,
+and (iii)~test its function in two ways: correlation of the measured phase
+gradient with healthy decay across all trained policies, and an
+intervention that delays individual surface commands so as to change the
+gradient while a uniform delay of equal mean does not
+(Section~\ref{sec:phase}). %%R2PHASE%%
+\end{reply}
+
+\begin{comment}
+2.5 The learned controller trails dLQG; robustness is scale-dependent;
+the classical design space is larger than the sweep; the safety-factor
+argument is not a formal margin.
+\end{comment}
+\begin{reply}
+We now compare against a decentralised LQG tuned to the same objective
+(Section~\ref{sec:objective-dlqg}); it damps about five times faster on
+average, and the paper says the learned laws do not dominate it
+(Section~\ref{sec:results}, Limitations). The scale dependence is
+quantified in Table~\ref{tab:sweep}: larger $\sigma_0$ trades damping for
+conditions held. The safety-factor argument is removed. We define the
+control-authority margin formally (Section~\ref{sec:objective-dlqg}),
+report it for the classical and learned laws (Section~\ref{sec:stability}),
+and limit the classical conclusion to the LQG family on this model, noting
+that structured $\mathcal{H}_\infty$, $\mu$-synthesis and fixed-order
+decentralised designs were not tried.
+\end{reply}
+
+\begin{comment}
+2.6 Identification error: the 11\% flip is serious; there is no method for
+identifying residues; uniform $\pm60\%$ retraining is coarse; structured
+or correlated errors, a monitor, and the interaction with an authority
+bound are not considered; no stability margin for the residual; no
+failure-mode analysis.
+\end{comment}
+\begin{reply}
+Section~\ref{sec:credit-sensitivity} is rewritten. First, a correction:
+the original ``flips at 11\% relative error'' was the ratio of the residue
+to the largest residue in its modal row, not a per-entry error; under a
+genuine per-entry error a single entry changed by 7.2\% flips that
+residue. We now model five error structures (entry-wise, per-surface with
+spanwise correlation, per-modal-row, rank-one correlated, and physical
+hinge-angle error), report the sign-flip threshold $s^*$ and the
+energy-weighted misattribution $m$ (Eq.~\eqref{eq:misattribution},
+Table~\ref{tab:credit-misattribution}), and replace the uniform $\pm60\%$
+pilot with retraining under column-structured, spatially correlated error
+at $s=0.3$ and $0.6$, ten seeds each (Table~\ref{tab:crediterr}). Neither
+degrades the result detectably; the intervals exclude a loss larger than
+about $0.27\,\mathrm{s}^{-1}$. We also point out a limit of that result:
+the shaping term may compensate for a wrong credit term. Residue
+identification on hardware (e.g.\ control-surface frequency-response tests
+on top of a ground vibration test), a run-time monitor, a stability margin
+for the residual loop and a failure-mode analysis are not developed here
+and are listed as such in the Discussion and Limitations; we no longer
+describe the residual architecture as certifiable.
+\end{reply}
+
+\begin{comment}
+2.7 Writing is dense; novelty is asserted without a systematic survey;
+related work lacks a detailed technical comparison (reward structures,
+observability, coordination); the supplement carries the evidence; single
+model, no wind-tunnel or HIL; the discussion drifts toward certifiability.
+\end{comment}
+\begin{reply}
+Related work (Section~\ref{sec:related}) now includes a comparison table
+(Table~\ref{tab:related}) of prior reinforcement-learning and multi-agent
+aeroelastic control by reward structure, observability, number of agents
+and coordination mechanism, and states the search used to support the
+novelty statement and its limits. Every result on which a conclusion rests
+is now in the main text; the supplement holds derivations, synthesis
+equations and the per-run table. The single-model limitation and the
+absence of wind-tunnel or hardware-in-the-loop evidence are stated in the
+Discussion (technology readiness level 2--3) and Limitations. The
+discussion of certification is reduced to a defined term and a list of
+what has not been done (Section~\ref{sec:discussion}). We have shortened
+and split the densest passages, and the Discussion now separates findings
+from hypotheses.
+\end{reply}
+
+%=====================================================================
+\section*{Reviewer 3}
+
+\begin{comment}
+3.1 Proposition 1: specify the counterfactual, time horizon and
+assumptions; distinguish instantaneous from trajectory difference rewards.
+Explain the shared terms (dissipation, wake) in the log-normalisation.
+\end{comment}
+\begin{reply}
+Done in Section~\ref{sec:credit}: assumptions (A1)--(A3) give the
+counterfactual (default deflection $c_k$ at the same state and airspeed)
+and the horizon (instantaneous); the text distinguishes the instantaneous
+difference reward from the trajectory one and bounds their one-step
+difference (Eq.~\eqref{eq:onestep}). Section~\ref{sec:log} explains the
+shared terms: in $\mathrm{d}(\log E)/\mathrm{d}t$ the dissipation and
+wake-exchange terms of Eq.~\eqref{eq:budget} are common to all agents and
+cancel in the difference, so agent $k$'s credit is $P_k/E$; they are not
+discarded but remain in the shared shaping term, which telescopes to the
+evaluated decay rate (Eq.~\eqref{eq:telescope}).
+\end{reply}
+
+\begin{comment}
+3.2 Reconcile the metrics (Table 2 vs $-1.53$/$-2.05$ vs $-1.085$); define
+the aggregation and the handling of divergent and infeasible cases and of
+``conditions held''; provide a consolidated per-seed table with CIs.
+\end{comment}
+\begin{reply}
+The three numbers came from different aggregations (a representative run,
+a best-variant mean, and a six-seed mean over non-diverged conditions).
+All are replaced by one definition (Section~\ref{sec:protocol}): healthy
+decay includes diverged conditions at their measured growth rate;
+``held'' counts feasible conditions with no diverged episode; the three
+oracle-infeasible conditions are excluded for every controller.
+Table~\ref{tab:main} uses these definitions for classical and learned rows
+alike; Table~S\ref{tab:per-seed} lists every run; every summary table gives
+95\% intervals.
+\end{reply}
+
+\begin{comment}
+3.3 Statistics: test assumptions, paired vs independent, effect sizes and
+CIs; Table 4 lacks the plain blended row and its tests.
+\end{comment}
+\begin{reply}
+Section~\ref{sec:protocol} states that runs are independent (no shared
+randomness pairs runs of different variants), uses Welch's test because it
+does not assume equal variances, reports Mann--Whitney $p$-values in the
+released statistics file for readers who prefer not to assume normality,
+and gives Hedges' $g$ and bootstrap intervals throughout. The architecture
+table now includes the plain blended-credit policy as reference and tests
+each mechanism against it (Table~\ref{tab:ablation-arch}).
+\end{reply}
+
+\begin{comment}
+3.4 Treat exploration as plant-specific and report all settings.
+\end{comment}
+\begin{reply}
+Done; see our response to Reviewer~2, comment~2.3, and
+Table~\ref{tab:sweep}.
+\end{reply}
+
+\begin{comment}
+3.5 The claim that the $1.9\times$ SHARPy authority discrepancy leaves
+relative comparisons unaffected is too strong without retraining; limit
+the classical robustness conclusion to the tested model.
+\end{comment}
+\begin{reply}
+Agreed; the claim is removed (Section~\ref{sec:sharpy}). We retrained the
+four principal learned variants on a plant with $B/1.9$
+(Section~\ref{sec:authority}): the qualitative conclusions hold and the
+variant ranking agrees up to one adjacent swap (Kendall $\tau=0.67$). The
+classical designs are evaluated, without redesign, on reduced-authority
+plants (Section~\ref{sec:robustness}). The classical robustness conclusion
+is limited to the tested model in Sections~\ref{sec:objective-dlqg}
+and~\ref{sec:limitations}.
+\end{reply}
+
+\begin{comment}
+3.6 Define ``physics-exact'', ``emergent coordination'', ``reliability''
+and ``certifiable''; separate findings from hypotheses; provide a stable
+repository citation and a complete supplement.
+\end{comment}
+\begin{reply}
+``Physics-exact'' is no longer used; the credit is described as closed-form
+and instantaneous, with its assumptions. ``Emergent coordination'' is
+defined operationally in Section~\ref{sec:phase}, ``reliability'' in
+Section~\ref{sec:protocol}, and ``certifiable'' in
+Section~\ref{sec:discussion}, which now has separate paragraphs for
+findings and for hypotheses. The repository is cited with a fixed tag in
+the Data and Code Availability statement, and the supplement is complete
+(per-run table, synthesis equations, training curves, identification-error
+analysis).
+\end{reply}
+
+%=====================================================================
+\section*{Reviewer 6}
+
+\begin{comment}
+6.1 The title should mention control and learning.
+\end{comment}
+\begin{reply}
+The title is ``Closed-Form Energy-Based Credit Assignment for Multi-Agent
+Reinforcement Learning Control of Distributed Flutter Suppression''.
+\end{reply}
+
+\begin{comment}
+6.2 Point out the new results in the context of the literature.
+\end{comment}
+\begin{reply}
+The contributions list (Section~\ref{sec:intro}) and a new paragraph in the
+Discussion (``Relation to prior work'') place each result against prior
+single-agent RL flutter suppression, decentralised classical control,
+difference rewards and estimated multi-agent credit; Table~\ref{tab:related}
+compares the closest prior work dimension by dimension.
+\end{reply}
+
+\begin{comment}
+6.3 Motivate the use of learning in control.
+\end{comment}
+\begin{reply}
+The Introduction now has a paragraph on why to learn the law at all:
+optimal decentralised synthesis is non-convex when the information
+structure is not quadratically invariant, as for a line of locally sensed
+surfaces, while a learned law can be optimised directly within the
+information constraint, against the nonlinear plant and against the same
+specification it is judged on.
+\end{reply}
+
+\begin{comment}
+6.4 Cite the suggested works on stratigraphic controls on hydrocarbon
+recovery (2021), RL with metaheuristics in servo control (2023), and
+three-position temperature control of a nonlinear process with time delay
+(2025).
+\end{comment}
+\begin{reply}
+We cite the servo-control work on Q-learning, policy iteration and
+actor-critic RL with metaheuristics \cite{zamfirache2023rlservo} in the
+Introduction, where we motivate learning-based control. We have not cited
+the petroleum-geology paper, whose subject (stratigraphic controls on
+hydrocarbon recovery) is unrelated to feedback control, or the
+three-position temperature-control paper, which concerns relay control
+without learning and which we could not locate in the indexing services
+we searched; citing them would not help a reader of this paper. We have
+added related work on data-driven and model-free control
+\cite{hou2013homfac,roman2025homfc,roman2025adrc} where it is relevant
+(Introduction and Discussion).
+\end{reply}
+
+\begin{comment}
+6.5--6.6 State the performance specifications as an optimisation problem
+and relate that problem to reinforcement learning.
+\end{comment}
+\begin{reply}
+Section~\ref{sec:reward} states the design problem, Eq.~\eqref{eq:design}:
+maximise the expected energy decay rate over the speed, initial-condition
+and jam distribution, subject to the actuator constraints and the
+decentralised information structure. Eq.~\eqref{eq:reward} gives the
+reinforcement-learning surrogate, and Eq.~\eqref{eq:telescope} shows that
+the shaping term telescopes so that the shared return equals the design
+objective up to the penalty terms, which act as fixed multipliers on
+effort and rate constraints.
+\end{reply}
+
+\begin{comment}
+6.7 Highlight the control law and how its parameters are computed.
+6.8 Explain the link between additive power and credit.
+6.9 Link the theory to Section 5.
+6.10 Add more mathematical relationships.
+6.11 Tie the pseudocode to the text.
+\end{comment}
+\begin{reply}
+(6.7) Section~\ref{sec:law} gives the control law explicitly,
+Eq.~\eqref{eq:law} (the policy mean, a function of the agent's local
+observation only), and how its parameters are computed: generalised
+advantage estimation (Eq.~\eqref{eq:gae}) and the clipped PPO update
+(Eq.~\eqref{eq:ppo}). (6.8) Section~\ref{sec:credit} derives the energy
+budget Eq.~\eqref{eq:budget}, in which control power is a sum of per-surface
+terms $P_k$, and shows in Proposition~\ref{prop:diff} and Eq.~\eqref{eq:dk}
+why that additivity makes the difference reward a single surface's own
+power. (6.9) Section~\ref{sec:design} now opens by mapping each theoretical
+element to its test: the metric is the objective of Eq.~\eqref{eq:design};
+each term of Eq.~\eqref{eq:reward} is ablated in Section~\ref{sec:ablations};
+the stability method of Section~\ref{sec:stability-method} is applied in
+Section~\ref{sec:stability}; the residues of Proposition~\ref{prop:diff}
+are the object of Section~\ref{sec:credit-sensitivity}. (6.10) The Method
+section now contains the energy budget, the closed-form credit and its
+one-step bound, the design problem, the surrogate reward and its
+telescoping identity, the control law, the advantage estimator, the PPO
+objective and the linearised stability criterion. (6.11)
+Algorithm~\ref{alg:mocca} annotates every step with the equation it
+implements.
+\end{reply}
+
+\begin{comment}
+6.12 Discuss stability; cite chapter 8 of ``Classical and Modern
+Optimization Techniques Applied to Control and Modeling'' (CRC Press,
+2025).
+\end{comment}
+\begin{reply}
+Section~\ref{sec:stability-method} describes the linearised closed-loop
+stability analysis of the learned law (spectral radius of the Jacobian of
+the full discrete-time step map, slowest decay rate, gain and
+control-authority margins), citing the suggested chapter
+\cite{precup2025rlchapter} on reinforcement learning applied to optimal
+control. Section~\ref{sec:stability} reports the results. %%R6STAB%%
+\end{reply}
+
+\begin{comment}
+6.13 Share the code link (without a password).
+\end{comment}
+\begin{reply}
+\url{https://github.com/vinhqdang/AEGIS-Aeroelastic-control-via-Emergent-multi-Agent-coordInation-Strategies},
+tag \texttt{array-revision-1}; public, no password.
+\end{reply}
+
+\begin{comment}
+6.14 The comparison with LQG is unfair unless the LQG solves the same
+optimisation problem with similar complexity.
+\end{comment}
+\begin{reply}
+We agree and have added that comparison (Section~\ref{sec:objective-dlqg}).
+The decentralised LQG's four design weights are tuned to maximise the same
+healthy-decay objective the learned controllers are trained on;
+Table~\ref{tab:complexity} compares stored parameters and per-step
+operations. The objective-matched design improves mean healthy decay from
+$-2.05$ to $-4.63\,\mathrm{s}^{-1}$ and damps faster than the learned laws
+on average, but still grows at $1.45\,\Uf$, where the learned laws decay.
+We report this outcome as the main classical comparison.
+\end{reply}
+
+\begin{comment}
+6.15 Discuss disturbance rejection; cite higher-order model-free control
+papers.
+\end{comment}
+\begin{reply}
+Section~\ref{sec:robustness} adds Dryden vertical-turbulence disturbance
+rejection at three intensities for the classical and learned laws, alongside
+sensor-noise, actuator and off-design tests. %%R6ROB%% We cite higher-order
+model-free and data-driven control and active disturbance rejection
+\cite{hou2013homfac,roman2025homfc,roman2025adrc} in the Introduction and
+Discussion.
+\end{reply}
+
+\begin{comment}
+6.16 Delete reference [18] (Shalymov et al., MDPI).
+\end{comment}
+\begin{reply}
+We have kept this reference and ask the reviewer to reconsider. It is
+the only prior work we found that treats a wing's surface as many
+separately controlled agents (with a classical speed-gradient law, not
+learning), and our related-work discussion uses exactly that contrast to
+define the question this paper asks; removing it would misrepresent the
+prior art. We describe only what that paper reports and rely on it for no
+result (Section~\ref{sec:related} and Table~\ref{tab:related}).
+\end{reply}
+
+%=====================================================================
+\section*{Reviewer 5}
+
+\begin{comment}
+5.1 Theoretical justification, assumptions, and validity under coupled
+dynamics.
+\end{comment}
+\begin{reply}
+Proposition~\ref{prop:diff} now lists its assumptions and states what it
+does not cover (Section~\ref{sec:credit}; see our response to Reviewer~3,
+comment~3.1). Coupling between surfaces is through the shared modal
+coordinates and is fully retained: the derivation uses the complete coupled
+equations of motion, and assumption (A1) excludes only control-rate
+aerodynamic loads. Aerodynamic interaction between adjacent surfaces that a
+strip model cannot represent is discussed under Limitations.
+\end{reply}
+
+\begin{comment}
+5.2 The 11.1\% flutter-speed and $1.9\times$ authority discrepancies call
+for higher-fidelity validation.
+\end{comment}
+\begin{reply}
+We retrained the learned controllers on an authority-corrected plant
+(Section~\ref{sec:authority}) and evaluated the classical designs under
+authority mismatch (Section~\ref{sec:robustness}). Training on the UVLM
+plant itself was beyond the computational budget of this study, so we state
+that limitation and
+limit the conclusions about absolute decay rates and classical robustness
+to the tested model (Sections~\ref{sec:sharpy}
+and~\ref{sec:limitations}).
+\end{reply}
+
+\begin{comment}
+5.3 Stronger baselines, more runs, clearer statistics.
+\end{comment}
+\begin{reply}
+Added: MAPPO with a centralised critic, an objective-matched decentralised
+LQG with a complexity comparison, and a shaped team reward without
+per-agent credit; ten seeds per main variant; one defined protocol with
+multiplicity-corrected tests, effect sizes and intervals
+(Sections~\ref{sec:protocol}--\ref{sec:ablations}).
+\end{reply}
+
+\begin{comment}
+5.4 Scalability, sensor noise, actuator uncertainty, operating conditions.
+\end{comment}
+\begin{reply}
+Scalability: the eight-surface wing at ten seeds (Table~\ref{tab:surf8}).
+Sensor noise, actuator lag and rate degradation, authority mismatch and
+off-design speeds beyond the training range: Section~\ref{sec:robustness}.
+\end{reply}
+
+\begin{comment}
+5.5 Separate exploration hyperparameters from the credit method; provide
+stronger closed-loop stability evidence.
+\end{comment}
+\begin{reply}
+The two-way ANOVA (Table~\ref{tab:factorial}) separates them and shows a
+large interaction, so credit comparisons are reported at a stated
+exploration scale. Stability: Section~\ref{sec:stability}, using the
+method of Section~\ref{sec:stability-method}.
+\end{reply}
+
+\begin{comment}
+5.6 Cite ``Weighted Explainable Federated Learning for Privacy-Preserving
+and Scalable Energy Optimization in Autonomous Vehicular Networks'' and
+``Enhancing Smart City Mobility Through Real-Time Explainable AI in
+Autonomous Vehicles''.
+\end{comment}
+\begin{reply}
+We thank the reviewer for the suggestions. Both papers address
+explainable and federated learning for vehicular networks and urban
+mobility; neither concerns control, multi-agent credit assignment or
+aeroelasticity, and we could not identify a statement in our manuscript
+that either would support. We have therefore not cited them.
+\end{reply}
+
+\bibliographystyle{elsarticle-num}
+\bibliography{refs,refs_extra}
+
+\end{document}
