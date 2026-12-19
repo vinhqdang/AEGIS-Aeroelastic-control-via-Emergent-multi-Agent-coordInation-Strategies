@@ -357,9 +357,9 @@ def correlation_summary(rows: list[dict], n_boot: int, boot_seed: int) -> dict:
 
 
 def _healthy_decay(results) -> float:
-    """Revision-stats convention: mean suppression over healthy conditions that
-    did not diverge; NaN if none did."""
-    values = [r.suppression_rate for r in results if r.divergence_rate == 0.0]
+    """Revision-stats convention: mean suppression over all healthy conditions,
+    a diverged condition keeping its measured growth rate; NaN if none is finite."""
+    values = [r.suppression_rate for r in results if math.isfinite(r.suppression_rate)]
     return float(np.mean(values)) if values else math.nan
 
 

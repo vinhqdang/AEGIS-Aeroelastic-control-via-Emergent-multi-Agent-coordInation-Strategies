@@ -753,7 +753,15 @@ main text retrains on an authority-corrected plant (Section~5 there) rather
 than relying on this observation.
 
 \paragraph{Empirical: training with a misinformed credit signal}
-\input{credit_sensitivity_paragraph}
+The original submission reported a three-seed pilot in which every entry of
+$B$ was perturbed independently by up to $\pm60\,\%$. That pilot is
+superseded. The main text (identification-error subsection) instead
+retrains the blended policy with the credit signal computed from a
+column-structured error, the model with the lowest flip threshold in
+Table~\ref{tab:s6-structured}, at $s=0.3$ and $s=0.6$, at the full training
+budget and the main-text seed count, and tests the result against the
+exact-$b_k$ policy within its own Holm family. Per-seed values for those
+runs are in Table~\ref{tab:per-seed}.
 
 \bibliographystyle{plainnat}
 \bibliography{refs,refs_extra}
