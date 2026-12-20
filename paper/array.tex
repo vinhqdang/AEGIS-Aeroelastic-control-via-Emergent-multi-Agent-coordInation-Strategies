@@ -281,12 +281,7 @@ line distills a trained single-agent controller into a transparent policy
 via Shapley additive explanations \cite{shapley2026stallflutter} -- a
 credit-assignment concept applied \emph{post hoc} to interpret an
 already-fitted network, unlike our closed-form decomposition of the reward
-several agents train against \emph{before} training begins. Shalymov et
-al.\ \cite{shalymov2020feathers} frame a wing's surface as many small
-rotating ``feathers'' governed by a speed-gradient law, which is multi-agent \emph{control} in
-the classical sense rather than separate \emph{learning} agents estimating
-from partial observability, the distinction that gives rise to the
-credit-assignment question this paper poses.
+several agents train against \emph{before} training begins.
 
 The closer sibling to our setting is not the flutter literature at all but
 a recent line of work applying multi-agent RL to vibration control of
@@ -324,7 +319,6 @@ Study & Plant & Decision-makers & Per-actuator contribution \\
 \midrule
 \cite{aeroservoelastic2016} & Transport wing box, distributed TE surfaces & Joint (LQR) & Not needed: one gain from a full model \\
 \cite{distributedsurfaces2014} & Pitch--plunge section, 5 spoilers (wind tunnel) & Joint, coordinated & Not needed \\
-\cite{shalymov2020feathers} & Wing with rotating ``feathers'' & Many agents, model-based (speed gradient) & From the speed-gradient law; no learning \\
 \cite{circulation2023,stallflutter2025,flyingwing2022,gustdrl2026} & Airfoil or flexible wing & One RL agent & Not needed (single agent) \\
 \cite{qiu2022ppobeams} & Three coupled flexible beams (rig) & One PPO agent & Not needed (single agent) \\
 \cite{qiu2022vdnbeams} & Three coupled flexible beams & One agent per beam & Learned: VDN additive value factorisation fitted to team return \\
@@ -365,7 +359,10 @@ an empirical study of 91 oilfields had to separate the effect of
 depositional environment on recovery from that of interlinked geological
 and engineering variables \cite{aliyuda2021stratigraphic}. Where a model
 of the system is available, as here, the attribution can instead be
-computed from it.
+computed from it. Learned and multi-agent decision-making applied where no
+such model exists, for example to trading and portfolio management
+\cite{dang2019rlstock,dang2026multiagentllm}, has no comparable option and
+must estimate each decision's contribution from realised returns.
 Since QMIX, the factorisation itself has been refined repeatedly --
 QTRAN relaxes QMIX's monotonicity restriction on the mixing network
 \cite{son2019qtran}, QPLEX recasts the same relaxation as a duplex
@@ -1719,7 +1716,8 @@ residual loop, analysed its failure modes, or studied how credit
 identification error interacts with the monitor's authority bound, and we
 make no certification claim. Such an argument would also need an account of
 what the learned policy does; explanation methods developed for learned
-driving policies \cite{malik2025xai} and for federated learning over
+driving policies \cite{malik2025xai}, for learned intrusion detectors
+\cite{dang2020explainids} and for federated learning over
 vehicular networks \cite{saleem2025wxfl} indicate the kind of tooling
 involved, but we have not applied them to the policies studied here. We place this work at technology readiness
 level 2--3: a simulation testbed cross-checked against a higher-fidelity
