@@ -35,7 +35,7 @@ manuscript; ``S'' numbers refer to the revised Supplemental Material.
 \paragraph{Changes common to several comments}
 \begin{enumerate}
 \item \textbf{One campaign, one protocol.} Every learned result now comes
-from a single training campaign of 290 runs at a budget of
+from a single training campaign of 290 runs (Section~\ref{sec:protocol}) at a budget of
 $1.5\times10^6$ steps (279 trained for the revision and 11 earlier runs of
 identical configuration, all evaluated with the same harness): ten
 independent seeds for each main variant (six in the original), five for
@@ -235,9 +235,12 @@ degrades the result detectably; the intervals exclude a loss larger than
 about $0.27\,\mathrm{s}^{-1}$. We also point out a limit of that result:
 the shaping term may compensate for a wrong credit term. Residue
 identification on hardware (e.g.\ control-surface frequency-response tests
-on top of a ground vibration test), a run-time monitor, a stability margin
-for the residual loop and a failure-mode analysis are not developed here
-and are listed as such in the Discussion and Limitations; we no longer
+on top of a ground vibration test), a run-time monitor and its interaction
+with the residual policy's authority bound, a stability margin for the
+residual loop and a failure-mode analysis are not developed here: each
+needs hardware data or a certification-oriented design study that lies
+outside a simulation study at technology readiness level 2--3. They are
+listed as open items in the Discussion and Limitations; we no longer
 describe the residual architecture as certifiable.
 \end{reply}
 
@@ -478,11 +481,13 @@ control-authority margins), citing the suggested chapter
 \cite{precup2025rlchapter} on reinforcement learning applied to optimal
 control. Section~\ref{sec:stability} reports the results (Table~\ref{tab:stability}):
 every blended-credit and shaping-only policy is locally exponentially stable
-at all three evaluation speeds, with control-authority margins of $0.07$--$0.23$ (decentralised LQG designed
+at all three evaluation speeds, with control-authority margins of
+$0.07$--$0.23$ (blended) and $0.10$--$0.32$ (shaping only; decentralised LQG designed
 at each speed: $0.10$--$0.16$) and a narrower gain-margin interval than the
 LQG; the closed-form credit alone is locally stable at $1.45\,\Uf$ in three
-of ten policies, and the undecomposed-reward policies are unstable above
-$1.05\,\Uf$. We also checked the implemented, gain-scheduled LQG at
+of ten policies, and the undecomposed-reward policies are unstable at
+$1.25$ and $1.45\,\Uf$ in every run and locally stable in only some runs
+at $1.05\,\Uf$. We also checked the implemented, gain-scheduled LQG at
 $1.45\,\Uf$, a non-design speed: it grows from every initial amplitude
 down to 0.1\,mm, i.e.\ it is small-signal unstable there,
 which explains its growth in evaluation. These are small-signal
@@ -523,8 +528,9 @@ Section~\ref{sec:robustness} adds Dryden vertical-turbulence disturbance
 rejection at three intensities for the classical and learned laws, alongside
 sensor-noise, actuator and off-design tests. The credit-bearing policies
 reject turbulence nearly as well as the decentralised LQG designs
-(Table~\ref{tab:disturbance}), and the undecomposed-reward policies diverge
-under it. We cite higher-order
+(Table~\ref{tab:disturbance}); the undecomposed-reward policies reject it
+less well at $1.05\,\Uf$, diverging in up to 26\% of episodes at the
+highest intensity, and diverge in every episode at $1.25\,\Uf$. We cite higher-order
 model-free and data-driven control and active disturbance rejection
 \cite{hou2013homfac,roman2025homfc,roman2025adrc} in the Introduction and
 Discussion.
