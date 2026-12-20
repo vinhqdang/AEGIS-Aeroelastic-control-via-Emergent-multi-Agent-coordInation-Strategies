@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-19T20:09:25+00:00",
+  "generated": "2026-12-20T12:07:40+00:00",
   "meta": {
     "flutter_speed_mps": 137.347675879397,
     "episodes_per_condition": 16,
@@ -184,7 +184,18 @@
       "gust_seed_rule": "1000 + 10 * intensity_index + speed_index",
       "open_loop": "zero command, base_controller none"
     },
-    "wall_seconds": 1817.647753614001
+    "wall_seconds": 1817.647753614001,
+    "classical_merges": [
+      {
+        "keys": [
+          "structured_robust",
+          "structured_scheduled"
+        ],
+        "generated": "2026-12-20T12:07:40+00:00",
+        "episodes_per_condition": 16,
+        "seconds": 130.38582125299945
+      }
+    ]
   },
   "controllers": {
     "local_fb": {
@@ -25324,6 +25335,1554 @@
               "mean": 0.03072089993001924,
               "sd": 0.0009608715487208148,
               "n": 5
+            },
+            "divergence_rate_mean": 0.0,
+            "open_loop_divergence_rate": 1.0
+          }
+        }
+      }
+    },
+    "structured_robust": {
+      "label": "Structured robust decentralised, fixed (A)",
+      "kind": "classical",
+      "group": null,
+      "key": "structured_robust",
+      "runs": [
+        {
+          "settings": {
+            "nominal": {
+              "conditions": [
+                {
+                  "speed_ratio": 1.05,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -6.551012870306448,
+                  "peak_tip_plunge": 0.04836766856800843,
+                  "rms_deflection": 0.00210829765653196
+                },
+                {
+                  "speed_ratio": 1.25,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -7.583556897527192,
+                  "peak_tip_plunge": 0.04836747675405112,
+                  "rms_deflection": 0.0018442191234521585
+                },
+                {
+                  "speed_ratio": 1.45,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -6.771622899522925,
+                  "peak_tip_plunge": 0.04836700483578896,
+                  "rms_deflection": 0.001740419547817333
+                }
+              ],
+              "healthy_decay": -6.968730889118855,
+              "n_diverged": 0,
+              "n_conditions": 3,
+              "max_divergence_rate": 0.0,
+              "seconds": 3.223340577000272
+            },
+            "noise_0.05": {
+              "conditions": [
+                {
+                  "speed_ratio": 1.05,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -0.8953906876227984,
+                  "peak_tip_plunge": 0.04836766856800843,
+                  "rms_deflection": 0.0026505673714817784
+                },
+                {
+                  "speed_ratio": 1.25,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -0.4974841472062247,
+                  "peak_tip_plunge": 0.04836747675405112,
+                  "rms_deflection": 0.002487291785502723
+                },
+                {
+                  "speed_ratio": 1.45,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -0.3614977271752825,
+                  "peak_tip_plunge": 0.04836700483578896,
+                  "rms_deflection": 0.0025323306580322244
+                }
+              ],
+              "healthy_decay": -0.5847908540014353,
+              "n_diverged": 0,
+              "n_conditions": 3,
+              "max_divergence_rate": 0.0,
+              "seconds": 3.6463208730001497
+            },
+            "noise_0.1": {
+              "conditions": [
+                {
+                  "speed_ratio": 1.05,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -0.5822250205040282,
+                  "peak_tip_plunge": 0.04836766856800843,
+                  "rms_deflection": 0.003842931542288825
+                },
+                {
+                  "speed_ratio": 1.25,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -0.3082162196241934,
+                  "peak_tip_plunge": 0.04836747675405112,
+                  "rms_deflection": 0.0038056130595819446
+                },
+                {
+                  "speed_ratio": 1.45,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -0.17922973375580425,
+                  "peak_tip_plunge": 0.04836700483578896,
+                  "rms_deflection": 0.004053433103842423
+                }
+              ],
+              "healthy_decay": -0.3565569912946753,
+              "n_diverged": 0,
+              "n_conditions": 3,
+              "max_divergence_rate": 0.0,
+              "seconds": 3.2489454500000647
+            },
+            "noise_0.2": {
+              "conditions": [
+                {
+                  "speed_ratio": 1.05,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -0.3486703237111942,
+                  "peak_tip_plunge": 0.04836766856800843,
+                  "rms_deflection": 0.0067550187076498005
+                },
+                {
+                  "speed_ratio": 1.25,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -0.16364341249294734,
+                  "peak_tip_plunge": 0.04836747675405112,
+                  "rms_deflection": 0.0069015614973452315
+                },
+                {
+                  "speed_ratio": 1.45,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -0.04058415827882473,
+                  "peak_tip_plunge": 0.04836700483578896,
+                  "rms_deflection": 0.007495423798659661
+                }
+              ],
+              "healthy_decay": -0.18429929816098878,
+              "n_diverged": 0,
+              "n_conditions": 3,
+              "max_divergence_rate": 0.0,
+              "seconds": 3.5843185190005897
+            },
+            "noise_0.4": {
+              "conditions": [
+                {
+                  "speed_ratio": 1.05,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -0.22309034234549618,
+                  "peak_tip_plunge": 0.04836766856800843,
+                  "rms_deflection": 0.012729559406359524
+                },
+                {
+                  "speed_ratio": 1.25,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -0.08404818192609856,
+                  "peak_tip_plunge": 0.04836747675405112,
+                  "rms_deflection": 0.013139736917231516
+                },
+                {
+                  "speed_ratio": 1.45,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": 0.07250414235919372,
+                  "peak_tip_plunge": 0.07114618696850215,
+                  "rms_deflection": 0.014196579519870248
+                }
+              ],
+              "healthy_decay": -0.07821146063746699,
+              "n_diverged": 0,
+              "n_conditions": 3,
+              "max_divergence_rate": 0.0,
+              "seconds": 3.93974465699921
+            },
+            "authority_0.5": {
+              "conditions": [
+                {
+                  "speed_ratio": 1.05,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -2.334990302335355,
+                  "peak_tip_plunge": 0.04836766856800843,
+                  "rms_deflection": 0.0035898631623948536
+                },
+                {
+                  "speed_ratio": 1.25,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -0.08614596703788939,
+                  "peak_tip_plunge": 0.04836747675405112,
+                  "rms_deflection": 0.00955163546889525
+                },
+                {
+                  "speed_ratio": 1.45,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": 0.03023200822283905,
+                  "peak_tip_plunge": 0.04836700483578896,
+                  "rms_deflection": 0.011457955413555992
+                }
+              ],
+              "healthy_decay": -0.7969680870501351,
+              "n_diverged": 0,
+              "n_conditions": 3,
+              "max_divergence_rate": 0.0,
+              "seconds": 3.61666426300053
+            },
+            "authority_0.75": {
+              "conditions": [
+                {
+                  "speed_ratio": 1.05,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -4.4496318301210245,
+                  "peak_tip_plunge": 0.04836766856800843,
+                  "rms_deflection": 0.002563486774521663
+                },
+                {
+                  "speed_ratio": 1.25,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -5.855825814935594,
+                  "peak_tip_plunge": 0.04836747675405112,
+                  "rms_deflection": 0.002430035566225719
+                },
+                {
+                  "speed_ratio": 1.45,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -6.965425492144761,
+                  "peak_tip_plunge": 0.04836700483578896,
+                  "rms_deflection": 0.002154798311087276
+                }
+              ],
+              "healthy_decay": -5.756961045733793,
+              "n_diverged": 0,
+              "n_conditions": 3,
+              "max_divergence_rate": 0.0,
+              "seconds": 3.0267087370002628
+            },
+            "authority_1.25": {
+              "conditions": [
+                {
+                  "speed_ratio": 1.05,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -7.891032320213311,
+                  "peak_tip_plunge": 0.04836766856800843,
+                  "rms_deflection": 0.0018431235555117663
+                },
+                {
+                  "speed_ratio": 1.25,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -7.361389614536256,
+                  "peak_tip_plunge": 0.04836747675405112,
+                  "rms_deflection": 0.0016003462477694173
+                },
+                {
+                  "speed_ratio": 1.45,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -6.8171711418643275,
+                  "peak_tip_plunge": 0.04836700483578896,
+                  "rms_deflection": 0.001612410414102854
+                }
+              ],
+              "healthy_decay": -7.356531025537965,
+              "n_diverged": 0,
+              "n_conditions": 3,
+              "max_divergence_rate": 0.0,
+              "seconds": 3.003187127000274
+            },
+            "authority_1.5": {
+              "conditions": [
+                {
+                  "speed_ratio": 1.05,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -7.4726532888554,
+                  "peak_tip_plunge": 0.04836766856800843,
+                  "rms_deflection": 0.0016678131018449509
+                },
+                {
+                  "speed_ratio": 1.25,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -7.368769684562553,
+                  "peak_tip_plunge": 0.04836747675405112,
+                  "rms_deflection": 0.0014643951710282704
+                },
+                {
+                  "speed_ratio": 1.45,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -7.039325640093021,
+                  "peak_tip_plunge": 0.04836700483578896,
+                  "rms_deflection": 0.0015819013326084691
+                }
+              ],
+              "healthy_decay": -7.293582871170325,
+              "n_diverged": 0,
+              "n_conditions": 3,
+              "max_divergence_rate": 0.0,
+              "seconds": 2.7943877970001267
+            },
+            "tau_2": {
+              "conditions": [
+                {
+                  "speed_ratio": 1.05,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -1.1983513588680772,
+                  "peak_tip_plunge": 0.04836766856800843,
+                  "rms_deflection": 0.002622283480103314
+                },
+                {
+                  "speed_ratio": 1.25,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": 0.13566157235127152,
+                  "peak_tip_plunge": 0.04836747675405112,
+                  "rms_deflection": 0.006353325757854879
+                },
+                {
+                  "speed_ratio": 1.45,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -2.123978670091893,
+                  "peak_tip_plunge": 0.04836700483578896,
+                  "rms_deflection": 0.002191311192961285
+                }
+              ],
+              "healthy_decay": -1.0622228188695662,
+              "n_diverged": 0,
+              "n_conditions": 3,
+              "max_divergence_rate": 0.0,
+              "seconds": 3.8686415960000886
+            },
+            "tau_4": {
+              "conditions": [
+                {
+                  "speed_ratio": 1.05,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": 0.8985554101879234,
+                  "peak_tip_plunge": 0.11501224992156463,
+                  "rms_deflection": 0.00992462369933632
+                },
+                {
+                  "speed_ratio": 1.25,
+                  "divergence_rate": 1.0,
+                  "suppression_rate": 1.8015011058496688,
+                  "peak_tip_plunge": 0.8890968207804993,
+                  "rms_deflection": 0.028474144012665657
+                },
+                {
+                  "speed_ratio": 1.45,
+                  "divergence_rate": 1.0,
+                  "suppression_rate": 1.3732250413786136,
+                  "peak_tip_plunge": 0.7986935718817396,
+                  "rms_deflection": 0.03959084194646079
+                }
+              ],
+              "healthy_decay": 1.3577605191387352,
+              "n_diverged": 2,
+              "n_conditions": 3,
+              "max_divergence_rate": 1.0,
+              "seconds": 3.7933473129996855
+            },
+            "rate_0.5": {
+              "conditions": [
+                {
+                  "speed_ratio": 1.05,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -6.549696884420381,
+                  "peak_tip_plunge": 0.04836766856800843,
+                  "rms_deflection": 0.0020908698497845574
+                },
+                {
+                  "speed_ratio": 1.25,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -7.595873392472529,
+                  "peak_tip_plunge": 0.04836747675405112,
+                  "rms_deflection": 0.001834921993146569
+                },
+                {
+                  "speed_ratio": 1.45,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -6.761431660550622,
+                  "peak_tip_plunge": 0.04836700483578896,
+                  "rms_deflection": 0.0017238137420970425
+                }
+              ],
+              "healthy_decay": -6.969000645814511,
+              "n_diverged": 0,
+              "n_conditions": 3,
+              "max_divergence_rate": 0.0,
+              "seconds": 3.3499646700001904
+            },
+            "rate_0.25": {
+              "conditions": [
+                {
+                  "speed_ratio": 1.05,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -6.523282558772782,
+                  "peak_tip_plunge": 0.04836766856800843,
+                  "rms_deflection": 0.002072465007247705
+                },
+                {
+                  "speed_ratio": 1.25,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -7.941815153572848,
+                  "peak_tip_plunge": 0.04836747675405112,
+                  "rms_deflection": 0.0018785090369158833
+                },
+                {
+                  "speed_ratio": 1.45,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -6.844267360773583,
+                  "peak_tip_plunge": 0.04836700483578896,
+                  "rms_deflection": 0.001607518062990627
+                }
+              ],
+              "healthy_decay": -7.103121691039738,
+              "n_diverged": 0,
+              "n_conditions": 3,
+              "max_divergence_rate": 0.0,
+              "seconds": 5.612014018000082
+            },
+            "offdesign_1.55": {
+              "conditions": [
+                {
+                  "speed_ratio": 1.55,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -5.629615932501722,
+                  "peak_tip_plunge": 0.048366663372090085,
+                  "rms_deflection": 0.0019867974466282307
+                }
+              ],
+              "healthy_decay": -5.629615932501722,
+              "n_diverged": 0,
+              "n_conditions": 1,
+              "max_divergence_rate": 0.0,
+              "seconds": 2.229327741999441
+            },
+            "offdesign_1.60": {
+              "conditions": [
+                {
+                  "speed_ratio": 1.6,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -2.5087641777776937,
+                  "peak_tip_plunge": 0.04836646618025251,
+                  "rms_deflection": 0.0025475983524884307
+                }
+              ],
+              "healthy_decay": -2.5087641777776937,
+              "n_diverged": 0,
+              "n_conditions": 1,
+              "max_divergence_rate": 0.0,
+              "seconds": 1.7272286469997198
+            }
+          },
+          "disturbance": {
+            "light@1.05": {
+              "sigma_w": 0.5,
+              "speed_ratio": 1.05,
+              "rms_tip_closed": 0.015057241486392658,
+              "rms_tip_open": 0.06686565161388316,
+              "rejection_ratio": 0.225186491464122,
+              "rms_deflection": 0.00201063897519258,
+              "divergence_rate": 0.0,
+              "open_loop_divergence_rate": 0.0,
+              "episodes_used": 16
+            },
+            "light@1.25": {
+              "sigma_w": 0.5,
+              "speed_ratio": 1.25,
+              "rms_tip_closed": 0.018574381482673822,
+              "rms_tip_open": null,
+              "rejection_ratio": null,
+              "rms_deflection": 0.002305854466874201,
+              "divergence_rate": 0.0,
+              "open_loop_divergence_rate": 1.0,
+              "episodes_used": 0
+            },
+            "moderate@1.05": {
+              "sigma_w": 1.0,
+              "speed_ratio": 1.05,
+              "rms_tip_closed": 0.030572549173732123,
+              "rms_tip_open": 0.11433153417659069,
+              "rejection_ratio": 0.25029531166451735,
+              "rms_deflection": 0.004052975522344445,
+              "divergence_rate": 0.0,
+              "open_loop_divergence_rate": 0.1875,
+              "episodes_used": 13
+            },
+            "moderate@1.25": {
+              "sigma_w": 1.0,
+              "speed_ratio": 1.25,
+              "rms_tip_closed": 0.03177317988232304,
+              "rms_tip_open": null,
+              "rejection_ratio": null,
+              "rms_deflection": 0.004116678269206621,
+              "divergence_rate": 0.0,
+              "open_loop_divergence_rate": 1.0,
+              "episodes_used": 0
+            },
+            "severe@1.05": {
+              "sigma_w": 2.0,
+              "speed_ratio": 1.05,
+              "rms_tip_closed": 0.061299386360484286,
+              "rms_tip_open": 0.1611965560345669,
+              "rejection_ratio": 0.4126035008841261,
+              "rms_deflection": 0.008272023303098341,
+              "divergence_rate": 0.0,
+              "open_loop_divergence_rate": 0.5,
+              "episodes_used": 8
+            },
+            "severe@1.25": {
+              "sigma_w": 2.0,
+              "speed_ratio": 1.25,
+              "rms_tip_closed": 0.0802326073817948,
+              "rms_tip_open": null,
+              "rejection_ratio": null,
+              "rms_deflection": 0.009605326001343494,
+              "divergence_rate": 0.0,
+              "open_loop_divergence_rate": 1.0,
+              "episodes_used": 0
+            }
+          }
+        }
+      ],
+      "seeds": [],
+      "n_seeds": 1,
+      "summary": {
+        "settings": {
+          "nominal": {
+            "healthy_decay": {
+              "mean": -6.968730889118855,
+              "sd": null,
+              "n": 1
+            },
+            "n_diverged_mean": 0.0,
+            "n_conditions": 3,
+            "max_divergence_rate": 0.0
+          },
+          "noise_0.05": {
+            "healthy_decay": {
+              "mean": -0.5847908540014353,
+              "sd": null,
+              "n": 1
+            },
+            "n_diverged_mean": 0.0,
+            "n_conditions": 3,
+            "max_divergence_rate": 0.0
+          },
+          "noise_0.1": {
+            "healthy_decay": {
+              "mean": -0.3565569912946753,
+              "sd": null,
+              "n": 1
+            },
+            "n_diverged_mean": 0.0,
+            "n_conditions": 3,
+            "max_divergence_rate": 0.0
+          },
+          "noise_0.2": {
+            "healthy_decay": {
+              "mean": -0.18429929816098878,
+              "sd": null,
+              "n": 1
+            },
+            "n_diverged_mean": 0.0,
+            "n_conditions": 3,
+            "max_divergence_rate": 0.0
+          },
+          "noise_0.4": {
+            "healthy_decay": {
+              "mean": -0.07821146063746699,
+              "sd": null,
+              "n": 1
+            },
+            "n_diverged_mean": 0.0,
+            "n_conditions": 3,
+            "max_divergence_rate": 0.0
+          },
+          "authority_0.5": {
+            "healthy_decay": {
+              "mean": -0.7969680870501351,
+              "sd": null,
+              "n": 1
+            },
+            "n_diverged_mean": 0.0,
+            "n_conditions": 3,
+            "max_divergence_rate": 0.0
+          },
+          "authority_0.75": {
+            "healthy_decay": {
+              "mean": -5.756961045733793,
+              "sd": null,
+              "n": 1
+            },
+            "n_diverged_mean": 0.0,
+            "n_conditions": 3,
+            "max_divergence_rate": 0.0
+          },
+          "authority_1.25": {
+            "healthy_decay": {
+              "mean": -7.356531025537965,
+              "sd": null,
+              "n": 1
+            },
+            "n_diverged_mean": 0.0,
+            "n_conditions": 3,
+            "max_divergence_rate": 0.0
+          },
+          "authority_1.5": {
+            "healthy_decay": {
+              "mean": -7.293582871170325,
+              "sd": null,
+              "n": 1
+            },
+            "n_diverged_mean": 0.0,
+            "n_conditions": 3,
+            "max_divergence_rate": 0.0
+          },
+          "tau_2": {
+            "healthy_decay": {
+              "mean": -1.0622228188695662,
+              "sd": null,
+              "n": 1
+            },
+            "n_diverged_mean": 0.0,
+            "n_conditions": 3,
+            "max_divergence_rate": 0.0
+          },
+          "tau_4": {
+            "healthy_decay": {
+              "mean": 1.3577605191387352,
+              "sd": null,
+              "n": 1
+            },
+            "n_diverged_mean": 2.0,
+            "n_conditions": 3,
+            "max_divergence_rate": 1.0
+          },
+          "rate_0.5": {
+            "healthy_decay": {
+              "mean": -6.969000645814511,
+              "sd": null,
+              "n": 1
+            },
+            "n_diverged_mean": 0.0,
+            "n_conditions": 3,
+            "max_divergence_rate": 0.0
+          },
+          "rate_0.25": {
+            "healthy_decay": {
+              "mean": -7.103121691039738,
+              "sd": null,
+              "n": 1
+            },
+            "n_diverged_mean": 0.0,
+            "n_conditions": 3,
+            "max_divergence_rate": 0.0
+          },
+          "offdesign_1.55": {
+            "healthy_decay": {
+              "mean": -5.629615932501722,
+              "sd": null,
+              "n": 1
+            },
+            "n_diverged_mean": 0.0,
+            "n_conditions": 1,
+            "max_divergence_rate": 0.0
+          },
+          "offdesign_1.60": {
+            "healthy_decay": {
+              "mean": -2.5087641777776937,
+              "sd": null,
+              "n": 1
+            },
+            "n_diverged_mean": 0.0,
+            "n_conditions": 1,
+            "max_divergence_rate": 0.0
+          }
+        },
+        "disturbance": {
+          "light@1.05": {
+            "rejection_ratio": {
+              "mean": 0.225186491464122,
+              "sd": null,
+              "n": 1
+            },
+            "rms_tip_closed": {
+              "mean": 0.015057241486392658,
+              "sd": null,
+              "n": 1
+            },
+            "rms_deflection": {
+              "mean": 0.00201063897519258,
+              "sd": null,
+              "n": 1
+            },
+            "divergence_rate_mean": 0.0,
+            "open_loop_divergence_rate": 0.0
+          },
+          "light@1.25": {
+            "rejection_ratio": {
+              "mean": null,
+              "sd": null,
+              "n": 0
+            },
+            "rms_tip_closed": {
+              "mean": 0.018574381482673822,
+              "sd": null,
+              "n": 1
+            },
+            "rms_deflection": {
+              "mean": 0.002305854466874201,
+              "sd": null,
+              "n": 1
+            },
+            "divergence_rate_mean": 0.0,
+            "open_loop_divergence_rate": 1.0
+          },
+          "moderate@1.05": {
+            "rejection_ratio": {
+              "mean": 0.25029531166451735,
+              "sd": null,
+              "n": 1
+            },
+            "rms_tip_closed": {
+              "mean": 0.030572549173732123,
+              "sd": null,
+              "n": 1
+            },
+            "rms_deflection": {
+              "mean": 0.004052975522344445,
+              "sd": null,
+              "n": 1
+            },
+            "divergence_rate_mean": 0.0,
+            "open_loop_divergence_rate": 0.1875
+          },
+          "moderate@1.25": {
+            "rejection_ratio": {
+              "mean": null,
+              "sd": null,
+              "n": 0
+            },
+            "rms_tip_closed": {
+              "mean": 0.03177317988232304,
+              "sd": null,
+              "n": 1
+            },
+            "rms_deflection": {
+              "mean": 0.004116678269206621,
+              "sd": null,
+              "n": 1
+            },
+            "divergence_rate_mean": 0.0,
+            "open_loop_divergence_rate": 1.0
+          },
+          "severe@1.05": {
+            "rejection_ratio": {
+              "mean": 0.4126035008841261,
+              "sd": null,
+              "n": 1
+            },
+            "rms_tip_closed": {
+              "mean": 0.061299386360484286,
+              "sd": null,
+              "n": 1
+            },
+            "rms_deflection": {
+              "mean": 0.008272023303098341,
+              "sd": null,
+              "n": 1
+            },
+            "divergence_rate_mean": 0.0,
+            "open_loop_divergence_rate": 0.5
+          },
+          "severe@1.25": {
+            "rejection_ratio": {
+              "mean": null,
+              "sd": null,
+              "n": 0
+            },
+            "rms_tip_closed": {
+              "mean": 0.0802326073817948,
+              "sd": null,
+              "n": 1
+            },
+            "rms_deflection": {
+              "mean": 0.009605326001343494,
+              "sd": null,
+              "n": 1
+            },
+            "divergence_rate_mean": 0.0,
+            "open_loop_divergence_rate": 1.0
+          }
+        }
+      }
+    },
+    "structured_scheduled": {
+      "label": "Structured robust decentralised, scheduled (B)",
+      "kind": "classical",
+      "group": null,
+      "key": "structured_scheduled",
+      "runs": [
+        {
+          "settings": {
+            "nominal": {
+              "conditions": [
+                {
+                  "speed_ratio": 1.05,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -7.961587899622563,
+                  "peak_tip_plunge": 0.04836766856800843,
+                  "rms_deflection": 0.001900062188370489
+                },
+                {
+                  "speed_ratio": 1.25,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -8.084220370986888,
+                  "peak_tip_plunge": 0.04836747675405112,
+                  "rms_deflection": 0.0019183385555041608
+                },
+                {
+                  "speed_ratio": 1.45,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -7.024682966936669,
+                  "peak_tip_plunge": 0.04836700483578896,
+                  "rms_deflection": 0.0017863128626587935
+                }
+              ],
+              "healthy_decay": -7.690163745848706,
+              "n_diverged": 0,
+              "n_conditions": 3,
+              "max_divergence_rate": 0.0,
+              "seconds": 4.229726795000715
+            },
+            "noise_0.05": {
+              "conditions": [
+                {
+                  "speed_ratio": 1.05,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -0.8605509336094859,
+                  "peak_tip_plunge": 0.04836766856800843,
+                  "rms_deflection": 0.002062894885907925
+                },
+                {
+                  "speed_ratio": 1.25,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -0.6182109242367002,
+                  "peak_tip_plunge": 0.04836747675405112,
+                  "rms_deflection": 0.0024967654108450014
+                },
+                {
+                  "speed_ratio": 1.45,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -0.4630003529891766,
+                  "peak_tip_plunge": 0.04836700483578896,
+                  "rms_deflection": 0.002258028871972275
+                }
+              ],
+              "healthy_decay": -0.6472540702784543,
+              "n_diverged": 0,
+              "n_conditions": 3,
+              "max_divergence_rate": 0.0,
+              "seconds": 4.291155113999594
+            },
+            "noise_0.1": {
+              "conditions": [
+                {
+                  "speed_ratio": 1.05,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -0.6095588476896158,
+                  "peak_tip_plunge": 0.04836766856800843,
+                  "rms_deflection": 0.0025057618585977402
+                },
+                {
+                  "speed_ratio": 1.25,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -0.36839163859862734,
+                  "peak_tip_plunge": 0.04836747675405112,
+                  "rms_deflection": 0.0037158686870255517
+                },
+                {
+                  "speed_ratio": 1.45,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -0.2363646480727388,
+                  "peak_tip_plunge": 0.04836700483578896,
+                  "rms_deflection": 0.0032789939683225884
+                }
+              ],
+              "healthy_decay": -0.40477171145366064,
+              "n_diverged": 0,
+              "n_conditions": 3,
+              "max_divergence_rate": 0.0,
+              "seconds": 3.7822267669998837
+            },
+            "noise_0.2": {
+              "conditions": [
+                {
+                  "speed_ratio": 1.05,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -0.410878627362439,
+                  "peak_tip_plunge": 0.04836766856800843,
+                  "rms_deflection": 0.003802562492607466
+                },
+                {
+                  "speed_ratio": 1.25,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -0.17001837202455167,
+                  "peak_tip_plunge": 0.04836747675405112,
+                  "rms_deflection": 0.006627068987523457
+                },
+                {
+                  "speed_ratio": 1.45,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -0.07454529523883202,
+                  "peak_tip_plunge": 0.04836700483578896,
+                  "rms_deflection": 0.0057617879731821555
+                }
+              ],
+              "healthy_decay": -0.21848076487527424,
+              "n_diverged": 0,
+              "n_conditions": 3,
+              "max_divergence_rate": 0.0,
+              "seconds": 4.005492718999449
+            },
+            "noise_0.4": {
+              "conditions": [
+                {
+                  "speed_ratio": 1.05,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -0.247706721688091,
+                  "peak_tip_plunge": 0.04836766856800843,
+                  "rms_deflection": 0.006881609514331203
+                },
+                {
+                  "speed_ratio": 1.25,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -0.03711043995729034,
+                  "peak_tip_plunge": 0.04836747675405112,
+                  "rms_deflection": 0.012417520667811287
+                },
+                {
+                  "speed_ratio": 1.45,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": 0.062030710798158986,
+                  "peak_tip_plunge": 0.05870993540705039,
+                  "rms_deflection": 0.010634183975155176
+                }
+              ],
+              "healthy_decay": -0.07426215028240746,
+              "n_diverged": 0,
+              "n_conditions": 3,
+              "max_divergence_rate": 0.0,
+              "seconds": 4.140871901000537
+            },
+            "authority_0.5": {
+              "conditions": [
+                {
+                  "speed_ratio": 1.05,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -5.383343423447496,
+                  "peak_tip_plunge": 0.04836766856800843,
+                  "rms_deflection": 0.002857757097955113
+                },
+                {
+                  "speed_ratio": 1.25,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": 1.0545853129210672,
+                  "peak_tip_plunge": 0.4103925363529861,
+                  "rms_deflection": 0.023754149779387133
+                },
+                {
+                  "speed_ratio": 1.45,
+                  "divergence_rate": 1.0,
+                  "suppression_rate": 2.142218115685564,
+                  "peak_tip_plunge": 0.842356048063176,
+                  "rms_deflection": 0.04917196539685877
+                }
+              ],
+              "healthy_decay": -0.7288466649469548,
+              "n_diverged": 1,
+              "n_conditions": 3,
+              "max_divergence_rate": 1.0,
+              "seconds": 3.809667432000424
+            },
+            "authority_0.75": {
+              "conditions": [
+                {
+                  "speed_ratio": 1.05,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -7.634202710002253,
+                  "peak_tip_plunge": 0.04836766856800843,
+                  "rms_deflection": 0.002198214834297228
+                },
+                {
+                  "speed_ratio": 1.25,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -4.344960413971574,
+                  "peak_tip_plunge": 0.04836747675405112,
+                  "rms_deflection": 0.0025223496011633796
+                },
+                {
+                  "speed_ratio": 1.45,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -4.280579991431013,
+                  "peak_tip_plunge": 0.04836700483578896,
+                  "rms_deflection": 0.002572404982665247
+                }
+              ],
+              "healthy_decay": -5.419914371801613,
+              "n_diverged": 0,
+              "n_conditions": 3,
+              "max_divergence_rate": 0.0,
+              "seconds": 3.7762349710001217
+            },
+            "authority_1.25": {
+              "conditions": [
+                {
+                  "speed_ratio": 1.05,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -7.8189199407197245,
+                  "peak_tip_plunge": 0.04836766856800843,
+                  "rms_deflection": 0.001740568637606562
+                },
+                {
+                  "speed_ratio": 1.25,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -3.9704005692369875,
+                  "peak_tip_plunge": 0.04836747675405112,
+                  "rms_deflection": 0.0019347829257116958
+                },
+                {
+                  "speed_ratio": 1.45,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -6.912408482142738,
+                  "peak_tip_plunge": 0.04836700483578896,
+                  "rms_deflection": 0.00156713371549404
+                }
+              ],
+              "healthy_decay": -6.23390966403315,
+              "n_diverged": 0,
+              "n_conditions": 3,
+              "max_divergence_rate": 0.0,
+              "seconds": 3.687217268000495
+            },
+            "authority_1.5": {
+              "conditions": [
+                {
+                  "speed_ratio": 1.05,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -7.757204046352606,
+                  "peak_tip_plunge": 0.04836766856800843,
+                  "rms_deflection": 0.0016625010890793104
+                },
+                {
+                  "speed_ratio": 1.25,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": 0.3719574231654388,
+                  "peak_tip_plunge": 0.04836747675405112,
+                  "rms_deflection": 0.011225490284063668
+                },
+                {
+                  "speed_ratio": 1.45,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -7.059063799928689,
+                  "peak_tip_plunge": 0.04836700483578896,
+                  "rms_deflection": 0.0014848172707843477
+                }
+              ],
+              "healthy_decay": -4.814770141038618,
+              "n_diverged": 0,
+              "n_conditions": 3,
+              "max_divergence_rate": 0.0,
+              "seconds": 4.358398944999863
+            },
+            "tau_2": {
+              "conditions": [
+                {
+                  "speed_ratio": 1.05,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -4.815984130005503,
+                  "peak_tip_plunge": 0.04836766856800843,
+                  "rms_deflection": 0.001622814836599012
+                },
+                {
+                  "speed_ratio": 1.25,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -0.5076975339270723,
+                  "peak_tip_plunge": 0.04836747675405112,
+                  "rms_deflection": 0.0037791216138808553
+                },
+                {
+                  "speed_ratio": 1.45,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -0.07734642540421709,
+                  "peak_tip_plunge": 0.04836700483578896,
+                  "rms_deflection": 0.0052846364854200745
+                }
+              ],
+              "healthy_decay": -1.8003426964455975,
+              "n_diverged": 0,
+              "n_conditions": 3,
+              "max_divergence_rate": 0.0,
+              "seconds": 4.131165998999677
+            },
+            "tau_4": {
+              "conditions": [
+                {
+                  "speed_ratio": 1.05,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -0.6809383060387194,
+                  "peak_tip_plunge": 0.04836766856800843,
+                  "rms_deflection": 0.001959611562873158
+                },
+                {
+                  "speed_ratio": 1.25,
+                  "divergence_rate": 1.0,
+                  "suppression_rate": 1.6435802057227753,
+                  "peak_tip_plunge": 0.7743039469247694,
+                  "rms_deflection": 0.049651607602633124
+                },
+                {
+                  "speed_ratio": 1.45,
+                  "divergence_rate": 1.0,
+                  "suppression_rate": 1.2508807174786516,
+                  "peak_tip_plunge": 0.832217517279031,
+                  "rms_deflection": 0.03495098302359422
+                }
+              ],
+              "healthy_decay": 0.7378408723875691,
+              "n_diverged": 2,
+              "n_conditions": 3,
+              "max_divergence_rate": 1.0,
+              "seconds": 4.195192704999499
+            },
+            "rate_0.5": {
+              "conditions": [
+                {
+                  "speed_ratio": 1.05,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -7.961587899622563,
+                  "peak_tip_plunge": 0.04836766856800843,
+                  "rms_deflection": 0.001900062188370489
+                },
+                {
+                  "speed_ratio": 1.25,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -8.130863290073721,
+                  "peak_tip_plunge": 0.04836747675405112,
+                  "rms_deflection": 0.001887852664938731
+                },
+                {
+                  "speed_ratio": 1.45,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -7.025008873657168,
+                  "peak_tip_plunge": 0.04836700483578896,
+                  "rms_deflection": 0.0018023571062788534
+                }
+              ],
+              "healthy_decay": -7.705820021117817,
+              "n_diverged": 0,
+              "n_conditions": 3,
+              "max_divergence_rate": 0.0,
+              "seconds": 3.7272914919994946
+            },
+            "rate_0.25": {
+              "conditions": [
+                {
+                  "speed_ratio": 1.05,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -8.212332896173727,
+                  "peak_tip_plunge": 0.04836766856800843,
+                  "rms_deflection": 0.0017390991499768142
+                },
+                {
+                  "speed_ratio": 1.25,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -8.695634316987901,
+                  "peak_tip_plunge": 0.04836747675405112,
+                  "rms_deflection": 0.0019406194133288256
+                },
+                {
+                  "speed_ratio": 1.45,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -7.258318229926188,
+                  "peak_tip_plunge": 0.04836700483578896,
+                  "rms_deflection": 0.0017983050830641908
+                }
+              ],
+              "healthy_decay": -8.055428481029272,
+              "n_diverged": 0,
+              "n_conditions": 3,
+              "max_divergence_rate": 0.0,
+              "seconds": 4.381487606000519
+            },
+            "offdesign_1.55": {
+              "conditions": [
+                {
+                  "speed_ratio": 1.55,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -5.695496166173933,
+                  "peak_tip_plunge": 0.048366663372090085,
+                  "rms_deflection": 0.0018549926791735089
+                }
+              ],
+              "healthy_decay": -5.695496166173933,
+              "n_diverged": 0,
+              "n_conditions": 1,
+              "max_divergence_rate": 0.0,
+              "seconds": 1.4870179509998707
+            },
+            "offdesign_1.60": {
+              "conditions": [
+                {
+                  "speed_ratio": 1.6,
+                  "divergence_rate": 0.0,
+                  "suppression_rate": -3.5984887759965147,
+                  "peak_tip_plunge": 0.04836646618025251,
+                  "rms_deflection": 0.002129198856094429
+                }
+              ],
+              "healthy_decay": -3.5984887759965147,
+              "n_diverged": 0,
+              "n_conditions": 1,
+              "max_divergence_rate": 0.0,
+              "seconds": 1.4629464220006412
+            }
+          },
+          "disturbance": {
+            "light@1.05": {
+              "sigma_w": 0.5,
+              "speed_ratio": 1.05,
+              "rms_tip_closed": 0.014256219034595397,
+              "rms_tip_open": 0.06686565161388316,
+              "rejection_ratio": 0.21320691102986888,
+              "rms_deflection": 0.0010184699218976773,
+              "divergence_rate": 0.0,
+              "open_loop_divergence_rate": 0.0,
+              "episodes_used": 16
+            },
+            "light@1.25": {
+              "sigma_w": 0.5,
+              "speed_ratio": 1.25,
+              "rms_tip_closed": 0.018155272734848737,
+              "rms_tip_open": null,
+              "rejection_ratio": null,
+              "rms_deflection": 0.001878861860259413,
+              "divergence_rate": 0.0,
+              "open_loop_divergence_rate": 1.0,
+              "episodes_used": 0
+            },
+            "moderate@1.05": {
+              "sigma_w": 1.0,
+              "speed_ratio": 1.05,
+              "rms_tip_closed": 0.02895845809320282,
+              "rms_tip_open": 0.11433153417659069,
+              "rejection_ratio": 0.2366942254279457,
+              "rms_deflection": 0.002058423010347826,
+              "divergence_rate": 0.0,
+              "open_loop_divergence_rate": 0.1875,
+              "episodes_used": 13
+            },
+            "moderate@1.25": {
+              "sigma_w": 1.0,
+              "speed_ratio": 1.25,
+              "rms_tip_closed": 0.031078337363528826,
+              "rms_tip_open": null,
+              "rejection_ratio": null,
+              "rms_deflection": 0.0032799389690840656,
+              "divergence_rate": 0.0,
+              "open_loop_divergence_rate": 1.0,
+              "episodes_used": 0
+            },
+            "severe@1.05": {
+              "sigma_w": 2.0,
+              "speed_ratio": 1.05,
+              "rms_tip_closed": 0.05792893302087577,
+              "rms_tip_open": 0.1611965560345669,
+              "rejection_ratio": 0.3898337440315814,
+              "rms_deflection": 0.004156521984472349,
+              "divergence_rate": 0.0,
+              "open_loop_divergence_rate": 0.5,
+              "episodes_used": 8
+            },
+            "severe@1.25": {
+              "sigma_w": 2.0,
+              "speed_ratio": 1.25,
+              "rms_tip_closed": 0.07852094156372974,
+              "rms_tip_open": null,
+              "rejection_ratio": null,
+              "rms_deflection": 0.007904931361426467,
+              "divergence_rate": 0.0,
+              "open_loop_divergence_rate": 1.0,
+              "episodes_used": 0
+            }
+          }
+        }
+      ],
+      "seeds": [],
+      "n_seeds": 1,
+      "summary": {
+        "settings": {
+          "nominal": {
+            "healthy_decay": {
+              "mean": -7.690163745848706,
+              "sd": null,
+              "n": 1
+            },
+            "n_diverged_mean": 0.0,
+            "n_conditions": 3,
+            "max_divergence_rate": 0.0
+          },
+          "noise_0.05": {
+            "healthy_decay": {
+              "mean": -0.6472540702784543,
+              "sd": null,
+              "n": 1
+            },
+            "n_diverged_mean": 0.0,
+            "n_conditions": 3,
+            "max_divergence_rate": 0.0
+          },
+          "noise_0.1": {
+            "healthy_decay": {
+              "mean": -0.40477171145366064,
+              "sd": null,
+              "n": 1
+            },
+            "n_diverged_mean": 0.0,
+            "n_conditions": 3,
+            "max_divergence_rate": 0.0
+          },
+          "noise_0.2": {
+            "healthy_decay": {
+              "mean": -0.21848076487527424,
+              "sd": null,
+              "n": 1
+            },
+            "n_diverged_mean": 0.0,
+            "n_conditions": 3,
+            "max_divergence_rate": 0.0
+          },
+          "noise_0.4": {
+            "healthy_decay": {
+              "mean": -0.07426215028240746,
+              "sd": null,
+              "n": 1
+            },
+            "n_diverged_mean": 0.0,
+            "n_conditions": 3,
+            "max_divergence_rate": 0.0
+          },
+          "authority_0.5": {
+            "healthy_decay": {
+              "mean": -0.7288466649469548,
+              "sd": null,
+              "n": 1
+            },
+            "n_diverged_mean": 1.0,
+            "n_conditions": 3,
+            "max_divergence_rate": 1.0
+          },
+          "authority_0.75": {
+            "healthy_decay": {
+              "mean": -5.419914371801613,
+              "sd": null,
+              "n": 1
+            },
+            "n_diverged_mean": 0.0,
+            "n_conditions": 3,
+            "max_divergence_rate": 0.0
+          },
+          "authority_1.25": {
+            "healthy_decay": {
+              "mean": -6.23390966403315,
+              "sd": null,
+              "n": 1
+            },
+            "n_diverged_mean": 0.0,
+            "n_conditions": 3,
+            "max_divergence_rate": 0.0
+          },
+          "authority_1.5": {
+            "healthy_decay": {
+              "mean": -4.814770141038618,
+              "sd": null,
+              "n": 1
+            },
+            "n_diverged_mean": 0.0,
+            "n_conditions": 3,
+            "max_divergence_rate": 0.0
+          },
+          "tau_2": {
+            "healthy_decay": {
+              "mean": -1.8003426964455975,
+              "sd": null,
+              "n": 1
+            },
+            "n_diverged_mean": 0.0,
+            "n_conditions": 3,
+            "max_divergence_rate": 0.0
+          },
+          "tau_4": {
+            "healthy_decay": {
+              "mean": 0.7378408723875691,
+              "sd": null,
+              "n": 1
+            },
+            "n_diverged_mean": 2.0,
+            "n_conditions": 3,
+            "max_divergence_rate": 1.0
+          },
+          "rate_0.5": {
+            "healthy_decay": {
+              "mean": -7.705820021117817,
+              "sd": null,
+              "n": 1
+            },
+            "n_diverged_mean": 0.0,
+            "n_conditions": 3,
+            "max_divergence_rate": 0.0
+          },
+          "rate_0.25": {
+            "healthy_decay": {
+              "mean": -8.055428481029272,
+              "sd": null,
+              "n": 1
+            },
+            "n_diverged_mean": 0.0,
+            "n_conditions": 3,
+            "max_divergence_rate": 0.0
+          },
+          "offdesign_1.55": {
+            "healthy_decay": {
+              "mean": -5.695496166173933,
+              "sd": null,
+              "n": 1
+            },
+            "n_diverged_mean": 0.0,
+            "n_conditions": 1,
+            "max_divergence_rate": 0.0
+          },
+          "offdesign_1.60": {
+            "healthy_decay": {
+              "mean": -3.5984887759965147,
+              "sd": null,
+              "n": 1
+            },
+            "n_diverged_mean": 0.0,
+            "n_conditions": 1,
+            "max_divergence_rate": 0.0
+          }
+        },
+        "disturbance": {
+          "light@1.05": {
+            "rejection_ratio": {
+              "mean": 0.21320691102986888,
+              "sd": null,
+              "n": 1
+            },
+            "rms_tip_closed": {
+              "mean": 0.014256219034595397,
+              "sd": null,
+              "n": 1
+            },
+            "rms_deflection": {
+              "mean": 0.0010184699218976773,
+              "sd": null,
+              "n": 1
+            },
+            "divergence_rate_mean": 0.0,
+            "open_loop_divergence_rate": 0.0
+          },
+          "light@1.25": {
+            "rejection_ratio": {
+              "mean": null,
+              "sd": null,
+              "n": 0
+            },
+            "rms_tip_closed": {
+              "mean": 0.018155272734848737,
+              "sd": null,
+              "n": 1
+            },
+            "rms_deflection": {
+              "mean": 0.001878861860259413,
+              "sd": null,
+              "n": 1
+            },
+            "divergence_rate_mean": 0.0,
+            "open_loop_divergence_rate": 1.0
+          },
+          "moderate@1.05": {
+            "rejection_ratio": {
+              "mean": 0.2366942254279457,
+              "sd": null,
+              "n": 1
+            },
+            "rms_tip_closed": {
+              "mean": 0.02895845809320282,
+              "sd": null,
+              "n": 1
+            },
+            "rms_deflection": {
+              "mean": 0.002058423010347826,
+              "sd": null,
+              "n": 1
+            },
+            "divergence_rate_mean": 0.0,
+            "open_loop_divergence_rate": 0.1875
+          },
+          "moderate@1.25": {
+            "rejection_ratio": {
+              "mean": null,
+              "sd": null,
+              "n": 0
+            },
+            "rms_tip_closed": {
+              "mean": 0.031078337363528826,
+              "sd": null,
+              "n": 1
+            },
+            "rms_deflection": {
+              "mean": 0.0032799389690840656,
+              "sd": null,
+              "n": 1
+            },
+            "divergence_rate_mean": 0.0,
+            "open_loop_divergence_rate": 1.0
+          },
+          "severe@1.05": {
+            "rejection_ratio": {
+              "mean": 0.3898337440315814,
+              "sd": null,
+              "n": 1
+            },
+            "rms_tip_closed": {
+              "mean": 0.05792893302087577,
+              "sd": null,
+              "n": 1
+            },
+            "rms_deflection": {
+              "mean": 0.004156521984472349,
+              "sd": null,
+              "n": 1
+            },
+            "divergence_rate_mean": 0.0,
+            "open_loop_divergence_rate": 0.5
+          },
+          "severe@1.25": {
+            "rejection_ratio": {
+              "mean": null,
+              "sd": null,
+              "n": 0
+            },
+            "rms_tip_closed": {
+              "mean": 0.07852094156372974,
+              "sd": null,
+              "n": 1
+            },
+            "rms_deflection": {
+              "mean": 0.007904931361426467,
+              "sd": null,
+              "n": 1
             },
             "divergence_rate_mean": 0.0,
             "open_loop_divergence_rate": 1.0

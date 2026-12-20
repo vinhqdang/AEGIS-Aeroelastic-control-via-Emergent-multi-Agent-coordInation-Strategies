@@ -1,0 +1,13 @@
+% Family of five tests, Holm-corrected within the family. Healthy mean = mean over the
+% three healthy speeds. Diff is variant minus reference (negative = more damping).
+\begin{tabular}{lrrrrr}
+\toprule
+Comparison & $\Delta$ healthy mean & Hedges' $g$ & $p_{\mathrm{raw}}$ & $p_{\mathrm{Holm}}$ & Test \\
+\midrule
+\texttt{residual\_structured\_blended vs design A} & $+5.30$ & $+10.42$ & $<$0.001 & $<$0.001 & one-sample t vs design A \\
+\texttt{residual\_structured\_shared vs design A} & $+5.76$ & $+16.62$ & $<$0.001 & $<$0.001 & one-sample t vs design A \\
+\texttt{residual\_structured\_shaped vs design A} & $+5.51$ & $+15.38$ & $<$0.001 & $<$0.001 & one-sample t vs design A \\
+\texttt{residual\_structured\_blended\_a1 vs design A} & $+6.01$ & $+16.47$ & $<$0.001 & $<$0.001 & one-sample t vs design A \\
+\texttt{residual\_structured\_blended vs residual\_structured\_shared} & $-0.46$ & $-1.20$ & 0.0726 & 0.0726 & Welch t-test \\
+\bottomrule
+\end{tabular}

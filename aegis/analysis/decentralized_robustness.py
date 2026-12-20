@@ -120,8 +120,21 @@ def decentralized_closed_loop_matrix(
     eval_speed: float,
     control_dt: float,
     authority_scale: float = 1.0,
+    observer_input: str = "full",
+    design_speed: float | None = None,
 ) -> np.ndarray:
     """Stacked discrete closed-loop matrix: true state plus one estimate per agent.
+
+    ``observer_input`` selects what drives each per-agent observer:
+
+    * ``"full"`` (historical default, kept for reproducibility): every observer is driven
+      by the *true* input matrix (scaled by ``authority_scale``) and by all agents'
+      commands. This is not what the implemented controller does.
+    * ``"own"``: the structure of :class:`BatchedDecentralizedLQG` as implemented. Agent
+      ``i``'s observer is driven only by its own applied command through its own column of
+      the *design* input matrix (not scaled by ``authority_scale``, because the controller
+      does not know the authority has changed). ``design_speed`` (default ``eval_speed``)
+      is the speed at which the observer's internal model was built.
 
     ``authority_scale`` multiplies the *true* control-influence matrix relative
     to what the gains/observers were designed against, modelling a control
@@ -131,9 +144,15 @@ def decentralized_closed_loop_matrix(
     plant seen by the loop changes, matching the pattern in
     ``aegis.analysis.robustness.closed_loop_matrix``.
     """
+    if observer_input not in ("full", "own"):
+        raise ValueError(f"observer_input must be 'full' or 'own', got {observer_input!r}")
     transition, input_matrix = _discrete_plant(model, eval_speed, control_dt)
     true_input = input_matrix * authority_scale
     measurement = _measurement_model(model, eval_speed)
+    if observer_input == "own":
+        speed = eval_speed if design_speed is None else design_speed
+        model_transition, model_input = _discrete_plant(model, speed, control_dt)
+        model_measurement = _measurement_model(model, speed)
     n_surfaces = model.wing.n_surfaces
     dimension = transition.shape[0]
     n_blocks = 1 + n_surfaces
@@ -157,7 +176,18 @@ def decentralized_closed_loop_matrix(
         c_i = measurement[rows, :]
         l_i = design.observer_gain
 
-        # xhat_iـ{k+1} = (A - L_i C_i) xhat_i + B_true u_k + L_i C_i x_k.
+        if observer_input == "own":
+            # xhat_i+ = (A_d - L_i C_d,i) xhat_i + B_d[:, i] u_i + L_i y_i, y_i = C_i x.
+            m_i = model_measurement[rows, :]
+            own_row = gain_rows[agent : agent + 1, :]
+            closed[row0 : row0 + dimension, :dimension] = l_i @ c_i
+            closed[row0 : row0 + dimension, dimension:] = model_input[:, agent : agent + 1] @ own_row
+            closed[row0 : row0 + dimension, row0 : row0 + dimension] += (
+                model_transition - l_i @ m_i
+            )
+            continue
+
+        # xhat_i+ = (A - L_i C_i) xhat_i + B_true u_k + L_i C_i x_k.
         closed[row0 : row0 + dimension, :dimension] = l_i @ c_i
         closed[row0 : row0 + dimension, dimension:] = true_input @ gain_rows
         closed[row0 : row0 + dimension, row0 : row0 + dimension] += (
@@ -173,10 +203,12 @@ def decentralized_closed_loop_stable(
     eval_speed: float,
     control_dt: float,
     authority_scale: float = 1.0,
+    observer_input: str = "full",
+    design_speed: float | None = None,
 ) -> bool:
     """Discrete-time stability: every eigenvalue of the closed loop inside the unit circle."""
     closed = decentralized_closed_loop_matrix(
-        model, designs, eval_speed, control_dt, authority_scale
+        model, designs, eval_speed, control_dt, authority_scale, observer_input, design_speed
     )
     eigenvalues = np.linalg.eigvals(closed)
     return bool(np.all(np.abs(eigenvalues) < 1.0 - _ZERO_EIGENVALUE_TOLERANCE))
@@ -190,6 +222,8 @@ def control_authority_margin(
     direction: str = "loss",
     search_bound: float = 5.0,
     tolerance: float = 1e-3,
+    observer_input: str = "full",
+    design_speed: float | None = None,
 ) -> float:
     """Multiplicative control-authority factor at which the closed loop goes unstable.
 
@@ -203,7 +237,8 @@ def control_authority_margin(
         raise ValueError(f"direction must be 'loss' or 'gain', got {direction!r}")
 
     nominal_stable = decentralized_closed_loop_stable(
-        model, designs, eval_speed, control_dt, authority_scale=1.0
+        model, designs, eval_speed, control_dt, authority_scale=1.0,
+        observer_input=observer_input, design_speed=design_speed,
     )
     if not nominal_stable:
         return 1.0
@@ -213,7 +248,8 @@ def control_authority_margin(
         while high - low > tolerance:
             mid = 0.5 * (low + high)
             if decentralized_closed_loop_stable(
-                model, designs, eval_speed, control_dt, authority_scale=mid
+                model, designs, eval_speed, control_dt, authority_scale=mid,
+                observer_input=observer_input, design_speed=design_speed,
             ):
                 high = mid
             else:
@@ -222,13 +258,15 @@ def control_authority_margin(
 
     low, high = 1.0, search_bound
     if decentralized_closed_loop_stable(
-        model, designs, eval_speed, control_dt, authority_scale=high
+        model, designs, eval_speed, control_dt, authority_scale=high,
+        observer_input=observer_input, design_speed=design_speed,
     ):
         return float("inf")
     while high - low > tolerance:
         mid = 0.5 * (low + high)
         if decentralized_closed_loop_stable(
-            model, designs, eval_speed, control_dt, authority_scale=mid
+            model, designs, eval_speed, control_dt, authority_scale=mid,
+            observer_input=observer_input, design_speed=design_speed,
         ):
             low = mid
         else:

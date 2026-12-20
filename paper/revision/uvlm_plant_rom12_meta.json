@@ -1,0 +1,132 @@
+{
+  "route": "SHARPy case aegis_layout_m16_n32_md8_k12_f0p00_rho1225 written by sharpy/uvlm_export_plant.py (case folder not distributed; this file and the .npz are its export)",
+  "krylov_order": 12,
+  "krylov_freqs": [
+    0.0
+  ],
+  "modes": 8,
+  "chordwise": 16,
+  "spanwise": 32,
+  "dt_tau": 0.125,
+  "length": 0.9144,
+  "state_index": {
+    "krylov": [
+      0,
+      48
+    ],
+    "q": [
+      48,
+      52
+    ],
+    "q_dot": [
+      52,
+      56
+    ]
+  },
+  "input_index": {
+    "q": [
+      0,
+      4
+    ],
+    "q_dot": [
+      4,
+      8
+    ],
+    "control_surface_deflection": [
+      8,
+      14
+    ],
+    "dot_control_surface_deflection": [
+      14,
+      20
+    ],
+    "Q": [
+      20,
+      24
+    ]
+  },
+  "output_index": {
+    "Q": [
+      0,
+      4
+    ],
+    "q": [
+      4,
+      8
+    ],
+    "q_dot": [
+      8,
+      12
+    ]
+  },
+  "speeds": [
+    {
+      "index": 0,
+      "speed": 138.917,
+      "dt": 0.0008227934666023597,
+      "states": 56
+    },
+    {
+      "index": 1,
+      "speed": 154.352,
+      "dt": 0.0007405151860682077,
+      "states": 56
+    },
+    {
+      "index": 2,
+      "speed": 162.07,
+      "dt": 0.0007052508175479732,
+      "states": 56
+    },
+    {
+      "index": 3,
+      "speed": 192.94,
+      "dt": 0.0005924121488545662,
+      "states": 56
+    },
+    {
+      "index": 4,
+      "speed": 223.828,
+      "dt": 0.0005106599710491985,
+      "states": 56
+    }
+  ],
+  "modal_U_shape": [
+    192,
+    4
+  ],
+  "node_xyz_shape": [
+    33,
+    3
+  ],
+  "modal_omega_available": false,
+  "modal_omega_raw": null,
+  "elements_per_half": 8,
+  "flutter_speed_rom": 154.35204435303578,
+  "flutter_omega_rom": 69.34241684844211,
+  "rom_info": {
+    "krylov": "mimo_rational_arnoldi, observability, expansion frequency 0 (dimensionless omega*L/U)",
+    "krylov_order": 12,
+    "rom_states": 56,
+    "rom_inputs": 24,
+    "rom_outputs": 12,
+    "full_states": 6664,
+    "full_inputs": 24,
+    "full_vs_rom_open_loop": {
+      "note": "maximum real part of oscillatory eigenvalues, full (shift-invert) vs ROM",
+      "U137.35": {
+        "full": -4.3659,
+        "rom_k24": -4.3659,
+        "omega_full": 74.296
+      },
+      "U154.00": {
+        "full": -0.1017,
+        "rom_k24": -0.1017,
+        "omega_full": 69.408
+      }
+    },
+    "rom_frequency_expansion_0p46_rejected": "unstable spurious eigenvalues (Re up to +273 s^-1)",
+    "modes_requested": 8,
+    "structural_modes_retained": 4
+  }
+}

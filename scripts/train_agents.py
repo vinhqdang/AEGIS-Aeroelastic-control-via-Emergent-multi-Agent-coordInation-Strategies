@@ -146,6 +146,28 @@ VARIANTS: dict[str, Variant] = {
         "residual on decentralised LQG, no comms and no phasor: isolates residual",
         base_controller="dlqg", residual_authority=0.3,
     ),
+    # Residual on design A (fixed structured robust decentralised law) instead of
+    # the decentralised LQG. Same network, PPO settings and training task as above.
+    "residual_structured_blended": Variant(
+        "residual_structured_blended", "blended", "none", False, False, False,
+        "residual on structured design A, blended credit, authority 0.3",
+        base_controller="structured_a", residual_authority=0.3,
+    ),
+    "residual_structured_shared": Variant(
+        "residual_structured_shared", "shared", "none", False, False, False,
+        "residual on structured design A, naive shared reward, authority 0.3",
+        base_controller="structured_a", residual_authority=0.3,
+    ),
+    "residual_structured_shaped": Variant(
+        "residual_structured_shaped", "shaped", "none", False, False, False,
+        "residual on structured design A, shaping only (no per-agent credit), authority 0.3",
+        base_controller="structured_a", residual_authority=0.3,
+    ),
+    "residual_structured_blended_a1": Variant(
+        "residual_structured_blended_a1", "blended", "none", False, False, False,
+        "residual on structured design A, blended credit, full authority 1.0",
+        base_controller="structured_a", residual_authority=1.0,
+    ),
 }
 
 

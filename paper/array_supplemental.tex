@@ -422,24 +422,110 @@ were checked. The first, loop transfer recovery \citep{doylestein1981ltr},
 boosts the process-noise weighting $W$ in \eqref{eq:kalmanriccati} by
 $\rho\, b_k b_k^{\top}$ (agent $k$'s own reduced input column) as
 $\rho\to\infty$, pushing the filter loop toward the full-state loop shape.
-Sweeping $\rho$ from $0$ to $10^4$ changes the control-authority margin
-(the largest reduction in true control authority, relative to the design
-assumption, the closed loop remains stable under, found by bisection on
-the discrete-time closed-loop spectral radius) not at all: it stays at
-$0.158$ at $1.45\,\Uf$ throughout. Comparing against the same gain applied
-with perfect (observer-free) state feedback, whose margin is also $0.158$,
-shows why: the observer is not the bottleneck, so there is nothing for an
-observer-side remedy to recover.
+The checks below are at $1.45\,\Uf$ and use the implemented observer
+structure, in which agent $k$'s observer is driven by its own command only
+(it cannot see the other agents'). Under that structure the default point
+design is unstable at $1.45\,\Uf$ ($\sigma=+3.56\,\mathrm{s}^{-1}$). Sweeping
+$\rho\in\{0,1,10,10^2,10^3,10^4\}$ gives $\sigma=+3.56$, $-2.11$, $+0.07$,
+$+4.94$, $+6.47$ and $+7.06\,\mathrm{s}^{-1}$: only $\rho=1$ stabilises the loop,
+with authority boundary $\beta^*=0.195$ (the smallest fraction of the
+nominal control influence for which the loop remains stable, found by
+bisection on the discrete-time closed-loop spectral radius).
 
 The second remedy, and the one \texttt{BatchedRobustDecentralizedLQG}
 actually uses, re-weights the LQR cost \eqref{eq:lqrcost} itself:
 $w_{\mathrm{effort}}$ increased from $2\times10^4$ to $10^6$, with
-$w_{\mathrm{rate}}$, $W$ and $V$ unchanged. This raises the
-control-authority margin from $0.158$ to $0.179$ before plateauing (no
-further gain to $w_{\mathrm{effort}}=10^{7}$), at a cost to nominal decay
-rate: the closed-loop growth rate at design conditions worsens from
-$0.9744$ to $0.9916$ in discrete-time terms.
-\texttt{scripts/robust\_baseline\_check.py} reproduces both checks.
+$w_{\mathrm{rate}}$, $W$ and $V$ unchanged. With the implemented observer
+structure the $1.45\,\Uf$ loop stays unstable for
+$w_{\mathrm{effort}}=10^5$, $10^6$ and $10^7$ ($\sigma=+1.94$, $+1.42$,
+$+1.37\,\mathrm{s}^{-1}$). The same gains applied with perfect,
+observer-free state feedback are stable, with $\beta^*$ rising from $0.158$
+to $0.179$; an earlier version of this section quoted those
+state-feedback values as if they belonged to the observer-based loop, and
+also linearised the observers as if driven by all three commands, which
+made the point designs appear stable. The released script
+\texttt{lqg\_implemented\_structure.py} reproduces the corrected numbers, including a nonlinear check
+($\sigma=+3.55$ from a \SI{e-4}{\metre} perturbation at $1.45\,\Uf$), and
+\texttt{scripts/robust\_baseline\_check.py} the state-feedback ones.
+
+\subsection*{Structured robust decentralised designs A and B, and the $\mathcal{H}_\infty$ reference}
+\label{sec:s2-structured}
+Designs A and B keep the controller of the decentralised LQG above (per
+surface $k$, an observer on its own two accelerometers driven by its own
+command, and a feedback row on its own estimate) and parameterise its gains
+by $\theta\in\mathbb{R}^{10}$: the base-10 logarithms of the shared LQR
+effort and rate weights, of the shared Kalman process and measurement noise
+levels, and of one multiplicative scale $g_k$ on each feedback row
+$K_k$ and one scale $h_k$ on each observer gain $L_k$. With
+$K_k(\theta)$ and $L_k(\theta)$ obtained from the same Riccati equations at
+a design speed $U_d$ and then scaled, let $\sigma(U;\theta)=\ln\rho\big(
+\Phi_{\mathrm{cl}}(U;\theta)\big)/\Delta t$ be the slowest decay rate of the
+exact discrete-time closed loop of the implemented controller on the plant
+at airspeed $U$. Design A minimises
+\begin{equation}
+J(\theta)=\frac{1}{\beta}\ln\sum_{j=1}^{12}e^{\beta\,\sigma(U_j;\theta)}
++w\sum_{k=1}^{3}\Big[\max\Big(0,\ln\frac{\|K_k(\theta)\|/\delta_{k,\max}}
+{c_k}\Big)\Big]^2,
+\end{equation}
+with $U_j/\Uf\in\{1.00,1.05,\dots,1.55\}$, $\beta=20\,\mathrm{s}$ (so the
+first term overestimates $\max_j\sigma$ by at most $\ln 12/\beta$),
+$w=10$, and $c_k$ the normalised gain norm of agent $k$ in the
+objective-matched decentralised LQG. The bounds on $\theta$ are
+$[2,7]$, $[-1,4]$, $[-7,-1]$, $[-8,-4]$ for the weights, $[-2,2]$ for the
+$g_k$ and $[-3,3]$ for the $h_k$. The search starts from the
+objective-matched weights with unit scales and from two random
+perturbations of $0.5$ decades, runs L-BFGS-B followed by a bounded
+Nelder--Mead polish, and is repeated for $U_d/\Uf\in\{1.00,1.25,1.50\}$;
+the best design speed was $1.50\,\Uf$, and design A uses its constant
+matrices at every airspeed. Design B repeats the search at each of the nine
+schedule points of the decentralised LQG, with the sum over five speeds
+around that point, and interpolates the parameters as the LQG interpolates
+its gains. The $\mathcal{H}_\infty$ reference is a centralised
+output-feedback design on all six accelerometers at each schedule point,
+from the generalised plant with exogenous inputs [gust, sensor noise
+($10^{-2}$ per normalised channel)], performance outputs [the square root of
+the LQG state cost, the square root of the LQG input cost] and the
+centralised LQG weights ($w_{\mathrm{effort}}=2\times10^4$,
+$w_{\mathrm{rate}}=10^2$), synthesised with \texttt{hinfsyn} at the optimal
+$\gamma$, discretised by zero-order hold; the nine controllers run in
+parallel and their outputs are blended with the schedule weights. All
+settings are in \texttt{scripts/structured\_classical.py}, and
+\texttt{scripts/verify\_structured\_a.py} re-evaluates design A from the
+stored parameters.
+
+\subsection*{Learned residual on the structured design A}
+\label{sec:s2-residual-a}
+The residual architecture of the main text was also trained on top of the
+structured design~A (\texttt{aegis/control/structured\_a.py}, campaign group
+\texttt{residual\_structured\_s005}, five seeds per variant, the same
+training budget as the residual on the decentralised LQG).
+Table~\ref{tab:s2-residual-a} gives every cell and
+Table~\ref{tab:s2-residual-a-tests} the tests. Every variant is slower than
+design A alone on the healthy conditions (by $5.3$--$6.0\,\mathrm{s}^{-1}$;
+$p_{\mathrm{Holm}}<0.001$), and none holds the \SI{8}{\degree} jam at
+$1.25\,\Uf$; the full-authority variant reduces the divergence fraction there
+to 70\,\% but still diverges. Blended credit is not significantly faster than
+the shared reward in this setting ($p_{\mathrm{Holm}}=0.073$). We read this as
+a negative result for residual learning on a base that is already well
+tuned, at this budget: the learned correction adds excitation that design A
+does not need.
+
+\begin{table}[ht]
+\centering
+\caption{Residual policies trained on top of the structured design A
+(suppression rate, $\mathrm{s}^{-1}$, negative is decay; mean $\pm$ SD over
+five seeds; \texttt{D} marks the diverged-episode fraction; columns with
+$\dagger$ are infeasible for the fault-aware oracle).}
+\label{tab:s2-residual-a}
+\resizebox{\textwidth}{!}{\input{revision/tab_residual_structured.tex}}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Tests for the residual-on-A policies (one family, Holm-corrected).}
+\label{tab:s2-residual-a-tests}
+\resizebox{\textwidth}{!}{\input{revision/tab_residual_structured_tests.tex}}
+\end{table}
 
 \section*{S3. Plant model supplementary material}
 \label{sec:s3}
@@ -578,6 +664,50 @@ Absolute decay rates would not transfer unchanged to a UVLM
 plant, and we do not claim they would. The two discrepancies act in
 opposite directions -- a harder flutter problem, an easier control problem
 -- so they cannot be combined into a single safety factor.
+
+\paragraph{Closed-loop plant} For the closed-loop test of the main text
+(main-text subsection ``Closed-loop transfer to the vortex-lattice plant'') SHARPy's linear UVLM--beam system was
+assembled for the Goland wing with $16\times32$ panels, a wake of ten
+chords, eight structural modes of the clamped full wing (of which the four
+antisymmetric ones are retained) and the three AEGIS surfaces placed on the
+panel boundaries nearest their spanwise limits (inboard $0.06$--$0.38$,
+mid $0.38$--$0.75$ and outboard $0.75$--$1.0$ of the semispan, against
+$0.40$--$0.72$ for the AEGIS mid surface). The aerodynamic states were
+reduced by a single-point Krylov projection (order 12, expansion at zero
+frequency; an expansion at the flutter reduced frequency produced
+spurious unstable poles and was rejected), giving 56 states. The reduced
+model reproduces the open-loop flutter speed
+(\SI{154.35}{\metre\per\second}) and the full 6664-state model's
+frequency response from every flap input to the four modal coordinates,
+at 15 frequencies in $[30,100]\,\mathrm{rad\,s^{-1}}$, to a relative error of
+$10^{-6}$. Conventions: SHARPy's linear system runs in reduced time
+$\tau=tU/L$, so its modal-rate states are $\mathrm{d}q/\mathrm{d}\tau$ and are
+multiplied by $U/L$ before they reach a sensor or the energy; SHARPy
+applies the flap gain after its non-dimensional scaling, so a physical
+deflection $\delta$ and rate $\dot\delta$ enter as $\delta/L$ and $\dot\delta/U$
+(checked against a nonlinear static UVLM solution to $0.4\%$); and the
+AEGIS half-wing surface corresponds to the right and left SHARPy surfaces
+of the same band deflected together. The discrete UVLM map was converted to
+a continuous generator by the matrix logarithm and integrated with the
+AEGIS actuator model at the AEGIS substep; accelerations, rates, twist and
+tip plunge are read from the beam mode shapes at the AEGIS sensor stations.
+As a check of the pipeline, the same code with the AEGIS plant in place of
+the UVLM plant reproduces the AEGIS closed-loop decay of design A
+($-6.55\,\mathrm{s}^{-1}$ at $1.05\,\Uf$).
+
+\paragraph{Flap aerodynamics} \texttt{sharpy/diagnostics/uvlm\_flap\_gaf.py}
+evaluates the uncoupled UVLM transfer from each flap band to the four
+modal forces at reduced frequencies $k=0$--$0.4$, and
+\texttt{uvlm\_flap\_compare.py} fits per band an effective complex flap
+lift coefficient and moment coefficient about the elastic axis. Against
+the thin-airfoil values $C_{l\delta}=3.83$ and $C_{m\delta,\mathrm{EA}}=-0.34$,
+the UVLM bands give $C_{l\delta}\approx3.2$, $3.2$ and $1.4$ (inboard, mid,
+outboard) at $k=0$, falling to $2.2$, $2.7$ and $1.25$ at $k=0.4$, and
+$C_{m\delta,\mathrm{EA}}\approx-0.60$, $-0.76$ and $-0.43$, with a phase lag of
+the lift of at most about $15^\circ$. The larger nose-down flap moment and
+the reduced outboard lift, not the flap's own unsteady lag, account for
+the $70$--$85^\circ$ phase difference of the flap-to-tip-plunge response at
+$1.05\,U_f$ reported in the main text.
 
 \section*{S4. Related-work positioning}
 \label{sec:s4}
@@ -729,6 +859,36 @@ Table~\ref{tab:s6-structured}, at $s=0.3$ and $s=0.6$, at the full training
 budget and the main-text seed count, and tests the result against the
 exact-$b_k$ policy within its own Holm family. Per-seed values for those
 runs are in Table~\ref{tab:per-seed}.
+
+\section*{S7. Simulated identification of the control-influence columns}
+\label{sec:s7}
+
+Table~\ref{tab:s7-residue} gives the full grid of the simulated ground
+test of the main text (identification subsection), produced by
+\texttt{scripts/residue\_identification.py}. Each surface is excited in
+turn by a periodic multisine on the 1--\SI{60}{\hertz} lines of a
+$T$-second record, at an rms surface rate of \SI{0.3}{\radian\per\second}
+(well inside the rate limit), at $0.5$, $0.7$ and $0.9\,\Uf$; the six
+accelerometer channels are recorded at \SI{200}{\hertz} with white noise
+at the stated signal-to-noise ratio, and the surface position is taken as
+measured. The engineer's model is nominal except for an independent
+relative error of standard deviation $\sigma_f$ in each structural modal
+frequency, which biases the fit. Each $b_k$ is fitted by weighted least
+squares over all excited lines and channels and extrapolated to the
+evaluation speeds with $b_k(U)=p_k+q_kU^2$. One hundred draws of noise and
+frequency error per setting.
+
+\begin{table}[h]
+\centering
+\caption{Simulated identification of $b_k$: relative Frobenius error of
+$\hat B$, the realised column-structured error scale $s$ (95th
+percentile, worst evaluation speed), the probability that $s$ stays below
+the two levels at which retraining showed no detectable loss, and the
+energy-weighted misattribution at $1.25\,\Uf$.}
+\label{tab:s7-residue}
+\scriptsize
+\input{revision/tab_residue_id.tex}
+\end{table}
 
 \bibliographystyle{plainnat}
 \bibliography{refs,refs_extra}

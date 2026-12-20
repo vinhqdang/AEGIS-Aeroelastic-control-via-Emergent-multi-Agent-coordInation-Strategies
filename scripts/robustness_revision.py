@@ -42,6 +42,16 @@ Usage::
     python scripts/robustness_revision.py --root <runs_revision dir> \\
         --out paper/revision/robustness.json [--seeds N] [--episodes 16]
 
+Classical rows are deterministic, so they can be added without re-running the
+learned policies::
+
+    python scripts/robustness_revision.py --only-classical structured_robust,structured_scheduled \\
+        --out paper/revision/robustness.json [--episodes 16]
+
+This evaluates only the named controllers with the stored episode count, and merges
+their rows into the existing ``--out`` JSON. It regenerates the two tables and leaves
+the figure alone. Episodes and perturbation settings must match the stored file.
+
 Writes the JSON, ``tab_robustness.tex`` and ``tab_disturbance.tex`` next to
 ``--out``, and the figure to ``--figure`` (default ``paper/figures/fig_robustness.pdf``).
 """
@@ -52,6 +62,7 @@ import argparse
 import json
 import math
 import re
+import sys
 import time
 from dataclasses import dataclass, replace
 from datetime import datetime, timezone
@@ -72,6 +83,13 @@ from aegis.learning.networks import MultiAgentPolicy, PolicySpec
 from aegis.physics.aeroelastic import AeroelasticModel
 from aegis.physics.wing import GOLAND_WING
 from aegis.viz.paper import CONTROLLER_COLORS, INK, INK_MUTED, use_paper_style
+
+_SCRIPTS_DIR = str(Path(__file__).resolve().parent)
+if _SCRIPTS_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPTS_DIR)
+# Imported here, before _cache_base_laws() rebinds BatchedDecentralizedLQG: the
+# structured controller subclasses the original class.
+import structured_classical as sc  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_OUT = REPO_ROOT / "paper" / "revision" / "robustness.json"
@@ -101,13 +119,20 @@ LEARNED_SELECTION = (
     ("arch_s005", ("comm_raw",)),
     ("sweep_residual_s005", ("residual_only",)),
 )
-CLASSICAL_KEYS = ("local_fb", "lqg_local", "dlqg_local", "dlqg_objective")
+#: Structured robust decentralised controllers: design A (fixed) and B (scheduled),
+#: built by scripts/structured_classical.py from paper/revision/structured_classical.json.
+STRUCTURED_RESULTS = REPO_ROOT / "paper" / "revision" / "structured_classical.json"
+OBJECTIVE_RESULTS = REPO_ROOT / "paper" / "revision" / "objective_matched_dlqg.json"
+CLASSICAL_KEYS = ("local_fb", "lqg_local", "dlqg_local", "dlqg_objective",
+                  "structured_robust", "structured_scheduled")
 
 LABELS = {
     "local_fb": "Local rate feedback",
     "lqg_local": "LQG, centralised",
     "dlqg_local": "LQG, decentralised",
     "dlqg_objective": "LQG, decentralised, objective-matched",
+    "structured_robust": "Structured robust decentralised, fixed (A)",
+    "structured_scheduled": "Structured robust decentralised, scheduled (B)",
     "ippo_shared": "IPPO, shared reward",
     "vdn_shared": "VDN, shared reward",
     "mappo_shared": "MAPPO, shared reward",
@@ -273,23 +298,70 @@ def load_learned(root: Path, group: str, variant: str, seed: int) -> Subject:
     return Subject(variant, LABELS[variant], "learned", group, seed, controller, config)
 
 
-def classical_subjects(model: AeroelasticModel, speed_range, control_dt: float) -> list[Subject]:
-    base = EnvConfig(episode_duration=EPISODE_DURATION,
-                     speed_ratio_range=TRAINING_SPEED_RATIOS)
-    controllers = {
-        "local_fb": BatchedLocalFeedback(),
-        "lqg_local": BatchedLQG(model, speed_range, control_dt),
-        "dlqg_local": BatchedDecentralizedLQG(model, speed_range, control_dt),
-    }
+def _objective_matched_dlqg(model, speed_range, control_dt):
     # Objective-matched decentralised LQG: the four design weights tuned to the
     # RL objective by scripts/objective_matched_dlqg.py (stored in its JSON).
-    tuned = Path(__file__).resolve().parents[1] / "paper" / "revision" / "objective_matched_dlqg.json"
-    if tuned.exists():
-        params = json.loads(tuned.read_text())["best"]["params"]
-        controllers["dlqg_objective"] = BatchedDecentralizedLQG(
-            model, speed_range, control_dt, **params)
-    return [Subject(key, LABELS[key], "classical", None, None, controller, base)
-            for key, controller in controllers.items()]
+    if not OBJECTIVE_RESULTS.exists():
+        return None
+    params = json.loads(OBJECTIVE_RESULTS.read_text())["best"]["params"]
+    return BatchedDecentralizedLQG(model, speed_range, control_dt, **params)
+
+
+def _structured_controllers(model: AeroelasticModel, control_dt: float) -> dict:
+    """Design A and B exactly as scripts/structured_classical.py builds them.
+
+    The builders are imported, not copied. The parameters come from the committed
+    JSON: design A is ``design_a.best_theta`` at ``design_a.search.chosen_design_ratio``,
+    design B is each grid point's ``run.theta`` on ``design_b.grid_ratios``.
+    """
+    stored = json.loads(STRUCTURED_RESULTS.read_text(encoding="utf-8"))
+    if abs(float(stored["control_dt"]) - control_dt) > 1e-12:
+        raise ValueError("structured_classical.json was built with a different control_dt")
+    cache = sc.PlantCache(model, control_dt)
+
+    design_a = stored["design_a"]
+    fixed = sc.build_fixed_controller(
+        model, cache, float(design_a["search"]["chosen_design_ratio"]),
+        np.asarray(design_a["best_theta"], dtype=float))
+
+    grid = np.asarray(stored["design_b"]["grid_ratios"], dtype=float)
+    thetas = [np.asarray(point["run"]["theta"], dtype=float)
+              for point in stored["design_b"]["points"]]
+    scheduled = sc.scheduled_controller(model, cache, grid, thetas)
+    return {"structured_robust": fixed, "structured_scheduled": scheduled}
+
+
+def classical_subjects(model: AeroelasticModel, speed_range, control_dt: float,
+                       only: list[str] | None = None) -> list[Subject]:
+    """Classical controllers, all of them or the named ``only`` subset.
+
+    Construction is lazy, so a subset does not pay for the others (the decentralised
+    LQG builds take about a minute each).
+    """
+    base = EnvConfig(episode_duration=EPISODE_DURATION,
+                     speed_ratio_range=TRAINING_SPEED_RATIOS)
+    wanted = CLASSICAL_KEYS if only is None else tuple(only)
+    structured = None
+    subjects = []
+    for key in CLASSICAL_KEYS:
+        if key not in wanted:
+            continue
+        if key in ("structured_robust", "structured_scheduled"):
+            if structured is None:
+                structured = _structured_controllers(model, control_dt)
+            controller = structured[key]
+        elif key == "local_fb":
+            controller = BatchedLocalFeedback()
+        elif key == "lqg_local":
+            controller = BatchedLQG(model, speed_range, control_dt)
+        elif key == "dlqg_local":
+            controller = BatchedDecentralizedLQG(model, speed_range, control_dt)
+        else:  # dlqg_objective
+            controller = _objective_matched_dlqg(model, speed_range, control_dt)
+            if controller is None:
+                continue
+        subjects.append(Subject(key, LABELS[key], "classical", None, None, controller, base))
+    return subjects
 
 
 # ------------------------------------------------------------ evaluation
@@ -626,7 +698,8 @@ def write_figure(path: Path, controllers: dict) -> None:
 
 def _line_style(entry: dict, index: int) -> dict:
     if entry["kind"] == "classical":
-        dash = ("--", ":", "-.", (0, (5, 1, 1, 1, 1, 1)))[CLASSICAL_KEYS.index(entry["key"])]
+        dash = ("--", ":", "-.", (0, (5, 1, 1, 1, 1, 1)), (0, (1, 1)),
+                (0, (3, 1, 1, 1)))[CLASSICAL_KEYS.index(entry["key"])]
         return {"color": INK, "ls": dash, "marker": None}
     return {"color": CONTROLLER_COLORS[index % len(CONTROLLER_COLORS)], "ls": "-",
             "marker": "o"}
@@ -648,14 +721,28 @@ def _curve(entry: dict, curve) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.n
 def _parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--root", required=True, type=Path,
-                        help="runs_revision directory holding the group sub-directories")
+    parser.add_argument("--root", type=Path, default=None,
+                        help="runs_revision directory holding the group sub-directories "
+                             "(required unless --only-classical is given)")
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
     parser.add_argument("--figure", type=Path, default=DEFAULT_FIGURE)
     parser.add_argument("--seeds", type=int, default=5,
                         help="use at most this many seeds per learned variant")
     parser.add_argument("--episodes", type=int, default=DEFAULT_EPISODES)
-    return parser.parse_args()
+    parser.add_argument("--only-classical", default=None, metavar="NAME[,NAME...]",
+                        help="evaluate only these classical controllers (keys from "
+                             f"{', '.join(CLASSICAL_KEYS)}) and merge their rows into the "
+                             "existing --out JSON; regenerates the two tables, not the figure")
+    args = parser.parse_args()
+    if args.only_classical is not None:
+        args.only_classical = [name.strip() for name in args.only_classical.split(",")
+                               if name.strip()]
+        unknown = sorted(set(args.only_classical) - set(CLASSICAL_KEYS))
+        if unknown or not args.only_classical:
+            parser.error(f"--only-classical: unknown or empty names {unknown or '(none)'}")
+    elif args.root is None:
+        parser.error("--root is required unless --only-classical is given")
+    return args
 
 
 def main() -> None:
@@ -674,6 +761,14 @@ def main() -> None:
     print(f"flutter speed {flutter:.2f} m/s, {len(settings)} settings, "
           f"{args.episodes} episodes per condition")
     references = open_loop_references(flutter, args.episodes)
+
+    if args.only_classical is not None:
+        subjects = classical_subjects(model, speed_range, control_dt, only=args.only_classical)
+        missing = sorted(set(args.only_classical) - {s.key for s in subjects})
+        if missing:
+            raise SystemExit(f"could not build {missing} (is the parameter file present?)")
+        _merge_classical(args, subjects, settings, references, flutter, started)
+        return
 
     # Plan first, then load one policy at a time so only one is held in memory.
     plan: list[tuple[str, str, int | None]] = []
@@ -703,6 +798,53 @@ def main() -> None:
         }
 
     _write_outputs(args, controllers, settings, flutter, started)
+
+
+def _merge_classical(args: argparse.Namespace, subjects: list[Subject], settings: list[Setting],
+                     references: dict, flutter: float, started: float) -> None:
+    """Evaluate deterministic classical rows and merge them into an existing JSON.
+
+    The existing file supplies the episode count, settings and disturbance protocol,
+    which must match this run. Rows for other controllers are left untouched, and both
+    tables are regenerated from the merged file.
+    """
+    if not args.out.exists():
+        raise SystemExit(f"{args.out} does not exist; run the full study first")
+    payload = json.loads(args.out.read_text(encoding="utf-8"))
+    meta = payload["meta"]
+    if meta["episodes_per_condition"] != args.episodes:
+        raise SystemExit(f"--episodes {args.episodes} differs from the stored "
+                         f"{meta['episodes_per_condition']}; rows would not be comparable")
+    if abs(meta["flutter_speed_mps"] - flutter) > 1e-9:
+        raise SystemExit("stored flutter speed differs from this model; refusing to merge")
+    if list(meta["settings"]) != [s.name for s in settings]:
+        raise SystemExit("stored perturbation settings differ from this script; refusing to merge")
+
+    print(f"merging classical rows {[s.key for s in subjects]} into {args.out}")
+    new: dict[str, dict] = {}
+    for subject in subjects:
+        _evaluate_subject(subject, new, settings, references, flutter, args.episodes)
+    setting_names = [s.name for s in settings]
+    for entry in new.values():
+        entry["n_seeds"] = 1
+        entry["summary"] = {
+            "settings": summarise_settings(entry["runs"], setting_names),
+            "disturbance": summarise_disturbance(entry["runs"]),
+        }
+
+    stamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    payload["controllers"].update(new)
+    payload["generated"] = stamp
+    meta.setdefault("classical_merges", []).append({
+        "keys": list(new), "generated": stamp, "episodes_per_condition": args.episodes,
+        "seconds": time.perf_counter() - started,
+    })
+    args.out.write_text(json.dumps(_nan_to_none(payload), indent=2), encoding="utf-8")
+    write_robustness_table(args.out.parent / "tab_robustness.tex", payload["controllers"])
+    write_disturbance_table(args.out.parent / "tab_disturbance.tex", payload["controllers"])
+    print(f"\nmerged {list(new)} into {args.out}; regenerated tab_robustness.tex and "
+          f"tab_disturbance.tex (figure not regenerated)")
+    print(f"total wall time {time.perf_counter() - started:.0f}s")
 
 
 def _evaluate_subject(subject: Subject, controllers: dict, settings: list[Setting],

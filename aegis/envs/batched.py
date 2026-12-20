@@ -98,6 +98,10 @@ class BatchedFlutterEnv:
         """Optional distributed base law the policy writes corrections on top of."""
         if self.config.base_controller == "none":
             return None
+        if self.config.base_controller == "structured_a":
+            from aegis.control.structured_a import design_a_controller
+
+            return design_a_controller(self.model, self.config.control_dt)
         from aegis.control.batched_baselines import BatchedDecentralizedLQG
 
         low, high = self.config.speed_ratio_range

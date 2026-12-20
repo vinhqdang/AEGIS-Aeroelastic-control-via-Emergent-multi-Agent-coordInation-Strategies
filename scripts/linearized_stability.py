@@ -100,6 +100,9 @@ AUTHORITY_SCAN = np.linspace(1.0, 0.0, 51)
 AUTHORITY_TOLERANCE = 1.0e-3
 # Decentralised LQG design, as in scripts/robust_baseline_check.py.
 LQG_EFFORT, LQG_RATE, LQG_PROCESS, LQG_MEASUREMENT = 2.0e4, 1.0e2, 1.0e-4, 1.0e-6
+#: Observer structure of the LQG rows: "own" is the implemented BatchedDecentralizedLQG (each
+#: observer driven by its own command only); "full" is the earlier all-commands model.
+LQG_OBSERVER_INPUT = "own"
 NONLINEAR_PERTURBATION = 1.0e-4  # m, modal tip plunge added to the equilibrium
 NONLINEAR_DURATION = 2.0  # s
 
@@ -401,15 +404,23 @@ class LoopAnalysis:
 # ------------------------------------------------------------------ baseline
 
 
-def lqg_speed(model: AeroelasticModel, speed_ratio: float, full: bool) -> dict:
-    """Decentralised LQG closed loop at one speed, designed there (as in robust_baseline_check)."""
+def lqg_speed(model: AeroelasticModel, speed_ratio: float, full: bool,
+              observer_input: str = LQG_OBSERVER_INPUT, effort: float = LQG_EFFORT,
+              ltr_rho: float = 0.0, process: float = LQG_PROCESS) -> dict:
+    """Decentralised LQG closed loop at one speed, designed there (as in robust_baseline_check).
+
+    ``observer_input="own"`` models the implemented controller (each observer driven by its own
+    command only); ``"full"`` reproduces the earlier model in which every observer was driven
+    by all commands through the true input matrix.
+    """
     speed = speed_ratio * model.flutter_point().airspeed
     designs = [
-        _synthesize_agent(model, agent, speed, CONTROL_DT, LQG_EFFORT, LQG_RATE,
-                          LQG_PROCESS, LQG_MEASUREMENT)
+        _synthesize_agent(model, agent, speed, CONTROL_DT, effort, LQG_RATE,
+                          process, LQG_MEASUREMENT, ltr_rho=ltr_rho)
         for agent in range(model.wing.n_surfaces)
     ]
-    rho = spectral_radius(decentralized_closed_loop_matrix(model, designs, speed, CONTROL_DT))
+    rho = spectral_radius(decentralized_closed_loop_matrix(
+        model, designs, speed, CONTROL_DT, observer_input=observer_input))
     result = {
         "rho": rho,
         "sigma": growth_rate(rho),
@@ -418,15 +429,13 @@ def lqg_speed(model: AeroelasticModel, speed_ratio: float, full: bool) -> dict:
     if full:
         def gain_eval(alpha: float, _warm):
             scaled = [replace(design, gain_row=alpha * design.gain_row) for design in designs]
-            value = spectral_radius(
-                decentralized_closed_loop_matrix(model, scaled, speed, CONTROL_DT)
-            )
+            value = spectral_radius(decentralized_closed_loop_matrix(
+                model, scaled, speed, CONTROL_DT, observer_input=observer_input))
             return bool(value < STABLE_RHO), None
 
         result["gain_margin"] = margin_interval(gain_eval)
-        result["authority_margin"] = float(
-            control_authority_margin(model, designs, speed, CONTROL_DT, direction="loss")
-        )
+        result["authority_margin"] = float(control_authority_margin(
+            model, designs, speed, CONTROL_DT, direction="loss", observer_input=observer_input))
     return result
 
 
@@ -770,7 +779,8 @@ def main() -> None:
             "speeds": list(speeds),
             "healthy_speeds": list(HEALTHY_SPEEDS),
             "lqg_design": {"effort": LQG_EFFORT, "rate": LQG_RATE,
-                           "process": LQG_PROCESS, "measurement": LQG_MEASUREMENT},
+                           "process": LQG_PROCESS, "measurement": LQG_MEASUREMENT,
+                           "observer_input": LQG_OBSERVER_INPUT},
         },
         "policies": policies,
         "skipped": skipped,

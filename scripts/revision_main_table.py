@@ -48,6 +48,8 @@ CLASSICAL = (
     ("dlqg_local", "LQG, decentralised"),
     ("dlqg_robust", "LQG, decentralised, margin-tuned"),
     ("dlqg_objective", "LQG, decentralised, objective-matched"),
+    ("structured_robust", "Structured robust decentralised, fixed (A)"),
+    ("structured_scheduled", "Structured robust decentralised, scheduled (B)"),
     ("lqr_oracle", "Fault-aware oracle"),
 )
 LEARNED = (
@@ -58,6 +60,7 @@ LEARNED = (
     ("credit_s005", "vdn_shared", "Value decomposition (VDN-style)"),
     ("credit_s005", "mappo_shared", "Centralised critic (MAPPO)"),
     ("sweep_residual_s005", "residual_only", "Residual on decentralised LQG"),
+    ("residual_structured_s005", "residual_structured_blended", "Residual on structured design A (blended)"),
 )
 
 
@@ -72,8 +75,16 @@ def _short_label(condition: dict) -> str:
     return f"{speed}, jam {condition['jam_angle_deg']:.0f}\\textdegree"
 
 
-def _classical_rows(results: dict, objective: dict | None) -> dict[str, dict]:
+def _classical_rows(results: dict, objective: dict | None,
+                    structured: dict | None = None) -> dict[str, dict]:
     rows = {c["key"]: c for c in results["controllers"]}
+    if structured is not None:
+        for key in ("structured_robust", "structured_scheduled"):
+            grid = structured["controllers"][key]["grid"]["rows"]
+            rows[key] = {
+                "divergence": [r["divergence_rate"] for r in grid],
+                "suppression": [r["suppression_rate"] for r in grid],
+            }
     if objective is not None:
         ctrl = objective["grid"]["controllers"]["dlqg_objective"]
         rows["dlqg_objective"] = {
@@ -102,10 +113,11 @@ def _fmt(value: float) -> str:
     return f"${value:+.2f}$"
 
 
-def build_table(root: Path, results: dict, objective: dict | None) -> str:
+def build_table(root: Path, results: dict, objective: dict | None,
+                structured: dict | None = None) -> str:
     conditions = results["conditions"]
     feasible = _feasible(results)
-    classical = _classical_rows(results, objective)
+    classical = _classical_rows(results, objective, structured)
     header = " & ".join(_short_label(conditions[i]) for i in feasible)
     lines = [
         r"\begin{tabular}{l" + "r" * len(feasible) + "rrr}",
@@ -224,6 +236,7 @@ def main() -> None:
     parser.add_argument("--results", default=str(REPO_ROOT / "paper" / "results.json"))
     parser.add_argument("--objective", default=str(REPO_ROOT / "paper" / "revision" / "objective_matched_dlqg.json"))
     parser.add_argument("--out", default=str(REPO_ROOT / "paper" / "revision" / "tab_main.tex"))
+    parser.add_argument("--structured", default=str(REPO_ROOT / "paper" / "revision" / "structured_classical.json"))
     parser.add_argument("--fig", default=str(REPO_ROOT / "paper" / "figures" / "fig_exploration.pdf"))
     args = parser.parse_args()
 
@@ -231,7 +244,9 @@ def main() -> None:
     results = json.loads(Path(args.results).read_text(encoding="utf-8"))
     objective_path = Path(args.objective)
     objective = json.loads(objective_path.read_text(encoding="utf-8")) if objective_path.exists() else None
-    table = build_table(root, results, objective)
+    structured_path = Path(args.structured)
+    structured = json.loads(structured_path.read_text(encoding="utf-8")) if structured_path.exists() else None
+    table = build_table(root, results, objective, structured)
     Path(args.out).write_text(table, encoding="utf-8")
     print(table)
 

@@ -211,7 +211,7 @@ def main() -> None:
     wing = build(args, route, case_name)
     sharpy.sharpy_main.main(["", route + "/" + case_name + ".sharpy"])
 
-    speeds, growth, frequency = _read_velocity_analysis(Path(route) / "output")
+    speeds, growth, frequency, growth_all = _read_velocity_analysis(Path(route) / "output")
     if speeds.size == 0:
         print("no velocity analysis output found")
         return
@@ -225,6 +225,7 @@ def main() -> None:
         "density": args.density,
         "speeds": speeds.tolist(),
         "max_real": growth.tolist(),
+        "max_real_all_modes": growth_all.tolist(),
         "frequency_rad_s": frequency.tolist(),
         "flutter_speed": flutter_speed,
         "flutter_omega": flutter_omega,
@@ -246,7 +247,15 @@ def main() -> None:
 
 
 def _read_velocity_analysis(output_dir: Path):
-    """Read the velocity-analysis table AsymptoticStability writes."""
+    """Read SHARPy's velocity-analysis table, one row per (speed, eigenvalue).
+
+    SHARPy writes every eigenvalue at every speed as ``speed Re Im`` rows
+    (``n_speeds * n_eigs`` rows). The previous reader treated each row as a
+    separate speed; here we reduce each speed to its least-stable oscillatory
+    eigenvalue (maximum real part over modes with a non-zero imaginary part).
+    Returns speeds, max Re(lambda) over oscillatory modes, and their omega, and
+    the max Re(lambda) over all modes in ``max_real_all``.
+    """
     for path in sorted(output_dir.rglob("*velocity_analysis*")):
         try:
             raw = np.loadtxt(path)
@@ -254,18 +263,40 @@ def _read_velocity_analysis(output_dir: Path):
             continue
         if raw.ndim == 1:
             raw = raw.reshape(1, -1)
-        if raw.shape[1] >= 3:
-            return raw[:, 0], raw[:, 1], raw[:, 2]
-    return np.asarray([]), np.asarray([]), np.asarray([])
+        if raw.shape[1] < 3:
+            continue
+        speeds_all, re, im = raw[:, 0], raw[:, 1], raw[:, 2]
+        speeds = np.unique(speeds_all)
+        max_osc, omega_osc, max_all = [], [], []
+        for u in speeds:
+            sel = speeds_all == u
+            r, w = re[sel], np.abs(im[sel])
+            max_all.append(float(r.max()))
+            osc = w > 1e-6
+            if osc.any():
+                k = np.argmax(np.where(osc, r, -np.inf))
+                max_osc.append(float(r[k]))
+                omega_osc.append(float(w[k]))
+            else:
+                max_osc.append(-np.inf)
+                omega_osc.append(0.0)
+        return (speeds, np.asarray(max_osc), np.asarray(omega_osc),
+                np.asarray(max_all))
+    empty = np.asarray([])
+    return empty, empty, empty, empty
 
 
 def _crossing(speeds, growth, frequency):
+    """First upward zero crossing of the oscillatory max real part."""
     for index in range(len(speeds) - 1):
+        if not np.isfinite(growth[index]) or not np.isfinite(growth[index + 1]):
+            continue
         if growth[index] <= 0.0 < growth[index + 1]:
             span = growth[index + 1] - growth[index]
             weight = -growth[index] / span if span else 0.0
             speed = speeds[index] + weight * (speeds[index + 1] - speeds[index])
-            return float(speed), float(frequency[index])
+            omega = frequency[index] + weight * (frequency[index + 1] - frequency[index])
+            return float(speed), float(omega)
     return None, None
 
 

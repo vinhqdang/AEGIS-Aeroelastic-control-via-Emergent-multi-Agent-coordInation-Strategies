@@ -42,7 +42,7 @@ from aegis.simulator import WingSimulation
 
 COMM_MODES = ("none", "neighbor_local", "modal_oracle")
 REWARD_MODES = ("shared", "shaped", "physics", "blended")
-BASE_CONTROLLERS = ("none", "dlqg")
+BASE_CONTROLLERS = ("none", "dlqg", "structured_a")
 
 _LOCAL_OBS_SIZE = 7  # see FlutterSuppressionEnv._local_observation
 
@@ -84,6 +84,8 @@ class EnvConfig:
     # and learning is spent only on the regimes where the classical law fails.
     # Everything stays decentralised: the base law uses one observer per surface
     # on that surface's own two accelerometers, and no agent communicates.
+    # "structured_a" is design A of scripts/structured_classical.py: a fixed-gain
+    # structured robust decentralised law with the same information structure.
     base_controller: str = "none"
     residual_authority: float = 1.0
 

@@ -108,6 +108,14 @@ GROUPS: dict[str, list[Job]] = {
         (["ippo_blended", "ippo_physics", "shaped_shared", "ippo_shared"], 0.05,
          f"{RUN_ROOT}/authority_s005", 0, AUTHORITY_ARGS),
     ]),
+    # Residual on design A (structured_classical.py) instead of the decentralised LQG:
+    # blended credit at authority 0.3, naive shared reward, shaping only, and blended
+    # credit at full authority. First pass is seeds 0-4; the two best are extended.
+    "residual_structured_s005": expand([
+        (["residual_structured_blended", "residual_structured_shared",
+          "residual_structured_shaped", "residual_structured_blended_a1"],
+         0.05, f"{RUN_ROOT}/residual_structured_s005", 0, ()),
+    ], seeds=range(5)),
     # Per-surface credit identification error, drawn as S*z with z ~ N(0, RHO^|k-l|).
     # Not in any default list: run explicitly with --groups.
     "crediterr_col030": expand([

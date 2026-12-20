@@ -1,0 +1,247 @@
+{
+  "description": "Decentralised LQG linear analysis, old model (every observer driven by the true input matrix and all commands) vs new model (implemented structure: each observer driven by its own command through the design input column). Authority margin = smallest surviving control-influence scale beta* (the paper's number; smaller = more tolerant, 1.000 = unstable).",
+  "control_dt": 0.005,
+  "point_design": {
+    "1.05": {
+      "old": {
+        "rho": 0.9864214143782206,
+        "sigma": -2.7343235476951335,
+        "stable": true,
+        "gain_margin": {
+          "lo": 0.09609375,
+          "hi": 9.293750000000001,
+          "contains_one": true,
+          "saturated": false
+        },
+        "authority_margin": 0.0966796875
+      },
+      "new": {
+        "rho": 0.9861591763185749,
+        "sigma": -2.787500196076939,
+        "stable": true,
+        "gain_margin": {
+          "lo": 0.08281250000000001,
+          "hi": 16.5953125,
+          "contains_one": true,
+          "saturated": false
+        },
+        "authority_margin": 0.1357421875
+      }
+    },
+    "1.25": {
+      "old": {
+        "rho": 0.9810934104848855,
+        "sigma": -3.817520858296572,
+        "stable": true,
+        "gain_margin": {
+          "lo": 0.15234375,
+          "hi": 3.9132812500000007,
+          "contains_one": true,
+          "saturated": false
+        },
+        "authority_margin": 0.15234375
+      },
+      "new": {
+        "rho": 0.994927240023229,
+        "sigma": -1.017134020429336,
+        "stable": true,
+        "gain_margin": {
+          "lo": 0.09921875000000001,
+          "hi": 5.15234375,
+          "contains_one": true,
+          "saturated": false
+        },
+        "authority_margin": 0.2236328125
+      }
+    },
+    "1.45": {
+      "old": {
+        "rho": 0.9744165028017344,
+        "sigma": -5.183289159408614,
+        "stable": true,
+        "gain_margin": {
+          "lo": 0.15781250000000002,
+          "hi": 2.4625000000000004,
+          "contains_one": true,
+          "saturated": false
+        },
+        "authority_margin": 0.158203125
+      },
+      "new": {
+        "rho": 1.0179424871891576,
+        "sigma": 3.556684129492884,
+        "stable": false,
+        "gain_margin": {
+          "lo": null,
+          "hi": null,
+          "contains_one": false,
+          "saturated": false
+        },
+        "authority_margin": 1.0
+      }
+    }
+  },
+  "ltr_sweep_1p45": [
+    {
+      "ltr_rho": 0.0,
+      "old": {
+        "sigma": -5.183289159408614,
+        "authority_margin": 0.158203125
+      },
+      "new": {
+        "sigma": 3.556684129492884,
+        "authority_margin": 1.0
+      }
+    },
+    {
+      "ltr_rho": 1.0,
+      "old": {
+        "sigma": -5.183289159408226,
+        "authority_margin": 0.158203125
+      },
+      "new": {
+        "sigma": -2.108582590651684,
+        "authority_margin": 0.1953125
+      }
+    },
+    {
+      "ltr_rho": 10.0,
+      "old": {
+        "sigma": -5.183289159407976,
+        "authority_margin": 0.158203125
+      },
+      "new": {
+        "sigma": 0.0727518258568545,
+        "authority_margin": 1.0
+      }
+    },
+    {
+      "ltr_rho": 100.0,
+      "old": {
+        "sigma": -3.3068622403211068,
+        "authority_margin": 0.158203125
+      },
+      "new": {
+        "sigma": 4.9350091427262015,
+        "authority_margin": 1.0
+      }
+    },
+    {
+      "ltr_rho": 1000.0,
+      "old": {
+        "sigma": -1.7999424200247727,
+        "authority_margin": 0.158203125
+      },
+      "new": {
+        "sigma": 6.474294859053933,
+        "authority_margin": 1.0
+      }
+    },
+    {
+      "ltr_rho": 10000.0,
+      "old": {
+        "sigma": -1.0235154985725534,
+        "authority_margin": 0.158203125
+      },
+      "new": {
+        "sigma": 7.055303336689033,
+        "authority_margin": 1.0
+      }
+    }
+  ],
+  "effort_sweep_1p45": [
+    {
+      "effort_weight": 20000.0,
+      "old": {
+        "sigma": -5.183289159408614,
+        "authority_margin": 0.158203125
+      },
+      "new": {
+        "sigma": 3.556684129492884,
+        "authority_margin": 1.0
+      },
+      "state_feedback_no_observer": {
+        "authority_margin": 0.15758954377452028,
+        "nominal_rho": 0.9744165028017351
+      }
+    },
+    {
+      "effort_weight": 100000.0,
+      "old": {
+        "sigma": -2.5731605550790735,
+        "authority_margin": 0.173828125
+      },
+      "new": {
+        "sigma": 1.9416073069060111,
+        "authority_margin": 1.0
+      },
+      "state_feedback_no_observer": {
+        "authority_margin": 0.1734045153398256,
+        "nominal_rho": 0.9872166078602023
+      }
+    },
+    {
+      "effort_weight": 1000000.0,
+      "old": {
+        "sigma": -1.684205886763828,
+        "authority_margin": 0.1796875
+      },
+      "new": {
+        "sigma": 1.4241028297592844,
+        "authority_margin": 1.0
+      },
+      "state_feedback_no_observer": {
+        "authority_margin": 0.17875617596291704,
+        "nominal_rho": 0.991614328115943
+      }
+    },
+    {
+      "effort_weight": 10000000.0,
+      "old": {
+        "sigma": -1.5792865147822652,
+        "authority_margin": 0.1796875
+      },
+      "new": {
+        "sigma": 1.3663852740825932,
+        "authority_margin": 1.0
+      },
+      "state_feedback_no_observer": {
+        "authority_margin": 0.1793528909129236,
+        "nominal_rho": 0.9921346623496314
+      }
+    }
+  ],
+  "note_state_feedback": "The earlier statement '0.158 -> 0.179 with a 50x effort weight' quoted scripts/robust_baseline_check.py step 2, which is the perfect-state-feedback margin (no observer), not the observer loop.",
+  "validation_1e-4m": {
+    "1.05": {
+      "sigma_nonlinear": -5.429629143026887,
+      "fit_window_s": [
+        1.0,
+        1.2
+      ],
+      "final_energy_ratio": 5.747319268812748e-10,
+      "sigma_linear_old_full_input": -2.7343235476951335,
+      "sigma_linear_new_own_input": -2.787500196076939
+    },
+    "1.25": {
+      "sigma_nonlinear": -1.0076945673437014,
+      "fit_window_s": [
+        1.0,
+        1.995
+      ],
+      "final_energy_ratio": 0.0025220830081137684,
+      "sigma_linear_old_full_input": -3.817520858296572,
+      "sigma_linear_new_own_input": -1.017134020429336
+    },
+    "1.45": {
+      "sigma_nonlinear": 3.5537460392228373,
+      "fit_window_s": [
+        1.0,
+        1.995
+      ],
+      "final_energy_ratio": 34101.44549958929,
+      "sigma_linear_old_full_input": -5.183289159408614,
+      "sigma_linear_new_own_input": 3.556684129492884
+    }
+  }
+}

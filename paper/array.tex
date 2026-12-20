@@ -65,27 +65,27 @@
 \begin{abstract}
 With one learning agent per control surface, distributed flutter
 suppression requires credit assignment: every surface acts on the same
-coupled mode. For a structural plant whose control inputs enter the energy
+mode. For a structural plant whose control inputs enter the energy
 budget additively, each agent's share of the instantaneous energy flow is
 available in closed form. We use it, normalised by the structural energy,
 as a per-agent reward for decentralised proximal policy optimisation on a
-strip-theory Goland wing cross-checked against a vortex-lattice solver, in
-one ten-seed campaign with multiplicity-corrected tests. Combined with
-log-energy shaping, the credit trains every policy to hold all conditions
-that decentralised classical designs hold and to be locally stable across
-the speed envelope; alone, it holds the same conditions but is locally
-stable at the highest speed in three of ten policies. A shaped team reward
-without per-agent credit reaches the same mean damping, so the credit is
-not necessary, whereas undecomposed energy rewards fail with independent
-learners, value decomposition and a centralised critic. Structured
-identification error of 30--60\,\% does not detectably change the blended
-reward's results, and the qualitative conclusions survive retraining at
-reduced control authority. The learned controllers damp less on average
-than a decentralised LQG tuned to the same objective, but damp the top of
-the envelope, where the gain-scheduled LQG grows. Neighbour communication
-improves the blended policy with eight surfaces but not three, and on this plant the exploration
-scale changes damping threefold. We state which conclusions are limited to
-this model and which remain hypotheses.
+strip-theory Goland wing, ten seeds per variant. With the credit, every policy holds the conditions
+that decentralised classical designs hold; a log-energy-shaped team reward
+reaches the same mean damping, so the credit is sufficient but not
+necessary, while undecomposed energy rewards fail with independent
+learners, value decomposition and a centralised critic. On the nominal plant, a structured robust
+decentralised design with the agents' information structure damps about
+eight times faster than the best learned law. Blended-credit policies remain locally stable
+down to 7--23\,\% of the nominal control influence, against 24--50\,\% for
+the structured design, and hold with a four-times slower actuator, where
+it does not; beyond the training speeds the structured design is more
+robust. On a vortex-lattice plant at 1.05 times its flutter speed,
+blended-credit policies retrained with its authority correction
+damp about three times faster than the structured design and are locally
+stable, whereas the decentralised LQG designs are not; above that speed no
+controller holds. A simulated ground test identifies the credit within
+the error the reward tolerates; an energy-passivity monitor costs nothing
+nominally but only partly contains residual-policy faults.
 \end{abstract}
 
 % Four authors' worth of affiliation and email footnotes push the frontmatter
@@ -191,9 +191,10 @@ answer it with the comparisons a sceptical reader would ask for: against
 undecomposed team rewards trained with independent learners, value
 decomposition and a centralised critic; against a shared reward with the
 same log-energy shaping and no per-agent term; against a decentralised
-classical controller tuned to the same objective; and under identification
-error, reduced control authority, sensor noise, actuator degradation and
-turbulence. The answer is more qualified than the derivation might suggest,
+LQG tuned to the same objective and a structured robust decentralised
+design; under identification error, reduced control authority, sensor
+noise, actuator degradation and turbulence; and on a vortex-lattice plant
+the controllers were not designed or trained on. The answer is more qualified than the derivation might suggest,
 and we report it as found. A second, plant-specific observation concerns
 exploration: on this wing the initial exploration scale of the Gaussian
 policy changed damping by a factor of three, comparable to the differences
@@ -221,9 +222,20 @@ methods (Sections~\ref{sec:ablations}--\ref{sec:authority} and
 \ref{sec:credit-sensitivity}).
 \item A classical reference ladder that separates control method from
 information structure, including a decentralised LQG tuned to the same
-objective with a complexity comparison, and robustness and
-disturbance-rejection tests of classical and learned laws
-(Sections~\ref{sec:results} and~\ref{sec:robustness}).
+objective and a structured robust decentralised design that damps far
+faster than the learned laws, with robustness, disturbance-rejection and
+control-authority boundaries for classical and learned laws, which show
+the learned laws to be the more tolerant of lost control authority and
+actuator lag, and the structured design of off-design airspeed
+(Sections~\ref{sec:results}, \ref{sec:structured} and~\ref{sec:robustness}).
+\item A closed-loop test of the decentralised LQGs, structured design A and
+the learned policies on a linearised vortex-lattice plant, on which the
+policies retrained at reduced authority damp faster than the classical
+designs tested there, just above flutter
+(Section~\ref{sec:uvlm-closed}); and, for the residual architecture, a
+simulated identification of the credit, margins of the residual loop, a
+run-time monitor based on energy passivity, and a failure-mode analysis
+(Section~\ref{sec:assurance}).
 \item A negative architecture result at three surfaces that reverses at eight,
 and a functional test of the spanwise phase pattern of the learned policies
 (Sections~\ref{sec:architecture} and~\ref{sec:phase}).
@@ -871,10 +883,12 @@ spectral radius of the Jacobian satisfies $\rho(\partial F/\partial \xi) < 1$,
 and $\sigma = \ln\rho/\Delta t$ is then the slowest closed-loop decay rate,
 the small-signal counterpart of $\lambda$. We report two local margins:
 the interval of output gains $\alpha$ for which the law
-$\alpha\,\mu_\theta$ remains stable, and the control-authority margin, the
-largest reduction of the true control influence $B$ the loop tolerates,
-defined exactly as for the decentralised LQG in
-Section~\ref{sec:robust-baseline}. These are small-signal results; they
+$\alpha\,\mu_\theta$ remains stable, and the control-authority boundary
+$\beta^*$, the smallest fraction of the true control influence $B$ for which
+the loop, designed or trained for the nominal $B$, remains stable (found by
+bisection; a smaller $\beta^*$ means a larger tolerated loss of authority,
+and $\beta^*=1$ marks a loop unstable at nominal authority). The same
+definition is used for every classical design. These are small-signal results; they
 exclude saturation and rate limits and do not certify the nonlinear closed
 loop, for which the divergence rates of Section~\ref{sec:design} remain the
 evidence.
@@ -891,11 +905,15 @@ accelerometer channels the agents see; a fully decentralised LQG in which
 each surface runs its own observer on its own two accelerometers and
 commands only itself \cite{siljak1991decentralized,anderson2007optimal} --
 the honest target for a distributed policy; the same design re-tuned for
-control-authority margin; and the same decentralised structure with its
+control-authority margin; the same decentralised structure with its
 weights tuned to the specification \eqref{eq:design} rather than to a fixed
-LQ cost (Section~\ref{sec:objective-dlqg}). All are synthesised in discrete
-time at the control rate (synthesis equations in Supplemental Material,
-Section S2). A fault-aware oracle -- a gain bank re-synthesised per failure
+LQ cost (Section~\ref{sec:objective-dlqg}); a structured robust
+decentralised design with the same information structure, whose gains are
+optimised directly for the worst-case closed-loop decay rate over the whole
+speed range (Section~\ref{sec:structured}); and a centralised
+$\mathcal{H}_\infty$ design on the six accelerometer channels. All are
+synthesised in discrete time at the control rate (synthesis equations in
+Supplemental Material, Section S2). A fault-aware oracle -- a gain bank re-synthesised per failure
 hypothesis, given the full state and told which surface failed -- checks
 feasibility rather than competing: of nine evaluation conditions,
 \FeasibleCells\ are stabilisable by any controller with these actuators,
@@ -1005,24 +1023,35 @@ Supplemental Table~S5.}
 Table~\ref{tab:main} gives the comparison. Four findings follow from it,
 and we state each with the evidence behind it.
 
-\emph{The classical ladder separates by information structure.}
-Centralised LQG, on the same six accelerometer channels the agents see,
-reaches $-5.52\,\mathrm{s}^{-1}$ healthy decay; the fully decentralised LQG
-with its default LQ weights reaches $-2.05$, and the same decentralised
-structure with its weights tuned to the specification \eqref{eq:design}
-reaches $-4.63$ (Section~\ref{sec:objective-dlqg}). Every one of these, and
-every learned policy, diverges on the \SI{8}{\degree} jam at $1.25\,\Uf$;
-only the fault-aware oracle, which is told which surface failed, holds all
-six feasible conditions.
+\emph{The classical ladder separates by information structure, and then by
+design method.} Centralised LQG, on the same six accelerometer channels
+the agents see, reaches $-5.52\,\mathrm{s}^{-1}$ healthy decay; the fully
+decentralised LQG with its default LQ weights reaches $-2.05$, and with its
+weights tuned to the specification \eqref{eq:design} $-4.63$
+(Section~\ref{sec:objective-dlqg}). The structured robust decentralised
+design A, with the same information structure as the LQG and the agents,
+reaches $-6.97$, and its scheduled variant B $-7.69$
+(Section~\ref{sec:structured}). Every one of these, and every learned
+policy, diverges on the \SI{8}{\degree} jam at $1.25\,\Uf$; only the
+fault-aware oracle, which is told which surface failed, holds all six
+feasible conditions.
 
-\emph{The learned controllers trail the decentralised classical designs on
-average healthy damping.} The best learned law without a classical base,
-blended credit, reaches $-0.90\pm0.31\,\mathrm{s}^{-1}$ over ten policies;
-the residual policy, a learned correction on the default decentralised LQG,
-reaches $-1.84\pm0.60$ over five. Both hold five of six feasible conditions,
-as every decentralised LQG design does. We do not claim the learned laws
-dominate the classical ones on this plant: the objective-matched
-decentralised LQG damps about five times faster on average.
+\emph{The learned controllers trail the best decentralised classical
+designs on nominal damping.} The best learned law without a classical
+base, blended credit, reaches $-0.90\pm0.31\,\mathrm{s}^{-1}$ over ten
+policies; the residual policy, a learned correction on the default
+decentralised LQG, reaches $-1.84\pm0.60$ over five. Both hold five of six
+feasible conditions, as every decentralised classical design does. The
+learned laws do not dominate the classical ones on this plant: design A
+damps about eight times faster than blended credit on average ($3.8$
+times faster than the residual policy), and is faster at every speed. Putting the same residual learner on top of design A does not close
+the gap: over five seeds the residual-on-A policies reach $-1.67\pm0.41$,
+slower than design A alone in every seed (one-sample $t$ against A,
+$p_{\mathrm{Holm}}<0.001$; the shared-reward, shaping-only and full-authority
+variants are equally slow), and none holds the \SI{8}{\degree} jam at
+$1.25\,\Uf$. Within the training budget used here, a learned correction
+degrades a well-tuned base on nominal damping
+(Supplemental Section~S2).
 
 \emph{The learned laws damp the top of the envelope that the decentralised
 LQG designs do not.} Broken out by speed, all three decentralised LQG
@@ -1031,11 +1060,10 @@ $1.45\,\Uf$ ($+0.32$, $+0.18$ and $+0.16\,\mathrm{s}^{-1}$): too slow to
 reach the divergence threshold inside the window, so the condition counts
 as held, but growing. All ten blended-credit policies decay at
 $1.45\,\Uf$ (mean $-0.92$, range $-2.27$ to $-0.26$), as do all five
-residual policies. This is the only respect in which a learned law is
-better than every decentralised classical design here, and
-Section~\ref{sec:stability} traces the decentralised LQG's growth to a
-small-signal instability of its gain-scheduled implementation at that
-non-design speed.
+residual policies. Section~\ref{sec:stability} traces the LQG's growth to
+a small-signal instability of the design itself. The structured design A
+also damps this condition, faster than the learned laws, so this is an
+advantage over the LQG family only.
 
 \emph{Whether the reward assigns credit decides whether learning works at
 all.} The three variants trained on a single undecomposed team reward --
@@ -1062,21 +1090,26 @@ the tuned weights in Supplemental Material Section~S1). The objective-matched de
 (Table~\ref{tab:objective-dlqg}) improves the default from $-2.05$ to
 $-4.63\,\mathrm{s}^{-1}$, mostly at $1.25\,\Uf$ ($-1.07\to-6.91$), but
 still grows at $1.45\,\Uf$ ($+0.16$) and still diverges on the jammed
-$1.25\,\Uf$ condition. Two further classical remedies do not change this.
-Loop transfer recovery \cite{doylestein1981ltr}, raising the Kalman
-process-noise weight over four decades, leaves the control-authority margin
-at $1.45\,\Uf$ unchanged at $0.158$; here the \emph{control-authority
-margin} is the largest fractional reduction of the true control influence
-$B$ for which the closed loop, designed for the nominal $B$, remains stable,
-found by bisection. A $50\times$ larger LQR effort weight (the
-margin-tuned row of Table~\ref{tab:main}) raises that margin to $0.179$ at a
-cost in nominal decay. An unstructured LQG has no guaranteed margin
-\cite{doyle1978guaranteed}, and on this model none of these decentralised
-designs damps the healthy $1.45\,\Uf$ condition. This conclusion is limited
-to the decentralised LQG family and to this model; the classical design
-space is larger (structured $\mathcal{H}_\infty$, $\mu$-synthesis, or
-fixed-order decentralised designs), and we have not shown that no
-decentralised classical design damps that condition.
+$1.25\,\Uf$ condition. Linearised exactly as implemented -- each surface's
+observer is driven by its own command only, since it cannot see the
+others' -- the decentralised LQG designed \emph{at} $1.45\,\Uf$ is itself
+unstable there ($\sigma=+3.56\,\mathrm{s}^{-1}$; a nonlinear simulation from
+a \SI{e-4}{\metre} perturbation grows at $+3.55$), so the growth is a
+property of the design, not of its gain schedule. (An earlier version of
+this analysis drove every observer with all three commands, a structure
+the controller does not have; it reported the point designs as stable.
+All numbers here use the implemented structure.) Two classical remedies
+help only partly. Loop transfer recovery \cite{doylestein1981ltr}, raising
+the Kalman process-noise weight, stabilises the $1.45\,\Uf$ point design at
+one setting ($\sigma=-2.11$, $\beta^*=0.195$) and destabilises it again at
+every larger one; a larger LQR effort weight ($5$ to $500$ times the
+default) leaves it unstable. An unstructured LQG has no guaranteed margin
+\cite{doyle1978guaranteed}, and on this model, apart from that single
+loop-transfer-recovery point design (which we did not schedule or simulate
+nonlinearly), no member of the decentralised LQG family we tried damps the
+healthy $1.45\,\Uf$ condition.
+The next subsection shows that a decentralised classical design outside
+that family does.
 
 \begin{table}[t]
 \centering
@@ -1088,6 +1121,73 @@ objective of the learned controllers. Healthy decay per speed and mean
 \footnotesize
 \fittable{revision/tab_objective_dlqg.tex}
 \end{table}
+
+\subsubsection{A structured robust decentralised design}
+\label{sec:structured}
+
+The decentralised LQG fixes its gains through a quadratic cost and then
+inherits whatever robustness that cost implies. A structured design
+instead searches the gains of the same controller directly for robustness
+\cite{apkarian2006nonsmooth}. We kept the implementable structure exactly
+-- per surface, one observer on that surface's two accelerometers and a
+feedback row on its own estimate, no communication -- and parameterised
+the gains by ten numbers: the four Riccati weights shared by all agents,
+and one multiplicative scale on each agent's feedback row and on each
+agent's observer gain. These were chosen to minimise a smooth
+(log-sum-exp) surrogate of the \emph{worst-case} closed-loop decay rate
+$\sigma$ over twelve speeds from $1.00$ to $1.55\,\Uf$, computed on the
+exact linear closed loop of the implemented controller, subject to a soft
+bound that keeps each agent's gain norm no larger than that of the
+objective-matched LQG (so that stability cannot be bought with saturating
+gains); multi-start local search, full settings in the released
+\texttt{structured\_classical.py}. Design A uses one constant parameter set
+and never reads airspeed; design B repeats the search at the nine
+schedule points and interpolates. For reference we also synthesised a
+centralised $\mathcal{H}_\infty$ output-feedback controller on all six
+accelerometers at each schedule point (\texttt{python-control}
+\texttt{hinfsyn}), with the LQG weights of the default design as its
+performance weights; we did not tune those weights, so this row is a
+reference point for the method, not its best case.
+
+\begin{table}[t]
+\centering
+\caption{Classical design space on the standard grid. Healthy decay and
+conditions held as in Table~\ref{tab:main}; $\sigma$ is the slowest decay
+rate of the exact linear closed loop of each implemented controller (worst
+case over twelve speeds in $[1.00,1.55]\,\Uf$ in the seventh column);
+$\beta^*$ is the control-authority boundary of
+Section~\ref{sec:stability-method} (lower tolerates more loss of authority;
+$1.00$: unstable at nominal authority).}
+\label{tab:structured}
+\fittable{revision/tab_structured_classical.tex}
+\end{table}
+
+The result changes the classical side of the comparison
+(Table~\ref{tab:structured}). Design A is locally stable at every speed
+from $1.00$ to $1.55\,\Uf$ (worst-case $\sigma=-5.53\,\mathrm{s}^{-1}$),
+reaches a healthy decay of $-6.97\,\mathrm{s}^{-1}$ -- about $7.7$ times that
+of the best learned law and $1.5$ times that of the objective-matched LQG
+-- and damps the $1.45\,\Uf$ condition that every decentralised LQG and
+every learned law without a classical base fails to damp quickly
+($-6.77$). Design B is faster still ($-7.69$). Neither holds the jammed
+$1.25\,\Uf$ condition; only the fault-aware oracle does. On nominal
+damping, a well-designed decentralised classical controller is therefore
+clearly better than any learned law in this study, and we state that
+without qualification.
+
+It is not better on every axis. At $1.05$, $1.25$ and $1.45\,\Uf$ its
+authority boundary is $\beta^*=0.24$, $0.50$ and $0.50$ (design B: $0.19$,
+$0.54$ and $0.60$): it loses stability once the true control influence
+falls to about half the design value. The blended-credit policies remain
+stable down to $\beta^*=0.07$, $0.19$ and $0.23$, and the shaping-only
+policies to $0.10$, $0.28$ and $0.32$ (Table~\ref{tab:stability}): they stay
+stable at a control influence two to three times smaller than design A
+needs. (Against the decentralised LQGs, which reach $0.14$--$0.22$ at
+$1.05$--$1.25\,\Uf$ but are unstable at $1.45\,\Uf$, the learned laws have no
+such clear advantage at the lower speeds.) Section~\ref{sec:robustness}
+shows the same ordering in the nonlinear simulation and for slower
+actuators, and the opposite ordering for off-design airspeed, sensor noise
+and increased authority.
 
 The comparison also needs to be of similar complexity
 (Table~\ref{tab:complexity}). Per agent, the decentralised LQG carries a
@@ -1310,8 +1410,11 @@ and is quicker than $\sigma$).
 \caption{Linearised closed-loop stability: number of policies locally
 stable, median slowest decay rate $\sigma=\ln\rho/\Delta t$, median gain
 margin interval (output gain $\alpha$ on the policy) and median
-control-authority margin. Ten policies per learned variant,
-$\sigma_0=0.05$. A margin of $1.000$ marks a loop already unstable.}
+control-authority boundary $\beta^*$ (lower tolerates more loss of
+authority). Ten policies per learned variant, $\sigma_0=0.05$;
+decentralised LQG designed at each speed and linearised with its
+implemented observer structure. $\beta^*=1.000$ marks a loop already
+unstable.}
 \label{tab:stability}
 \fittable{revision/tab_stability.tex}
 \end{table}
@@ -1319,27 +1422,29 @@ $\sigma_0=0.05$. A margin of $1.000$ marks a loop already unstable.}
 Every blended-credit and every shaping-only policy is locally
 exponentially stable at all three speeds, with median $\sigma$ between
 $-6.4$ and $-9.0\,\mathrm{s}^{-1}$, a gain-margin interval of about
-$[0.25,1.55]$ at $1.45\,\Uf$ and a control-authority margin of $0.07$--$0.23$
-(blended) and $0.10$--$0.32$ (shaping); the closed-form credit alone is
+$[0.25,1.55]$ at $1.45\,\Uf$ and an authority boundary $\beta^*$ of
+$0.07$--$0.23$ (blended) and $0.10$--$0.32$ (shaping); the closed-form credit alone is
 stable at the two lower speeds but at $1.45\,\Uf$ in only three of ten
 policies. The undecomposed-reward policies are unstable at $1.25$ and
 $1.45\,\Uf$ in every run, consistent with their divergence in evaluation.
-The decentralised LQG \emph{designed at} each evaluation speed is also
-locally stable, with authority margins of $0.10$--$0.16$ and a wider
-gain-margin interval than the learned policies. The \emph{implemented}
-decentralised LQG, however, interpolates gains and observers between nine
-design speeds, and at $1.45\,\Uf$, which is not a design point, it grows
-from every initial amplitude we tried: $+0.32$, $+0.87$, $+1.87$, $+2.90$ and
-$+3.33\,\mathrm{s}^{-1}$ for initial tip plunges of $50$, $20$, $5$, $1$ and
-\SI{0.1}{\milli\metre} (objective-matched design: $+0.16$ to $+1.93$;
-released script \texttt{dlqg\_amplitude\_check.py}). Growth that is fastest
-at small amplitude is a small-signal instability of the scheduled
-implementation, bounded at large amplitude by the actuator limits; it is
-not a saturation effect. The learned laws, linearised exactly as
-implemented, have no such gap. We did not linearise the scheduled LQG
-itself, and a denser schedule would probably remove the instability; the
-comparison at $1.45\,\Uf$ is therefore between the controllers as built,
-not between the best achievable of each kind. The gap between the
+The decentralised LQG designed at each evaluation speed is stable at
+$1.05$ and $1.25\,\Uf$ ($\beta^*=0.14$ and $0.22$, with a wider gain-margin
+interval than the learned policies) but unstable at $1.45\,\Uf$
+($\sigma=+3.56\,\mathrm{s}^{-1}$). The implemented, gain-scheduled LQG
+behaves accordingly at $1.45\,\Uf$: it grows from every initial amplitude
+we tried, $+0.32$, $+0.87$, $+1.87$, $+2.90$ and $+3.33\,\mathrm{s}^{-1}$ for
+initial tip plunges of $50$, $20$, $5$, $1$ and \SI{0.1}{\milli\metre}
+(objective-matched design: $+0.16$ to $+1.93$; released script
+\texttt{dlqg\_amplitude\_check.py}), approaching the linear rate as the
+amplitude falls. Growth that is fastest at small amplitude is a
+small-signal instability, bounded at large amplitude by the actuator
+limits; it is not a saturation effect, and since the point design is
+itself unstable it is not an artefact of the schedule either. The
+blended-credit and shaping-only policies, linearised exactly as
+implemented, have no such gap (closed-form credit alone is small-signal
+unstable at $1.45\,\Uf$ in seven of ten policies, of which fewer grow in the
+nonlinear evaluation); nor does the
+structured design A (Table~\ref{tab:structured}). The gap between the
 small-signal $\sigma$ of the learned laws (around $-7\,\mathrm{s}^{-1}$) and
 their evaluated decay (around $-0.9$) reflects the large initial deflection,
 which drives the surfaces into their travel and rate limits.
@@ -1380,18 +1485,26 @@ residual vibration that sets a floor on $\bar\lambda_T$; at $0.4$ the
 default decentralised LQG loses a condition, as do some shaping-only and
 residual policies, while no closed-form-credit or blended policy does.
 (ii)~Halving the true authority slows centralised LQG from $-5.52$ to
-$-1.30\,\mathrm{s}^{-1}$ but does not hurt the decentralised designs or the
-learned policies; the decentralised LQGs damp faster with half the
-authority they were designed for, which suggests their nominal gains are more aggressive than the
-plant needs. Increased authority ($1.5\times$) makes the default
-decentralised LQG diverge in one condition; the objective-matched one and
-every credit-bearing policy hold. (iii)~With a four-times slower actuator
-centralised LQG loses two conditions, and the default decentralised LQG and
-some shaping-only policies lose one; the objective-matched LQG and the closed-form-credit, blended,
-communication and residual policies hold. (iv)~Beyond the training
-envelope, at $1.60\,\Uf$, every decentralised controller, classical or
-learned, grows (decentralised LQG $+0.20$ and $+0.12$, blended credit
-$+0.36\pm0.08\,\mathrm{s}^{-1}$); only centralised LQG decays. The
+$-1.30\,\mathrm{s}^{-1}$, slows structured design A from $-6.97$ to
+$-0.80$ and makes design B diverge in one condition, consistent with their
+authority boundaries near $0.5$ (Table~\ref{tab:structured}). It does not
+hurt the learned policies (blended credit $-1.54$, shaping only $-2.20$),
+and the decentralised LQGs damp faster with half the authority they were
+designed for, which suggests their nominal gains are more aggressive than
+the plant needs. Increased authority ($1.5\times$) makes the default
+decentralised LQG diverge in one condition; the objective-matched one, both
+structured designs and every credit-bearing policy hold. (iii)~With a
+four-times slower actuator, centralised LQG and both structured designs
+lose two of the three healthy conditions, and the default decentralised
+LQG and some shaping-only policies lose one; the objective-matched LQG and
+the closed-form-credit, blended, communication and residual policies hold
+all three. The fast structured designs are thus the most sensitive to
+actuator lag, which they were not designed for. (iv)~Beyond the training
+envelope, at $1.60\,\Uf$, both structured designs ($-2.51$ and $-3.60$) and
+centralised LQG ($-4.76$) still decay, while the decentralised LQGs
+($+0.20$, $+0.12$) and the learned laws (blended credit
+$+0.36\pm0.08\,\mathrm{s}^{-1}$) grow: a design optimised over a speed
+range extrapolates beyond it better than a policy trained on it. The
 undecomposed-reward policies diverge throughout. These are evaluations of
 one model's perturbations, not robustness guarantees.
 
@@ -1403,9 +1516,10 @@ $1.25\,\Uf$, the same gust realisations for every controller
 open-loop RMS tip plunge; at $1.25\,\Uf$ the uncontrolled wing diverges, so
 the ratio is undefined and the closed-loop RMS is given instead. The
 credit-bearing policies reject turbulence nearly as well as the
-decentralised LQGs (RMS ratio $0.24$--$0.48$ against $0.20$--$0.38$ at
-$1.05\,\Uf$; $18$--\SI{78}{\milli\metre} against $16$--\SI{74}{\milli\metre}
-at $1.25\,\Uf$), and the residual policy matches or slightly improves on
+decentralised classical designs (RMS ratio $0.24$--$0.48$ against
+$0.20$--$0.41$ at $1.05\,\Uf$; $18$--\SI{78}{\milli\metre} against
+$16$--\SI{80}{\milli\metre} at $1.25\,\Uf$); the faster nominal decay of the
+structured designs does not translate into better gust rejection, and the residual policy matches or slightly improves on
 its decentralised LQG base. The undecomposed-reward policies diverge in
 part of the episodes at $1.05\,\Uf$ and in all of them at $1.25\,\Uf$.
 Disturbance rejection was not part of any controller's objective; the
@@ -1425,6 +1539,88 @@ plunge in mm is given. (D$x$\%): share of diverged episodes.}
 \fittable{revision/tab_disturbance.tex}
 \end{table}
 
+
+\subsection{Closed-loop transfer to the vortex-lattice plant}
+\label{sec:uvlm-closed}
+
+Section~\ref{sec:sharpy} compared the open-loop models. To test the
+controllers themselves on a plant they were not designed or trained on
+(apart from the authority factor used for the $B/1.9$ retraining), we
+exported SHARPy's linearised UVLM--beam model of the same wing (16 chordwise
+by 32 spanwise panels, four structural modes, the three surfaces placed on
+the nearest panel boundaries) at $0.9$--$1.45\,U_{f,\mathrm{UVLM}}$
+($U_{f,\mathrm{UVLM}}=\SI{154.4}{\metre\per\second}$), reduced the
+aerodynamic states by a Krylov projection (order 12, 56 states; the reduced
+model reproduces the full 6664-state model's flap-to-mode frequency
+response to $10^{-6}$), and closed the loop with each controller exactly as
+implemented: the same seven local observations per agent, the same
+actuator model, \SI{5}{\milli\second} control interval and integration,
+and every policy and gain unchanged (the speed feature is computed from
+$U_{f,\mathrm{UVLM}}$; using the strip-theory flutter speed instead changes
+no conclusion). Each controller is started from six tip plucks of
+$\pm2$--\SI{6}{\centi\metre} at each speed (Supplemental Section~S3;
+released scripts \texttt{uvlm\_closed\_loop.py} and
+\texttt{run\_uvlm\_closed\_loop.py}).
+
+\begin{table}[t]
+\centering
+\caption{Controllers applied unchanged to the linearised UVLM plant, at
+$U/U_{f,\mathrm{UVLM}}=1.05$, $1.25$ and $1.45$: energy decay rate
+$\bar\lambda_T$ [s$^{-1}$] (positive grows), percentage of diverged
+episodes and the slowest small-signal rate $\sigma$ of the closed loop.
+Learned rows: mean $\pm$ SD over ten policies, trained on the strip-theory
+plant at nominal authority ($B$) or at $B/1.9$
+(Section~\ref{sec:authority}).}
+\label{tab:uvlm}
+\scriptsize
+\fittable{revision/tab_uvlm.tex}
+\end{table}
+
+{\sloppy No controller holds $1.25$ or $1.45\,U_{f,\mathrm{UVLM}}$
+(Table~\ref{tab:uvlm}). The decentralised LQGs, design A and the
+nominal-authority policies other than VDN slow the growth there, the
+objective-matched LQG most; the policies trained at $B/1.9$ slow it at
+$1.25$ but amplify it at $1.45\,U_{f,\mathrm{UVLM}}$ (blended $15.63$ against
+$13.05$ open loop). At $1.05\,U_{f,\mathrm{UVLM}}$, where the open
+loop diverges in two of three episodes, the ranking of the strip-theory
+plant does not survive. The structured design A, which damped
+$-6.55\,\mathrm{s}^{-1}$ at the same relative speed on the strip-theory
+plant, damps $-0.42$; the two decentralised LQGs no longer damp
+($+0.02$ and $+0.30$) and are small-signal unstable. The credit-trained
+policies, trained at nominal authority, damp as fast as design A
+(blended $-0.45\pm0.18$, shaping only $-0.46\pm0.48$, closed-form credit
+$-0.61\pm0.15$) without a diverged episode, and those trained at $B/1.9$
+damp faster: blended credit $-1.22\pm0.50\,\mathrm{s}^{-1}$, about three
+times design A, with all ten policies small-signal stable
+($\sigma=-2.12\pm0.31$, against $-0.34$ for design A); shaping only and
+closed-form credit reach $-0.98$ and $-0.70$ ($2.3$ and $1.7$ times design A)
+but one and two of their ten policies are small-signal unstable. The
+$B/1.9$ retraining uses the authority factor measured against this same
+solver (Section~\ref{sec:sharpy}); no classical design was re-synthesised
+with that correction, so this comparison favours the retrained policies. Eight of ten
+blended-credit policies trained at nominal authority are small-signal
+unstable here and settle,
+from the plucks, into a bounded oscillation of a few millimetres at the
+tip rather than to rest. The undecomposed-reward policies diverge in about
+half of the episodes (shared reward $53\%$, MAPPO $52\%$, VDN $62\%$), as
+on the strip-theory plant.\par}
+
+The reason is the flap aerodynamics. At the flutter frequency and
+$1.05\,U_f$, the strip-theory flap-to-tip-plunge response lags the UVLM
+response by $71$--$85^\circ$ on the three surfaces ($23$--$58^\circ$ at
+$1.25$--$1.45\,U_f$; released script \texttt{uvlm\_flap\_phase.py}). Fitting
+effective flap coefficients to the UVLM generalised forces
+(Supplemental Section~S3) attributes the difference mainly to the flap
+moment about the elastic axis, about twice as nose-down in UVLM as the
+thin-airfoil value, and on the outboard surface to a flap lift reduced to
+about a third by three-dimensional relief. A model-based design whose gains are phased for the
+strip-theory flap loses most of its effect when the phase moves; the
+learned policies, which do not compute a phase from a model, lose less, and
+those trained at reduced authority lose least. This is one higher-fidelity
+plant, linearised, without training on it beyond the authority
+correction; it supports the robustness
+reading of Sections~\ref{sec:structured} and~\ref{sec:robustness}, not a
+claim of flight-ready transfer.
 
 \subsection{Spanwise phase coordination}
 \label{sec:phase}
@@ -1645,10 +1841,9 @@ retrain the closed-form credit alone under error. The
 authority-corrected retraining of Section~\ref{sec:authority} is the
 complementary test, in which the plant's authority, not the credit's belief
 about it, is changed. These results bound the credit's sensitivity on this
-model only; a hardware implementation would still need its control-influence
-estimate validated, for which neither a run-time monitor nor a stability
-margin for the identified-credit loop has been developed here, and we have
-not studied a credit signal that adapts that estimate online.
+model only; Section~\ref{sec:assurance} asks how accurately $b_k$ could be
+identified, and we have not studied a credit signal that adapts that
+estimate online.
 
 \begin{table}[t]
 \centering
@@ -1663,6 +1858,115 @@ against exact $b_k$ are tested in one Holm family of two.}
 \vspace{4pt}
 \scriptsize
 \fittable{revision/tab_crediterr_tests.tex}
+\end{table}
+
+\subsection{Identification, residual-loop margins and failure modes}
+\label{sec:assurance}
+
+A controller meant for hardware would need three further things that the
+learned laws above do not provide by themselves: an identified credit, a
+stability margin for the loop that would actually fly, and an account of
+how it fails. We studied each on the model, for the residual architecture
+(the learned correction of bounded authority $0.3$ on the default
+decentralised LQG), the one a certification argument would start from.
+
+\paragraph{Identifying the residues} We simulated a ground test in which
+each surface in turn is driven by a periodic multisine (1--\SI{60}{\hertz})
+at three subcritical speeds ($0.5$, $0.7$ and $0.9\,\Uf$), the six
+accelerometers are recorded with white sensor noise, and $b_k$ is
+estimated on every excited spectral line by least squares and extrapolated
+to $1.05$--$1.45\,\Uf$ with the law $b_k(U)=p_k+q_kU^2$ (released script
+\texttt{residue\_identification.py}; 100 noise and model-error draws per
+setting; Supplemental Material Section~S7). Test length ($10$--\SI{60}{\second}) and
+signal-to-noise ratio ($20$--\SI{40}{\decibel}) barely matter: with an exact
+structural model the realised column error is $s\le0.003$. What matters is
+the accuracy of the modal frequencies the fit assumes. With a
+\SI{1}{\percent} frequency error, as from a good ground vibration test, the
+95th percentile of $s$ is $0.25$--$0.29$; with \SI{2}{\percent} it is
+$0.32$--$0.35$. Both lie inside the range in which retraining showed no
+detectable loss ($s\le0.6$, Table~\ref{tab:crediterr}). Individual
+residues often change sign under such errors (at least one residue in
+$14$--$51\%$ of draws, over the three speeds and all settings),
+but the energy-weighted misattribution stays below $0.2\%$ (95th
+percentile): the residues that flip are those that carry almost no energy.
+
+\paragraph{Margins of the residual loop} Linearising the residual loop as
+implemented (plant, actuator, the three decentralised observers and the
+policy) gives Table~\ref{tab:residual-margins}. The residual makes every
+one of the five loops faster at $1.05$ and $1.25\,\Uf$, and at $1.45\,\Uf$,
+where the base law alone is small-signal unstable ($\sigma_0=+3.55$ for the scheduled law as implemented,
+against $+3.56$ for the point design), it
+stabilises all five ($\sigma=-1.26\,\mathrm{s}^{-1}$, median). The learned
+correction thus repairs a classical law's instability rather than merely
+adding damping. The margin there is narrow: scaling the residual output by
+$\alpha$ keeps the loop stable only for $\alpha\in[0.56,1.20]$ (median), and
+because the residual's command is clipped before its authority bound,
+scaling the bound is equivalent to scaling $\alpha$. At $1.25\,\Uf$ the
+bisection of the upper gain margin left unresolved steps for four of five
+policies, so that column is a lower bound there. For one policy
+(\texttt{residual\_only\_s0}; released script
+\texttt{residual\_margin\_check.py}), a nonlinear simulation from
+perturbations of $10^{-6}$ and \SI{e-4}{\metre} agrees with the linear
+rate to within $1\%$ at $1.25\,\Uf$, and to within $3.5$--$8.6\%$ over the
+\SI{2}{\second} window at $1.45\,\Uf$, where the slowest mode is still
+transient; from \SI{e-2}{\metre} the two differ by $14\%$ at $1.25\,\Uf$,
+where the response is no longer small-signal.
+
+\begin{table}[t]
+\centering
+\caption{Linearised margins of the residual loop (median over five
+residual policies): slowest rate $\sigma$ with the trained residual and
+$\sigma_0$ of the base law alone, number of stable loops, interval of the
+residual output scale $\alpha$ that keeps the loop stable, and $\sigma$
+when the residual's authority bound is scaled by $f$.}
+\label{tab:residual-margins}
+\scriptsize
+\fittable{revision/tab_residual_margins.tex}
+\end{table}
+
+\paragraph{Run-time monitor} Because the credit is an exact power, it
+also gives a natural monitor. Each agent computes the power its residual
+injects into the structure, $(\hat{\dot q}^{\top}\hat b_k)\,r_k$, from its own
+observer's modal-rate estimate and its identified $\hat b_k$, averages it
+over \SI{0.1}{\second} (about one flutter period), and halves its residual
+when that average stays above a threshold for one further window. The
+threshold is the 99.9th percentile of the normalised power over 1280
+healthy training-distribution episodes. The monitor costs nothing in
+nominal operation (it never triggered, and decay is unchanged at all
+three speeds) and raised a false alarm in $0.16\%$ of a disjoint set of
+healthy episodes. An additional global energy-envelope check raised false
+alarms in $18\%$ of episodes and was dropped. Attenuating rather than
+switching off the residual is deliberate: the base law alone is unstable
+at $1.45\,\Uf$.
+
+\paragraph{Failure modes} Table~\ref{tab:fmea} reports seven injected
+faults, each in 256 episodes per speed and policy, with and without the
+monitor. A residual stuck at either limit removes most of the damping but
+causes no divergence, and the monitor does not change it; a sign-inverted
+residual, harmless at $1.05\,\Uf$, is partly recovered by the monitor at
+$1.25\,\Uf$ ($+0.09\to-0.75\,\mathrm{s}^{-1}$) but hardly at $1.45\,\Uf$
+($+0.34\to+0.22$); white-noise residual output at full
+authority diverges at $1.45\,\Uf$ in $63\%$ of episodes ($56\%$ with the
+monitor); loss of the outboard accelerometers changes the decay rate
+($-2.84$ against $-1.89$ healthy at $1.05\,\Uf$, $-0.65$ against $-0.76$ at
+$1.45\,\Uf$) without divergence, and the monitor has no effect on it; an error of
+$s=0.3$ or $0.6$ in the monitor's own $\hat b_k$ leaves it inert in healthy
+operation; and a \SI{14}{\degree} jam diverges at $1.25$ and $1.45\,\Uf$
+whatever the monitor does, as for every controller without fault
+knowledge. The monitor therefore detects energy-injecting residual faults
+partly and slowly; it does not make the loop safe against a maximally
+adverse residual at the top of the envelope, and a real assurance case
+would need a stronger fallback than the base law offers there.
+
+\begin{table}[t]
+\centering
+\caption{Injected faults on the residual policy (median over five
+policies of the mean decay rate [s$^{-1}$] and mean share of diverged
+episodes, 256 episodes per cell), with the energy-passivity monitor off and
+on, and for the blended-credit policy without a base law.}
+\label{tab:fmea}
+\scriptsize
+\fittable{revision/tab_fmea.tex}
 \end{table}
 
 \section{Discussion and conclusion}
@@ -1685,14 +1989,23 @@ combination of the two is not significantly better than either on mean
 decay. What
 separates the variants that learn from those that do not is the logarithmic
 normalisation; an undecomposed energy reward fails with independent
-learners, value decomposition and a centralised critic alike. (iii)~The
-learned laws without a classical base trail every decentralised LQG design
-on mean healthy decay -- by a factor of about five against the design tuned
-to the same objective -- and the residual policy trails the default and
-objective-matched designs; but, unlike those designs, the learned laws damp
-the healthy $1.45\,\Uf$ condition. The learned laws are locally stable there; the
-implemented, gain-scheduled LQGs are not at that non-design speed
-(Section~\ref{sec:stability}).
+learners, value decomposition and a centralised critic alike. (iii)~On nominal damping the learned laws lose clearly to a
+well-designed decentralised classical controller with the same
+information structure: the structured robust design damps seven to nine
+times faster than blended credit at every speed and, unlike the
+decentralised LQG designs we simulated, is small-signal stable over the
+whole range. The learned laws keep two
+advantages. They tolerate more loss of control authority (blended-credit
+$\beta^*$ of $0.07$--$0.23$ against $0.24$--$0.50$ for design A) and a
+four-times slower actuator, and on a vortex-lattice plant they were not
+trained on, whose flap aerodynamics shift the phase of the control path by
+$70$--$85^\circ$, the blended-credit policies retrained at that solver's
+authority damp about three times faster than the structured design at
+$1.05\,U_f$ (shaping only and closed-form credit $2.3$ and $1.7$ times),
+while the model-based designs lose most of their effect. Design A is the
+more robust beyond the training speeds (Sections~\ref{sec:structured}, \ref{sec:robustness}
+and~\ref{sec:uvlm-closed}). A learned residual on the decentralised LQG
+stabilises the LQG's unstable loop at $1.45\,\Uf$ (Section~\ref{sec:assurance}).
 (iv)~With three surfaces, added communication and consensus mechanisms do
 not help and two of four hurt; with eight surfaces, raw neighbour sharing
 helps the blended policy ($p_{\mathrm{Holm}}=0.044$; not significant against
@@ -1707,18 +2020,17 @@ credit signal.
 \paragraph{Hypotheses, not established here} That the exploration effect
 arises because the useful actuation amplitude is small relative to the
 exploration noise; that communication pays only above some number of
-surfaces; and that a learned correction on a classical base law
-(\texttt{residual\_only}) could be made certifiable. On the last: by
-\emph{certifiable} we mean only that a controller could be presented to an
+surfaces; and that the learned laws' tolerance of model error, seen here
+for one higher-fidelity plant, holds more generally. On certification, by
+which we mean only that a controller could be presented to an
 airworthiness authority with a verifiable stability and performance
-argument, as a linear time-invariant design with margins can. A plausible
-route is run-time assurance on the residual structure: the classical law
-as the default, the learned correction bounded in authority, and a monitor
-that reverts to the base law outside a pre-verified envelope. We have not
-built or verified such a monitor, derived a stability margin for the
-residual loop, analysed its failure modes, or studied how credit
-identification error interacts with the monitor's authority bound, and we
-make no certification claim. Such an argument would also need an account of
+argument: Section~\ref{sec:assurance} supplies pieces of such an argument
+for the residual architecture -- an identification route for the credit,
+local margins of the residual loop and an energy-passivity monitor with a
+failure-mode table -- and also shows their limits. The residual loop's
+gain margin at $1.45\,\Uf$ is narrow, the base law is not a safe fallback
+there, and the monitor does not contain a maximally adverse residual at
+the top of the envelope. We make no certification claim. A certification argument would also need an account of
 what the learned policy does; explanation methods developed for learned
 driving policies \cite{malik2025xai}, for learned intrusion detectors
 \cite{dang2020explainids}, for federated learning over
@@ -1751,16 +2063,14 @@ control law.
 \label{sec:limitations}
 
 \begin{itemize}
-\item One plant model: strip theory with a Wagner lag, under-predicting the
-UVLM flutter speed by \SI{11.1}{\percent} and over-predicting control
-authority by $1.9\times$ (Section~\ref{sec:sharpy}). The authority
-retraining addresses the second only in its gross effect, not spanwise
-aerodynamic coupling between surfaces; we have not trained on the UVLM
-plant, and conclusions about classical robustness are limited to the
-tested model.
-\item The learned laws trail the decentralised classical designs on mean
-healthy decay; the classical comparison covers the LQG family, not every
-decentralised classical method.
+\item One training plant: strip theory with a Wagner lag, under-predicting
+the UVLM flutter speed by \SI{11.1}{\percent} and over-predicting control
+authority by $1.9\times$ (Section~\ref{sec:sharpy}). The vortex-lattice
+test is closed-loop but linearised, for one wing, without retraining on
+it, and no controller holds that plant above $1.05\,U_f$.
+\item The learned laws trail the best decentralised classical design on
+nominal damping by a wide margin; $\mu$-synthesis was not tried, and the
+centralised $\mathcal{H}_\infty$ design uses untuned weights.
 \item The stability evidence is small-signal and local; it excludes
 saturation and rate limits and is not a certificate for the nonlinear loop.
 \item The credit requires the modal control-influence $b_k$. A single entry
@@ -1768,9 +2078,9 @@ of $B$ in error by \SI{7.2}{\percent} can flip the sign of the most
 fragile residue; the energy-weighted misattribution, which is what the
 agents are paid on, stays below \SI{5}{\percent} up to about
 \SI{60}{\percent} error for most error models
-(Section~\ref{sec:credit-sensitivity}). No method for identifying the
-residues on hardware, and no monitor for a wrong identification, is
-developed here.
+(Section~\ref{sec:credit-sensitivity}). The identification study of
+Section~\ref{sec:assurance} is simulated, and it assumes the aerodynamic
+model is known apart from the structural frequencies.
 \item Ten seeds per main variant and five per sweep point bound the
 precision of every comparison; the eight-surface case has no oracle
 feasibility analysis.
@@ -1782,18 +2092,26 @@ $\sigma_0\in[0.01,0.30]$.
 
 For a structural plant whose control inputs enter the energy budget
 additively, each agent's share of the instantaneous energy flow is
-available in closed form, and, normalised by the energy and combined with
-log-energy shaping, it is an effective per-agent reward for decentralised
-reinforcement learning of flutter suppression on the model studied: it
-trains consistently across seeds without an estimated credit, and the
-blended reward tolerates substantial structured identification error. It
-is not the only adequate signal -- a log-energy-shaped team reward reaches
-the same mean damping -- and the resulting controllers do not match a decentralised LQG
-tuned to the same objective on mean damping, although they damp the top of
-the envelope where its gain-scheduled implementation does not. The open questions are whether
-the credit's advantages persist on a higher-fidelity plant with more
-surfaces, where communication already begins to pay, and whether a learned
-correction can be bounded and monitored well enough to fly.
+available in closed form, and, normalised by the energy, it is an
+effective per-agent reward for decentralised reinforcement learning of
+flutter suppression on the model studied: it trains consistently across
+seeds without an estimated credit, where undecomposed energy rewards fail
+with every multi-agent learner we tried. It is not the only adequate
+signal; a log-energy-shaped team reward reaches the same mean damping.
+The learned controllers do not match a structured robust decentralised
+design on nominal damping, and we do not claim they do. Their value lies
+in robustness to some model errors: they remain stable at a control
+influence two to three times smaller than the structured design needs and
+with a slower actuator, and on a higher-fidelity vortex-lattice plant with
+different flap aerodynamics, the blended-credit policies retrained at
+reduced authority damp faster than the classical design just above
+flutter. The structured design extrapolates better beyond the training
+speeds. The same
+energy accounting that defines the credit also yields an identification
+route and a run-time monitor, both of which work on this model within
+stated limits. The open questions are whether these advantages hold on
+hardware and at higher speeds on the higher-fidelity plant, and whether
+a learned correction can be bounded and monitored well enough to fly.
 
 \section*{Funding Sources}
 This work received no external funding or grant support.

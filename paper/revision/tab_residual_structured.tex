@@ -1,0 +1,16 @@
+% Residual learning on design A (structured_classical.py). Cells: mean suppression
+% rate over seeds (1/s, negative is decay), +- SD over seeds where n>1; (D x%) is the
+% mean diverged-episode fraction across seeds. Design A is deterministic (n=1).
+% Columns marked with a dagger are infeasible for the oracle (tab_main).
+\begin{tabular}{lrrrrrrrrrrrr}
+\toprule
+Controller & 1.05 healthy & 1.05 jam 8\textdegree & 1.05 jam 14\textdegree & 1.25 healthy & 1.25 jam 8\textdegree & 1.45 healthy & 1.25 jam 14\textdegree$^{\dagger}$ & 1.45 jam 8\textdegree$^{\dagger}$ & 1.45 jam 14\textdegree$^{\dagger}$ & $n$ & Healthy mean & Held \\
+\midrule
+Design A alone (fixed structured) & $-6.55$ & $-0.13$ & $-0.12$ & $-7.58$ & $+0.88$ (\texttt{D} 100\%) & $-6.77$ & $+0.58$ (\texttt{D} 100\%) & $+0.45$ (\texttt{D} 100\%) & $+0.26$ (\texttt{D} 100\%) & 1 & $-6.97$ & 5/6 \\
+\midrule
+Residual on A, blended credit, $\alpha{=}0.3$ & $-2.03 \pm 0.46$ & $-0.13 \pm 0.01$ & $-0.12 \pm 0.00$ & $-1.47 \pm 0.27$ & $+0.92 \pm 0.07$ (\texttt{D} 100\%) & $-1.51 \pm 0.59$ & $+0.57 \pm 0.01$ (\texttt{D} 100\%) & $+0.44 \pm 0.00$ (\texttt{D} 100\%) & $+0.26 \pm 0.00$ (\texttt{D} 100\%) & 5 & $-1.67 \pm 0.41$ & 5.0$\pm$0.0/6 \\
+Residual on A, naive shared reward, $\alpha{=}0.3$ & $-1.85 \pm 0.37$ & $-0.13 \pm 0.01$ & $-0.12 \pm 0.00$ & $-1.15 \pm 0.27$ & $+0.88 \pm 0.01$ (\texttt{D} 100\%) & $-0.61 \pm 0.22$ & $+0.58 \pm 0.00$ (\texttt{D} 100\%) & $+0.45 \pm 0.01$ (\texttt{D} 100\%) & $+0.26 \pm 0.00$ (\texttt{D} 100\%) & 5 & $-1.21 \pm 0.28$ & 5.0$\pm$0.0/6 \\
+Residual on A, shaping only, $\alpha{=}0.3$ & $-1.98 \pm 0.34$ & $-0.14 \pm 0.00$ & $-0.12 \pm 0.00$ & $-1.23 \pm 0.21$ & $+0.86 \pm 0.06$ (\texttt{D} 100\%) & $-1.18 \pm 0.37$ & $+0.58 \pm 0.00$ (\texttt{D} 100\%) & $+0.45 \pm 0.00$ (\texttt{D} 100\%) & $+0.26 \pm 0.00$ (\texttt{D} 100\%) & 5 & $-1.46 \pm 0.29$ & 5.0$\pm$0.0/6 \\
+Residual on A, blended credit, $\alpha{=}1.0$ & $-1.08 \pm 0.43$ & $-0.06 \pm 0.00$ & $-0.06 \pm 0.00$ & $-0.94 \pm 0.21$ & $+0.99 \pm 0.54$ (\texttt{D} 70\%) & $-0.85 \pm 0.43$ & $+0.70 \pm 0.07$ (\texttt{D} 100\%) & $+0.65 \pm 0.09$ (\texttt{D} 100\%) & $+0.28 \pm 0.01$ (\texttt{D} 100\%) & 5 & $-0.96 \pm 0.29$ & 5.0$\pm$0.0/6 \\
+\bottomrule
+\end{tabular}
