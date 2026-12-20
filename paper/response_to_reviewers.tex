@@ -399,12 +399,15 @@ three-position temperature control of a nonlinear process with time delay
 \begin{reply}
 We cite the servo-control work on Q-learning, policy iteration and
 actor-critic RL with metaheuristics \cite{zamfirache2023rlservo} in the
-Introduction, where we motivate learning-based control. We have not cited
-the petroleum-geology paper, whose subject (stratigraphic controls on
-hydrocarbon recovery) is unrelated to feedback control, or the
-three-position temperature-control paper, which concerns relay control
-without learning and which we could not locate in the indexing services
-we searched; citing them would not help a reader of this paper. We have
+Introduction, where we motivate learning-based control, and the
+three-position temperature-control paper \cite{milicevic2025threeposition}
+in the related work on data-driven control (Section~\ref{sec:related}),
+where we note that it treats a nonlinear process with time delay, which,
+like the Wagner lag of our plant, puts phase lag between actuation and
+response. We have not cited the
+petroleum-geology paper, whose subject (stratigraphic controls on
+hydrocarbon recovery) is unrelated to feedback control, so that a reader
+would find no statement in our manuscript that it supports. We have
 added related work on data-driven and model-free control
 \cite{hou2013homfac,roman2025homfc,roman2025adrc} where it is relevant
 (Introduction and Discussion).
@@ -603,11 +606,14 @@ and Scalable Energy Optimization in Autonomous Vehicular Networks'' and
 Autonomous Vehicles''.
 \end{comment}
 \begin{reply}
-We thank the reviewer for the suggestions. Both papers address
-explainable and federated learning for vehicular networks and urban
-mobility; neither concerns control, multi-agent credit assignment or
-aeroelasticity, and we could not identify a statement in our manuscript
-that either would support. We have therefore not cited them.
+We thank the reviewer for the suggestions. Both papers develop
+explanation methods for learned policies, in federated learning over
+vehicular networks \cite{saleem2025wxfl} and in real-time decision making
+for autonomous vehicles \cite{malik2025xai}. We now cite them in the
+Discussion (Section~\ref{sec:discussion}), where we state that a
+certification argument for a learned flutter controller would need an
+account of what the policy does, and that such explanation tooling has not
+yet been applied to the policies studied here.
 \end{reply}
 
 \bibliographystyle{elsarticle-num}
