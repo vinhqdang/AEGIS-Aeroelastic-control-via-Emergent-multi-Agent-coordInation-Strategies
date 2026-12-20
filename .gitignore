@@ -222,6 +222,7 @@ media/
 outputs/
 runs/
 runs_revision/
+runs_uvlm/
 *.mp4
 *.gif
 paper/*.aux
