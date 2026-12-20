@@ -972,7 +972,8 @@ deviation; and a percentile-bootstrap 95\% interval ($10^4$ resamples) for
 the difference of means. Spread is compared with the Brown--Forsythe test
 and with the ratio of standard deviations and its bootstrap 95\% interval.
 Every $p$-value is Holm--Bonferroni corrected within a family fixed in
-advance: all pairs within the credit ablation; each architecture variant
+advance: all pairs within the credit ablation, separately at
+$\sigma_0=0.05$ and $\sigma_0=0.30$; each architecture variant
 against the blended-credit policy; all pairs within the eight-surface
 group; all pairs within the authority-corrected group; and the two
 identification-error conditions against exact credit. Exploration scale
@@ -1054,9 +1055,10 @@ objectives as much as methods. To remove that confound we tuned the four
 design parameters of the decentralised LQG -- LQR effort and rate weights,
 Kalman process- and measurement-noise intensities -- to maximise the same
 healthy decay, over six speeds in $[1.0,1.5]\,\Uf$ with a divergent
-condition scored $+1\,\mathrm{s}^{-1}$, by a log-uniform random search over
-four decades per parameter followed by local refinement (seed 777000;
-details in the released script). The objective-matched design
+condition scored $+1\,\mathrm{s}^{-1}$, by a log-uniform random search
+(80 candidates plus the default, over four to six decades per parameter)
+followed by 20 local refinement candidates (seed 777000; search ranges and
+the tuned weights in Supplemental Material Section~S1). The objective-matched design
 (Table~\ref{tab:objective-dlqg}) improves the default from $-2.05$ to
 $-4.63\,\mathrm{s}^{-1}$, mostly at $1.25\,\Uf$ ($-1.07\to-6.91$), but
 still grows at $1.45\,\Uf$ ($+0.16$) and still diverges on the jammed

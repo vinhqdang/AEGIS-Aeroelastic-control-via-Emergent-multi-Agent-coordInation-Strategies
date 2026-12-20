@@ -78,7 +78,7 @@ REPO = Path(__file__).resolve().parents[1]
 RESULTS_JSON = REPO / "paper" / "results.json"
 DEFAULT_OUTDIR = REPO / "paper" / "revision"
 DEFAULT_CHECKPOINT = Path(
-    "/tmp/claude-0/s/621815539323/scratchpad/timing/ippo_blended_s0.pt"
+    REPO / "results" / "revision_checkpoints" / "credit_s005" / "ippo_blended_s0.pt"
 )
 
 # Same environment configuration as scripts/results.py.

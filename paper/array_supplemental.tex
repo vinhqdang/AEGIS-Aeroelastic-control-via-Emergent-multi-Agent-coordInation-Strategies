@@ -210,16 +210,74 @@ Action-head output-layer gain (init.) & 0.01 \\
 
 \subsection*{Compute and reproducibility}
 
-Every learned variant trains for $1.5{\times}10^6$ environment steps
+{\sloppy Every learned variant trains for $1.5{\times}10^6$ environment steps
 across 128 vectorised environments, using PyTorch 2.6. The revision
 campaign (290 runs: 279 trained for the revision and 11 earlier runs of
-identical configuration reused, all evaluated with the same harness) ran
+identical configuration reused, all evaluated with the same harness; the
+reused runs are seeds 0 and 1 of the blended-credit, closed-form-credit,
+shaping-only, shared-reward and VDN variants and seed 0 of MAPPO at
+$\sigma_0=0.05$) ran
 on CPU, four runs in parallel on a four-core machine, with a median
 wall-clock time per run of \SI{243}{\second} (range
 \SIrange{160}{710}{\second}) and \SI{22.8}{\hour} of run time in total.
 No result in this paper requires infrastructure beyond a single
 workstation. Every run's seed, configuration, training log and evaluation
-are stored in its JSON file in \texttt{results/revision\_runs}.
+are stored in its JSON file in \texttt{results/revision\_runs}, and its
+trained network in \texttt{results/revision\_checkpoints}. The campaign
+is driven by \texttt{scripts/run\_revision\_campaign.py}; the statistics,
+tables and figures are regenerated from the run files and checkpoints by
+\texttt{revision\_stats.py}, \texttt{revision\_main\_table.py},
+\texttt{objective\_matched\_dlqg.py}, \texttt{linearized\_stability.py},
+\texttt{robustness\_revision.py} (five policies per variant),
+\texttt{phase\_function\_analysis.py},
+\texttt{credit\_sensitivity\_structured.py} and
+\texttt{revision\_learning\_curves.py}, all in \texttt{scripts/}; the
+UVLM comparison uses the scripts in \texttt{sharpy/}. Parameters not
+listed elsewhere in this document are collected in
+Table~\ref{tab:params-missing}.\par}
+
+\begin{table}[h]
+\centering
+\caption{Further parameters needed to reproduce the results. Values are those in the released code and run files.}
+\label{tab:params-missing}
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lp{6.4cm}l@{}}
+\toprule
+Parameter & Value & Code location \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Plant and sensing}} \\
+Wagner lag amplitudes / exponents & $0.165,\;0.335$ / $0.0455,\;0.3$ (in $s=Ut/b$) & \texttt{physics/aeroelastic.py} \\
+Accelerometer offsets from elastic axis & $0.25c$ forward, $0.30c$ aft; station at band midpoint & \texttt{sensors.py} \\
+Structural modal damping & $\zeta=0$ & \texttt{physics/wing.py} \\
+Eight-surface layout & equal bands over $[0.05,0.98]$ of semispan, hinge $0.75c$ & \texttt{physics/wing.py} \\
+Dryden gust scale length & \SI{533.4}{\metre} & \texttt{gusts.py} \\
+Disturbance-test initial tip plunge & \SI{0.002}{\metre} & \texttt{scripts/robustness\_revision.py} \\
+Training initial tip twist & uniform $\pm\SI{0.01}{\radian}$ & \texttt{envs/flutter\_marl.py} \\
+Normalisation reference & tip plunge \SI{0.05}{\metre} (sets $E_\mathrm{ref}$, mode 1) & \texttt{envs/flutter\_marl.py} \\
+\multicolumn{3}{@{}l}{\emph{Training task and curriculum}} \\
+Training tip-plunge range & \SIrange{0.03}{0.06}{\metre}, random sign & \texttt{scripts/train\_agents.py} \\
+Jam probability (training) & $0.5$, scaled by curriculum fraction $f$ & \texttt{scripts/train\_agents.py} \\
+Jam angle range (training) & $\pm\SI{0.245}{\radian}$ ($\approx\pm\SI{14}{\degree}$) & \texttt{scripts/train\_agents.py} \\
+Curriculum ramp & $f=\min\{1,(u+1)/(0.4\,N_\mathrm{upd})\}$; top speed $1+0.5f$ & \texttt{learning/ppo.py} \\
+Updates per run & $91$ ($=1.5\times10^6/(128\cdot128)$) & \texttt{learning/ppo.py} \\
+Adam $\epsilon$ & $10^{-5}$ & \texttt{learning/ppo.py} \\
+Critic network & MLP $[\cdot,128,128,1]$, $\tanh$ & \texttt{learning/networks.py} \\
+Trunk depth & 2 hidden layers of width 128, $\tanh$ & \texttt{learning/networks.py} \\
+Encoder readout & linear $64\to4$, then $\tanh$ & \texttt{learning/networks.py} \\
+Default initial exploration & $\log\sigma_0=-1.2$ ($\sigma_0\approx0.30$) & \texttt{learning/ppo.py} \\
+\multicolumn{3}{@{}l}{\emph{Classical baselines}} \\
+Fixed-gain LQR design speed & $1.1\,U_f$ & \texttt{scripts/results.py} \\
+Objective-matched DLQG weights & $w_\mathrm{effort}=808.9$, $w_\mathrm{rate}=108.1$, $q=1.45\times10^{-6}$, $r=2.08\times10^{-5}$ & \texttt{revision/objective\_matched\_dlqg.json} \\
+Objective-matched search & log-uniform; widths $10^{2}$--$10^{7}$, $10^{-1}$--$10^{4}$, $10^{-7}$--$10^{-1}$, $10^{-8}$--$10^{-4}$; 1+80+20 candidates; 16 episodes per speed & \texttt{scripts/objective\_matched\_dlqg.py} \\
+\multicolumn{3}{@{}l}{\emph{Evaluation and statistics}} \\
+Evaluation RNG seed & 12345 & \texttt{learning/evaluate.py} \\
+Credit-error draw RNG & \texttt{default\_rng(1000+seed)} & \texttt{scripts/train\_agents.py} \\
+Bootstrap RNG seed & 0 & \texttt{scripts/revision\_stats.py} \\
+Structured-error draws & $N=10{,}000$, seed 0 & \texttt{scripts/credit\_sensitivity\_structured.py} \\
+\bottomrule
+\end{tabular}}
+\end{table}
 
 \subsection*{Training convergence}
 
@@ -446,7 +504,9 @@ shared instants apart, on one shared deformation scale. The top row is
 what ``flutter'' names: bending and torsion lock into a fixed phase
 relationship and the response grows visibly within under a second, until
 the linear model is no longer valid. The bottom row is the identical pluck
-under centralised LQR: by the second frame the deflection is already
+under centralised LQR (the plotting script's design, effort weight
+$2\times10^{3}$ rather than the $2\times10^{4}$ used for the results): by
+the second frame the deflection is already
 smaller than at $t=0$, and stays there. Both are literal rollouts of the
 plant at the flight condition used throughout the main text's results
 section. A supplementary animation of all four classical cases (open loop,

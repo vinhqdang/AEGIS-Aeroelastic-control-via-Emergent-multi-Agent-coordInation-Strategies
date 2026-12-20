@@ -830,7 +830,7 @@ def _format_console(result: dict) -> str:
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--root", default="runs_revision", help="directory containing group subdirectories")
+    parser.add_argument("--root", default="results/revision_runs", help="directory containing group subdirectories")
     parser.add_argument("--out", default="paper/revision", help="output directory")
     parser.add_argument("--results", default=str(DEFAULT_RESULTS), help="paper/results.json for feasibility")
     args = parser.parse_args(argv)

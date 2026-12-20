@@ -26,7 +26,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 RUN_ROOT = "runs_revision"
-STEPS = 1_000_000
+STEPS = 1_500_000
 EVAL_EPISODES = 48
 SEEDS = range(10)
 SWEEP_SEEDS = range(5)  # exploration sweeps: five seeds per sigma

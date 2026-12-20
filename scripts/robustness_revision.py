@@ -652,7 +652,7 @@ def _parse_args() -> argparse.Namespace:
                         help="runs_revision directory holding the group sub-directories")
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
     parser.add_argument("--figure", type=Path, default=DEFAULT_FIGURE)
-    parser.add_argument("--seeds", type=int, default=None,
+    parser.add_argument("--seeds", type=int, default=5,
                         help="use at most this many seeds per learned variant")
     parser.add_argument("--episodes", type=int, default=DEFAULT_EPISODES)
     return parser.parse_args()

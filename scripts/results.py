@@ -305,7 +305,7 @@ def _figures(outdir: Path, rows, conditions, feasible, curves) -> None:
         plt, SUPPRESSION_CMAP, symmetric_limit, INK, INK_MUTED,
     )
     if curves:
-        _learning_figure(outdir / "fig_learning.pdf", curves, plt, controller_color, INK_MUTED)
+        _learning_figure(outdir / "fig_learning_legacy.pdf", curves, plt, controller_color, INK_MUTED)
         _ablation_figure(
             outdir / "fig_ablation.pdf", rows, conditions, feasible, plt,
             controller_color, INK, INK_MUTED, GRID,

@@ -16,6 +16,7 @@ dependencies = [
     "imageio-ffmpeg>=0.4",
     "gymnasium>=0.29",
     "pettingzoo>=1.24",
+    "torch>=2.6",
 ]
 
 [project.optional-dependencies]
