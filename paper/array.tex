@@ -79,11 +79,10 @@ eight times faster than the best learned law. Blended-credit policies remain loc
 down to 7--23\,\% of the nominal control influence, against 24--50\,\% for
 the structured design, and hold with a four-times slower actuator, where
 it does not; beyond the training speeds the structured design is more
-robust. On a vortex-lattice plant at 1.05 times its flutter speed,
-blended-credit policies retrained with its authority correction
-damp about three times faster than the structured design and are locally
-stable, whereas the decentralised LQG designs are not; above that speed no
-controller holds. A simulated ground test identifies the credit within
+robust. On a vortex-lattice plant, no transferred controller holds
+above 1.05 times its flutter speed; trained on that plant, blended-credit
+policies hold 1.45 times it without divergence, where the structured
+design re-tuned on it does not. A simulated ground test identifies the credit within
 the error the reward tolerates; an energy-passivity monitor costs nothing
 nominally but only partly contains residual-policy faults.
 \end{abstract}
@@ -231,8 +230,9 @@ actuator lag, and the structured design of off-design airspeed
 \item A closed-loop test of the decentralised LQGs, structured design A and
 the learned policies on a linearised vortex-lattice plant, on which the
 policies retrained at reduced authority damp faster than the classical
-designs tested there, just above flutter
-(Section~\ref{sec:uvlm-closed}); and, for the residual architecture, a
+designs tested there, just above flutter, and policies trained on that
+plant hold it to $1.45\,U_f$, where design A re-tuned on it does not
+(Sections~\ref{sec:uvlm-closed} and~\ref{sec:uvlm-trained}); and, for the residual architecture, a
 simulated identification of the credit, margins of the residual loop, a
 run-time monitor based on energy passivity, and a failure-mode analysis
 (Section~\ref{sec:assurance}).
@@ -1618,9 +1618,74 @@ strip-theory flap loses most of its effect when the phase moves; the
 learned policies, which do not compute a phase from a model, lose less, and
 those trained at reduced authority lose least. This is one higher-fidelity
 plant, linearised, without training on it beyond the authority
-correction; it supports the robustness
+correction (training on it follows in Section~\ref{sec:uvlm-trained}); it supports the robustness
 reading of Sections~\ref{sec:structured} and~\ref{sec:robustness}, not a
 claim of flight-ready transfer.
+
+\subsection{Training directly on the vortex-lattice plant}
+\label{sec:uvlm-trained}
+
+The transfer test leaves open whether the failure above $1.05\,U_f$ is a
+limit of the plant, of the information structure, or of training on the
+wrong model. We therefore repeated the campaign on the UVLM plant itself:
+the same six reward variants, ten seeds each, the same seven local
+observations, actuator, exploration scale ($\sigma_0=0.05$) and
+\num{1.5e6} environment steps, with each episode drawn at $1.0$, $1.05$,
+$1.25$ or $1.45\,U_{f,\mathrm{UVLM}}$ (released scripts
+\texttt{aegis/envs/uvlm\_batched.py} and \texttt{train\_uvlm\_agents.py};
+Supplemental Section~S3). The credit uses the quasi-steady modal force per
+radian of each surface obtained from the reduced model with the structure
+held fixed, $b_k=-(U/L)\,(A_{\dot q a}A_{aa}^{-1}B_{a,k}-B_{\dot q,k})$,
+an identified rather than analytical quantity. For a fair classical
+comparison we re-tuned design A on the same plant: its ten
+parameters were searched over the same bounds and gain-norm caps as on the
+strip-theory plant, minimising a smooth maximum of the UVLM small-signal
+rate over the four training speeds (79~minutes, about \num{12900}
+evaluations; released script \texttt{structured\_uvlm\_retune.py}). The search
+was not converged and its best point lies on the lower bound of the effort
+weight, so it is a best-found design, not a proven optimum. As a
+feasibility reference, not an implementable controller, a centralised
+full-state LQR with the same actuator limits holds every speed.
+Table~\ref{tab:uvlm-trained} uses the protocol of Table~\ref{tab:uvlm}.
+
+\begin{table}[t]
+\centering
+\caption{Controllers on the linearised UVLM plant, same protocol and
+columns as Table~\ref{tab:uvlm}. ``Trained on UVLM'' rows: mean $\pm$ SD
+over ten policies trained on that plant. The full-state LQR uses all 56
+states of all surfaces and is shown only as a feasibility reference.}
+\label{tab:uvlm-trained}
+\scriptsize
+\fittable{revision/tab_uvlm_trained.tex}
+\end{table}
+
+{\sloppy Trained on the plant, the blended-credit policies hold every
+speed (Table~\ref{tab:uvlm-trained}): no diverged episode in any of the
+ten policies, and energy decay $-2.30\pm0.61$, $-1.82\pm0.50$ and
+$-1.27\pm0.24\,\mathrm{s}^{-1}$ at $1.05$, $1.25$ and
+$1.45\,U_{f,\mathrm{UVLM}}$. All ten are small-signal stable at $1.05$ and
+$1.25$; at $1.45$, six are, and the other four settle into a bounded
+oscillation without divergence. The re-tuned design A damps
+$-1.92\,\mathrm{s}^{-1}$ at $1.05$, but its loop remains small-signal unstable
+at $1.25$ and $1.45$ ($\sigma=+0.25$ and $+0.23$), with a third of the
+episodes diverging at $1.45$. The shaping-only team reward also holds
+every speed, with all thirty speed--policy pairs small-signal stable and
+more negative $\sigma$ than blended credit, but decays more slowly: blended
+credit is faster by a factor of $1.3$--$1.5$ at each speed (Welch tests,
+Holm-corrected over the fifteen comparisons with blended credit,
+$p_{\mathrm{Holm}}\le0.016$). Here, unlike on the strip-theory plant, the
+per-agent credit adds measurable damping to the log-energy shaping. The
+closed-form credit alone diverges in $43\,\%$ of episodes at $1.25$
+and fails at $1.45$ (all ten unstable, every episode diverging), and the undecomposed rewards fail as before: shared reward,
+MAPPO and VDN diverge in $22$--$37\,\%$ of episodes at $1.05$ and in all
+episodes at $1.25$ and $1.45$ ($p_{\mathrm{Holm}}<10^{-6}$ against blended
+credit at every speed). Two limits apply. No learned or decentralised
+classical law approaches the full-state LQR ($-13$ to
+$-19\,\mathrm{s}^{-1}$), whose information structure the agents do not
+have. And with surface~1 jammed at $8^\circ$ or $14^\circ$, every variant,
+blended credit included, diverges at $1.25$ and $1.45$, while blended and
+shaping-only policies hold the jams at $1.05$ (released
+\texttt{uvlm\_trained\_stats.py}).\par}
 
 \subsection{Spanwise phase coordination}
 \label{sec:phase}
@@ -2002,7 +2067,11 @@ trained on, whose flap aerodynamics shift the phase of the control path by
 $70$--$85^\circ$, the blended-credit policies retrained at that solver's
 authority damp about three times faster than the structured design at
 $1.05\,U_f$ (shaping only and closed-form credit $2.3$ and $1.7$ times),
-while the model-based designs lose most of their effect. Design A is the
+while the model-based designs lose most of their effect. Trained on that
+plant, blended-credit policies hold $1.45\,U_f$ in every episode and decay
+$1.3$--$1.5$ times faster than the shaping-only reward, whereas design A
+re-tuned on it remains small-signal unstable from $1.25\,U_f$
+(Section~\ref{sec:uvlm-trained}). On the strip-theory plant, design A is the
 more robust beyond the training speeds (Sections~\ref{sec:structured}, \ref{sec:robustness}
 and~\ref{sec:uvlm-closed}). A learned residual on the decentralised LQG
 stabilises the LQG's unstable loop at $1.45\,\Uf$ (Section~\ref{sec:assurance}).
@@ -2066,8 +2135,10 @@ control law.
 \item One training plant: strip theory with a Wagner lag, under-predicting
 the UVLM flutter speed by \SI{11.1}{\percent} and over-predicting control
 authority by $1.9\times$ (Section~\ref{sec:sharpy}). The vortex-lattice
-test is closed-loop but linearised, for one wing, without retraining on
-it, and no controller holds that plant above $1.05\,U_f$.
+test is closed-loop but linearised and for one wing; no transferred
+controller holds it above $1.05\,U_f$. Policies trained on it hold
+$1.45\,U_f$ healthy, but not with a jammed surface above $1.05\,U_f$, and its
+credit gains are identified from the reduced model, not derived.
 \item The learned laws trail the best decentralised classical design on
 nominal damping by a wide margin; $\mu$-synthesis was not tried, and the
 centralised $\mathcal{H}_\infty$ design uses untuned weights.
@@ -2105,7 +2176,9 @@ influence two to three times smaller than the structured design needs and
 with a slower actuator, and on a higher-fidelity vortex-lattice plant with
 different flap aerodynamics, the blended-credit policies retrained at
 reduced authority damp faster than the classical design just above
-flutter. The structured design extrapolates better beyond the training
+flutter; trained on that plant, they hold $1.45$ times its flutter speed,
+which the structured design re-tuned on it does not. On the strip-theory
+plant, the structured design extrapolates better beyond the training
 speeds. The same
 energy accounting that defines the credit also yields an identification
 route and a run-time monitor, both of which work on this model within

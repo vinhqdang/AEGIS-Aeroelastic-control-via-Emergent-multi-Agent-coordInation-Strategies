@@ -1,0 +1,241 @@
+{
+ "description": "Welch tests (Holm-corrected) and per-seed stability counts for the\npolicies trained directly on the UVLM plant, plus jammed-surface\ndivergence from the training runs' own evaluation.\n\nReads paper/revision/uvlm_trained.json and results/uvlm_runs/<group>/;\nwrites paper/revision/uvlm_trained_stats.json.",
+ "group": "uvlm_s005",
+ "small_signal_stable_seeds_of_10": {
+  "ippo_blended": {
+   "1.05": 10,
+   "1.25": 10,
+   "1.45": 6
+  },
+  "shaped_shared": {
+   "1.05": 10,
+   "1.25": 10,
+   "1.45": 10
+  },
+  "ippo_physics": {
+   "1.05": 10,
+   "1.25": 10,
+   "1.45": 0
+  },
+  "ippo_shared": {
+   "1.05": 0,
+   "1.25": 0,
+   "1.45": 0
+  },
+  "mappo_shared": {
+   "1.05": 1,
+   "1.25": 0,
+   "1.45": 0
+  },
+  "vdn_shared": {
+   "1.05": 1,
+   "1.25": 0,
+   "1.45": 0
+  }
+ },
+ "welch_decay_tests": [
+  {
+   "comparison": "ippo_blended vs shaped_shared",
+   "ratio": "1.05",
+   "mean_blended": -2.2985504333294493,
+   "mean_other": -1.716986941553803,
+   "t": -2.842940807114325,
+   "p": 0.01588050868729671,
+   "p_holm": 0.01588050868729671
+  },
+  {
+   "comparison": "ippo_blended vs shaped_shared",
+   "ratio": "1.25",
+   "mean_blended": -1.8242362865451613,
+   "mean_other": -1.1990273611916158,
+   "t": -3.6808540654105406,
+   "p": 0.003371295197494005,
+   "p_holm": 0.01348518078997602
+  },
+  {
+   "comparison": "ippo_blended vs shaped_shared",
+   "ratio": "1.45",
+   "mean_blended": -1.273188373478397,
+   "mean_other": -0.8380470988136658,
+   "t": -4.298665234848339,
+   "p": 0.00044507980780801544,
+   "p_holm": 0.002225399039040077
+  },
+  {
+   "comparison": "ippo_blended vs ippo_physics",
+   "ratio": "1.05",
+   "mean_blended": -2.2985504333294493,
+   "mean_other": -1.5476751964819504,
+   "t": -3.5415168958797025,
+   "p": 0.003836826045665566,
+   "p_holm": 0.01348518078997602
+  },
+  {
+   "comparison": "ippo_blended vs ippo_physics",
+   "ratio": "1.25",
+   "mean_blended": -1.8242362865451613,
+   "mean_other": 0.41637147239065697,
+   "t": -3.665656321253573,
+   "p": 0.004140796343487269,
+   "p_holm": 0.01348518078997602
+  },
+  {
+   "comparison": "ippo_blended vs ippo_physics",
+   "ratio": "1.45",
+   "mean_blended": -1.273188373478397,
+   "mean_other": 9.630449118953589,
+   "t": -40.84141950621169,
+   "p": 5.693657455957459e-13,
+   "p_holm": 6.263023201553204e-12
+  },
+  {
+   "comparison": "ippo_blended vs ippo_shared",
+   "ratio": "1.05",
+   "mean_blended": -2.2985504333294493,
+   "mean_other": 1.664113303444152,
+   "t": -17.758750451428675,
+   "p": 3.583187711303805e-11,
+   "p_holm": 2.866550169043044e-10
+  },
+  {
+   "comparison": "ippo_blended vs ippo_shared",
+   "ratio": "1.25",
+   "mean_blended": -1.8242362865451613,
+   "mean_other": 7.75599204874851,
+   "t": -45.86525977295943,
+   "p": 9.941740039236537e-20,
+   "p_holm": 1.4912610058854806e-18
+  },
+  {
+   "comparison": "ippo_blended vs ippo_shared",
+   "ratio": "1.45",
+   "mean_blended": -1.273188373478397,
+   "mean_other": 12.108879661513807,
+   "t": -55.58785907574717,
+   "p": 8.797470610666484e-15,
+   "p_holm": 1.1436711793866428e-13
+  },
+  {
+   "comparison": "ippo_blended vs mappo_shared",
+   "ratio": "1.05",
+   "mean_blended": -2.2985504333294493,
+   "mean_other": 1.7772734601571123,
+   "t": -14.536354216546037,
+   "p": 2.2526436480004427e-11,
+   "p_holm": 2.0273792832003986e-10
+  },
+  {
+   "comparison": "ippo_blended vs mappo_shared",
+   "ratio": "1.25",
+   "mean_blended": -1.8242362865451613,
+   "mean_other": 8.030039588496908,
+   "t": -36.607170743778475,
+   "p": 3.129550688345968e-17,
+   "p_holm": 4.3813709636843557e-16
+  },
+  {
+   "comparison": "ippo_blended vs mappo_shared",
+   "ratio": "1.45",
+   "mean_blended": -1.273188373478397,
+   "mean_other": 12.510678405204201,
+   "t": -39.9563869530315,
+   "p": 2.7889902626075153e-12,
+   "p_holm": 2.7889902626075152e-11
+  },
+  {
+   "comparison": "ippo_blended vs vdn_shared",
+   "ratio": "1.05",
+   "mean_blended": -2.2985504333294493,
+   "mean_other": 1.216159005908803,
+   "t": -10.047546320200185,
+   "p": 3.1765945398443776e-08,
+   "p_holm": 1.9059567239066266e-07
+  },
+  {
+   "comparison": "ippo_blended vs vdn_shared",
+   "ratio": "1.25",
+   "mean_blended": -1.8242362865451613,
+   "mean_other": 7.356600529118578,
+   "t": -27.008418959251895,
+   "p": 2.9229142679436495e-13,
+   "p_holm": 3.5074971215323794e-12
+  },
+  {
+   "comparison": "ippo_blended vs vdn_shared",
+   "ratio": "1.45",
+   "mean_blended": -1.273188373478397,
+   "mean_other": 11.42760108226493,
+   "t": -25.870579927543925,
+   "p": 4.3938691724433475e-10,
+   "p_holm": 3.0757084207103433e-09
+  }
+ ],
+ "divergence_percent_training_eval": {
+  "ippo_blended": {
+   "U=1.05Uf healthy": 0.0,
+   "U=1.05Uf jam#1@8deg": 0.0,
+   "U=1.05Uf jam#1@14deg": 0.0,
+   "U=1.25Uf healthy": 0.0,
+   "U=1.25Uf jam#1@8deg": 100.0,
+   "U=1.25Uf jam#1@14deg": 100.0,
+   "U=1.45Uf healthy": 0.0,
+   "U=1.45Uf jam#1@8deg": 100.0,
+   "U=1.45Uf jam#1@14deg": 100.0
+  },
+  "shaped_shared": {
+   "U=1.05Uf healthy": 0.0,
+   "U=1.05Uf jam#1@8deg": 0.0,
+   "U=1.05Uf jam#1@14deg": 0.0,
+   "U=1.25Uf healthy": 0.0,
+   "U=1.25Uf jam#1@8deg": 100.0,
+   "U=1.25Uf jam#1@14deg": 100.0,
+   "U=1.45Uf healthy": 0.0,
+   "U=1.45Uf jam#1@8deg": 100.0,
+   "U=1.45Uf jam#1@14deg": 100.0
+  },
+  "ippo_physics": {
+   "U=1.05Uf healthy": 0.0,
+   "U=1.05Uf jam#1@8deg": 5.0,
+   "U=1.05Uf jam#1@14deg": 70.0,
+   "U=1.25Uf healthy": 60.0,
+   "U=1.25Uf jam#1@8deg": 100.0,
+   "U=1.25Uf jam#1@14deg": 100.0,
+   "U=1.45Uf healthy": 100.0,
+   "U=1.45Uf jam#1@8deg": 100.0,
+   "U=1.45Uf jam#1@14deg": 100.0
+  },
+  "ippo_shared": {
+   "U=1.05Uf healthy": 35.0,
+   "U=1.05Uf jam#1@8deg": 100.0,
+   "U=1.05Uf jam#1@14deg": 100.0,
+   "U=1.25Uf healthy": 100.0,
+   "U=1.25Uf jam#1@8deg": 100.0,
+   "U=1.25Uf jam#1@14deg": 100.0,
+   "U=1.45Uf healthy": 100.0,
+   "U=1.45Uf jam#1@8deg": 100.0,
+   "U=1.45Uf jam#1@14deg": 100.0
+  },
+  "mappo_shared": {
+   "U=1.05Uf healthy": 70.0,
+   "U=1.05Uf jam#1@8deg": 90.0,
+   "U=1.05Uf jam#1@14deg": 100.0,
+   "U=1.25Uf healthy": 100.0,
+   "U=1.25Uf jam#1@8deg": 100.0,
+   "U=1.25Uf jam#1@14deg": 100.0,
+   "U=1.45Uf healthy": 100.0,
+   "U=1.45Uf jam#1@8deg": 100.0,
+   "U=1.45Uf jam#1@14deg": 100.0
+  },
+  "vdn_shared": {
+   "U=1.05Uf healthy": 40.0,
+   "U=1.05Uf jam#1@8deg": 80.0,
+   "U=1.05Uf jam#1@14deg": 100.0,
+   "U=1.25Uf healthy": 100.0,
+   "U=1.25Uf jam#1@8deg": 100.0,
+   "U=1.25Uf jam#1@14deg": 100.0,
+   "U=1.45Uf healthy": 100.0,
+   "U=1.45Uf jam#1@8deg": 100.0,
+   "U=1.45Uf jam#1@14deg": 100.0
+  }
+ }
+}

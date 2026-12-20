@@ -1,0 +1,5202 @@
+{
+  "description": "Evaluate controllers designed or trained ON the UVLM plant, with the protocol of tab_uvlm.\n\nSame episodes (six tip plucks of +-2, 4, 6 cm per speed), decay-rate convention and\nsmall-signal rate sigma as ``scripts/run_uvlm_closed_loop.py``, so the rows can be read\nnext to the transfer results in ``paper/revision/uvlm_closed_loop.json``.\n\nRows:\n  * policies trained directly on the UVLM plant (``scripts/train_uvlm_agents.py``,\n    ``results/uvlm_runs/<group>``), ten seeds per variant;\n  * structured design A re-tuned on the UVLM plant (``scripts/structured_uvlm_retune.py``,\n    ``paper/revision/structured_uvlm_retune.json``);\n  * a centralised full-state LQR designed on the UVLM ROM (all 56 ROM states plus the\n    actuator states measured), as a feasibility reference that no implementable\n    decentralised controller can reach;\n  * for comparison, the transfer rows (open loop, design A tuned on strip theory, and the\n    blended-credit policies trained on strip theory) copied from uvlm_closed_loop.json.\n\nWrites ``paper/revision/uvlm_trained.json`` and ``paper/revision/tab_uvlm_trained.tex``.\n\nUsage::\n\n    python scripts/run_uvlm_trained_eval.py --group uvlm_s005\n",
+  "settings": {
+    "group": "uvlm_s005",
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "lqr_effort_weight": 10000.0,
+    "protocol": "as run_uvlm_closed_loop.py: six plucks per speed, decay = 0.5 d ln E/dt over the pre-divergence window, sigma = ln rho / control_dt of the closed-loop step map"
+  },
+  "per_controller": {
+    "lqr_full_state": {
+      "seeds": [
+        {
+          "2": {
+            "ratio": 1.05,
+            "speed": 162.07,
+            "decay": -12.950910086097082,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.0,
+            "growth": {
+              "sigma": -11.569688222301101
+            }
+          },
+          "3": {
+            "ratio": 1.25,
+            "speed": 192.94,
+            "decay": -15.221821650276597,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.0,
+            "growth": {
+              "sigma": -14.749047012789932
+            }
+          },
+          "4": {
+            "ratio": 1.45,
+            "speed": 223.828,
+            "decay": -18.879004785158564,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.0,
+            "growth": {
+              "sigma": -18.686851948876313
+            }
+          }
+        }
+      ]
+    },
+    "structured_a_uvlm": {
+      "seeds": [
+        {
+          "0": {
+            "ratio": 0.9,
+            "speed": 138.917,
+            "decay": -2.0333339846051066,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "1": {
+            "ratio": 1.0,
+            "speed": 154.352,
+            "decay": -3.1073481502982783,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "2": {
+            "ratio": 1.05,
+            "speed": 162.07,
+            "decay": -1.9237516008171631,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.99067667540138,
+              "sigma": -1.8734117667950752,
+              "fixed_point_residual": 0.0,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.0,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 4.092681929026692e-08
+              },
+              "state_dim": 236
+            }
+          },
+          "3": {
+            "ratio": 1.25,
+            "speed": 192.94,
+            "decay": 0.3284684159755986,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.30989849651377804,
+            "growth": {
+              "rho": 1.0012645780501237,
+              "sigma": 0.25275582894982873,
+              "fixed_point_residual": 0.0,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.0,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 4.888113738515088e-08
+              },
+              "state_dim": 236
+            }
+          },
+          "4": {
+            "ratio": 1.45,
+            "speed": 223.828,
+            "decay": 2.3434706489361865,
+            "diverged_fraction": 0.3333333333333333,
+            "peak_tip": 0.8515556153675673,
+            "growth": {
+              "rho": 1.0011330300578385,
+              "sigma": 0.226477732743201,
+              "fixed_point_residual": 0.0,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.0,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 6.407229995332708e-08
+              },
+              "state_dim": 236
+            }
+          }
+        }
+      ]
+    },
+    "uvlm:ippo_blended": {
+      "seeds": [
+        {
+          "0": {
+            "ratio": 0.9,
+            "speed": 138.917,
+            "decay": -2.020885331669548,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "1": {
+            "ratio": 1.0,
+            "speed": 154.352,
+            "decay": -2.621275328651277,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "2": {
+            "ratio": 1.05,
+            "speed": 162.07,
+            "decay": -2.8336397836516434,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.9812789506225876,
+              "sigma": -3.779701300310078,
+              "fixed_point_residual": 1.3310144769771576e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.03204626751440751,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0003033319914448183
+              },
+              "state_dim": 59
+            }
+          },
+          "3": {
+            "ratio": 1.25,
+            "speed": 192.94,
+            "decay": -2.583095575681054,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.9811008892185563,
+              "sigma": -3.8159962929317732,
+              "fixed_point_residual": 7.969583945555136e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.04544913440986427,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00022346891570732715
+              },
+              "state_dim": 59
+            }
+          },
+          "4": {
+            "ratio": 1.45,
+            "speed": 223.828,
+            "decay": -1.2479200494606666,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.9934354083743726,
+              "sigma": -1.3172466643652152,
+              "fixed_point_residual": 1.208079166564735e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.11928968216151685,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00022016481288888897
+              },
+              "state_dim": 59
+            }
+          }
+        },
+        {
+          "0": {
+            "ratio": 0.9,
+            "speed": 138.917,
+            "decay": -1.2139426268344613,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "1": {
+            "ratio": 1.0,
+            "speed": 154.352,
+            "decay": -1.4515739575488331,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "2": {
+            "ratio": 1.05,
+            "speed": 162.07,
+            "decay": -1.52039319509936,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.982406507528961,
+              "sigma": -3.5500194995684677,
+              "fixed_point_residual": 3.608606580999402e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.04061186564057519,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00030772910004486965
+              },
+              "state_dim": 59
+            }
+          },
+          "3": {
+            "ratio": 1.25,
+            "speed": 192.94,
+            "decay": -1.2720121485176377,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.9820518307739828,
+              "sigma": -3.6222382383254024,
+              "fixed_point_residual": 9.978554857403843e-10,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.06594331134174057,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0002716535358022311
+              },
+              "state_dim": 59
+            }
+          },
+          "4": {
+            "ratio": 1.45,
+            "speed": 223.828,
+            "decay": -1.428638932774602,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.98721406665605,
+              "sigma": -2.5736753777439034,
+              "fixed_point_residual": 2.0569577062479194e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.15917099403926066,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00021428469175483058
+              },
+              "state_dim": 59
+            }
+          }
+        },
+        {
+          "0": {
+            "ratio": 0.9,
+            "speed": 138.917,
+            "decay": -1.8248611601074245,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "1": {
+            "ratio": 1.0,
+            "speed": 154.352,
+            "decay": -2.4935211153287997,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "2": {
+            "ratio": 1.05,
+            "speed": 162.07,
+            "decay": -2.7466884236356424,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.9782237520513554,
+              "sigma": -4.403369957221544,
+              "fixed_point_residual": 2.5665386925964595e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.044445664947490436,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0004030680044980513
+              },
+              "state_dim": 59
+            }
+          },
+          "3": {
+            "ratio": 1.25,
+            "speed": 192.94,
+            "decay": -1.7668147637915688,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.9751440967433727,
+              "sigma": -5.034005474543622,
+              "fixed_point_residual": 6.917632259552386e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.08158608257605912,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0002563526091422411
+              },
+              "state_dim": 59
+            }
+          },
+          "4": {
+            "ratio": 1.45,
+            "speed": 223.828,
+            "decay": -1.2684043900400042,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 1.0019383141307445,
+              "sigma": 0.38728760476832547,
+              "fixed_point_residual": 2.0632194766036227e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.11881315269524567,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00023327522013209855
+              },
+              "state_dim": 59
+            }
+          }
+        },
+        {
+          "0": {
+            "ratio": 0.9,
+            "speed": 138.917,
+            "decay": -1.7131600553488828,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "1": {
+            "ratio": 1.0,
+            "speed": 154.352,
+            "decay": -2.220744182209503,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "2": {
+            "ratio": 1.05,
+            "speed": 162.07,
+            "decay": -2.4509782232348956,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.9785306353970054,
+              "sigma": -4.340636821139757,
+              "fixed_point_residual": 1.8568729019295075e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.01744097545800189,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00041551525871339043
+              },
+              "state_dim": 59
+            }
+          },
+          "3": {
+            "ratio": 1.25,
+            "speed": 192.94,
+            "decay": -2.3216420605429056,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.9765134196498956,
+              "sigma": -4.7533572317625135,
+              "fixed_point_residual": 3.282437395675519e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.021143473376398204,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.000337650259973523
+              },
+              "state_dim": 59
+            }
+          },
+          "4": {
+            "ratio": 1.45,
+            "speed": 223.828,
+            "decay": -0.849014096332818,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.9714283190953034,
+              "sigma": -5.79755932562416,
+              "fixed_point_residual": 4.728591507068003e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.10915148302082094,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00022753277796701258
+              },
+              "state_dim": 59
+            }
+          }
+        },
+        {
+          "0": {
+            "ratio": 0.9,
+            "speed": 138.917,
+            "decay": -1.4469656557772328,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "1": {
+            "ratio": 1.0,
+            "speed": 154.352,
+            "decay": -1.6707838903905552,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "2": {
+            "ratio": 1.05,
+            "speed": 162.07,
+            "decay": -1.7104055821021433,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.9825292599094433,
+              "sigma": -3.525030920770896,
+              "fixed_point_residual": 2.5731644037740864e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.10683162564807205,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00035599203603448173
+              },
+              "state_dim": 59
+            }
+          },
+          "3": {
+            "ratio": 1.25,
+            "speed": 192.94,
+            "decay": -1.2641603581267173,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.9791772225418136,
+              "sigma": -4.208525757541199,
+              "fixed_point_residual": 6.327344400161583e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.06443951773575066,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0002607110090658628
+              },
+              "state_dim": 59
+            }
+          },
+          "4": {
+            "ratio": 1.45,
+            "speed": 223.828,
+            "decay": -1.0168904882799066,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.956958351712665,
+              "sigma": -8.799081621535699,
+              "fixed_point_residual": 1.520608191446504e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.15228058049305132,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0002130221579568862
+              },
+              "state_dim": 59
+            }
+          }
+        },
+        {
+          "0": {
+            "ratio": 0.9,
+            "speed": 138.917,
+            "decay": -1.5844231837950185,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "1": {
+            "ratio": 1.0,
+            "speed": 154.352,
+            "decay": -1.868877034483701,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "2": {
+            "ratio": 1.05,
+            "speed": 162.07,
+            "decay": -1.9322170873936624,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.9818664626243303,
+              "sigma": -3.659992996418164,
+              "fixed_point_residual": 2.69151533699441e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.1096027380991082,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00030765310064333
+              },
+              "state_dim": 59
+            }
+          },
+          "3": {
+            "ratio": 1.25,
+            "speed": 192.94,
+            "decay": -1.6870408119275069,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.9799487416168002,
+              "sigma": -4.05100263161978,
+              "fixed_point_residual": 1.7297316742131974e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.08711720515069543,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00026520241637150805
+              },
+              "state_dim": 59
+            }
+          },
+          "4": {
+            "ratio": 1.45,
+            "speed": 223.828,
+            "decay": -1.2587998719328823,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 1.0086699942010477,
+              "sigma": 1.726525127230015,
+              "fixed_point_residual": 9.434378476884386e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.07920299280812487,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00019589639342671507
+              },
+              "state_dim": 59
+            }
+          }
+        },
+        {
+          "0": {
+            "ratio": 0.9,
+            "speed": 138.917,
+            "decay": -1.6115457693709736,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "1": {
+            "ratio": 1.0,
+            "speed": 154.352,
+            "decay": -1.863186695506535,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "2": {
+            "ratio": 1.05,
+            "speed": 162.07,
+            "decay": -1.9130089587485024,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.9762829143953026,
+              "sigma": -4.800572653390446,
+              "fixed_point_residual": 4.721498522014533e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.10695156581825685,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00045393227502212534
+              },
+              "state_dim": 59
+            }
+          },
+          "3": {
+            "ratio": 1.25,
+            "speed": 192.94,
+            "decay": -1.5186658648585676,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.9715708218618636,
+              "sigma": -5.768222664827582,
+              "fixed_point_residual": 3.461868135906654e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.05533454094725883,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00031882904890782665
+              },
+              "state_dim": 59
+            }
+          },
+          "4": {
+            "ratio": 1.45,
+            "speed": 223.828,
+            "decay": -1.4688726398131424,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.9949338108182699,
+              "sigma": -1.0158131653800437,
+              "fixed_point_residual": 5.521805239178806e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.05489286976125951,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00026832756808113184
+              },
+              "state_dim": 59
+            }
+          }
+        },
+        {
+          "0": {
+            "ratio": 0.9,
+            "speed": 138.917,
+            "decay": -1.5216323428226912,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "1": {
+            "ratio": 1.0,
+            "speed": 154.352,
+            "decay": -1.7438112026925285,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "2": {
+            "ratio": 1.05,
+            "speed": 162.07,
+            "decay": -1.7724822914465979,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.9805386580359409,
+              "sigma": -3.9306414526498337,
+              "fixed_point_residual": 7.216873904036802e-10,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.13089502560718472,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0002965418610491945
+              },
+              "state_dim": 59
+            }
+          },
+          "3": {
+            "ratio": 1.25,
+            "speed": 192.94,
+            "decay": -1.2721984974365732,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.9740285961670976,
+              "sigma": -5.262923251222031,
+              "fixed_point_residual": 2.7314218629947984e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.14295080856609813,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.000241358361636541
+              },
+              "state_dim": 59
+            }
+          },
+          "4": {
+            "ratio": 1.45,
+            "speed": 223.828,
+            "decay": -1.3416535888914902,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 1.0031285532062473,
+              "sigma": 0.6247338934078431,
+              "fixed_point_residual": 3.06030069514851e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.1980458077838135,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0002072469769968903
+              },
+              "state_dim": 59
+            }
+          }
+        },
+        {
+          "0": {
+            "ratio": 0.9,
+            "speed": 138.917,
+            "decay": -2.25807024954223,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "1": {
+            "ratio": 1.0,
+            "speed": 154.352,
+            "decay": -2.6830612447161766,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "2": {
+            "ratio": 1.05,
+            "speed": 162.07,
+            "decay": -2.728706927372856,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.9815711105609859,
+              "sigma": -3.7201633974751216,
+              "fixed_point_residual": 1.0554242341198616e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.08632907667561794,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0003131423886644372
+              },
+              "state_dim": 59
+            }
+          },
+          "3": {
+            "ratio": 1.25,
+            "speed": 192.94,
+            "decay": -2.259618897010008,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.9806590167282094,
+              "sigma": -3.9060934544610966,
+              "fixed_point_residual": 7.612732375386622e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.07712505501845997,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00020978665028051973
+              },
+              "state_dim": 59
+            }
+          },
+          "4": {
+            "ratio": 1.45,
+            "speed": 223.828,
+            "decay": -1.705073721396685,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 1.0019141305359738,
+              "sigma": 0.38246018449867786,
+              "fixed_point_residual": 3.1542288433938914e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.11509442054480053,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00021639983058581444
+              },
+              "state_dim": 59
+            }
+          }
+        },
+        {
+          "0": {
+            "ratio": 0.9,
+            "speed": 138.917,
+            "decay": -2.2715007281754453,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "1": {
+            "ratio": 1.0,
+            "speed": 154.352,
+            "decay": -3.017259056137777,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "2": {
+            "ratio": 1.05,
+            "speed": 162.07,
+            "decay": -3.3769838606091915,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.9796921523749129,
+              "sigma": -4.1033773792871475,
+              "fixed_point_residual": 1.8129706543315582e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.033804168168873404,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0003389881731368776
+              },
+              "state_dim": 59
+            }
+          },
+          "3": {
+            "ratio": 1.25,
+            "speed": 192.94,
+            "decay": -2.297113887559075,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.9801090489186411,
+              "sigma": -4.018287820256068,
+              "fixed_point_residual": 5.611339741473653e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.021270619319036062,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0002559765927080433
+              },
+              "state_dim": 59
+            }
+          },
+          "4": {
+            "ratio": 1.45,
+            "speed": 223.828,
+            "decay": -1.1466159558617732,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.97859411478592,
+              "sigma": -4.327662811397982,
+              "fixed_point_residual": 3.4729442961864074e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.08361443084546774,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0001793448468710434
+              },
+              "state_dim": 59
+            }
+          }
+        }
+      ],
+      "seed_list": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    "uvlm:shaped_shared": {
+      "seeds": [
+        {
+          "0": {
+            "ratio": 0.9,
+            "speed": 138.917,
+            "decay": -2.3210303130281944,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "1": {
+            "ratio": 1.0,
+            "speed": 154.352,
+            "decay": -1.9566132728022005,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "2": {
+            "ratio": 1.05,
+            "speed": 162.07,
+            "decay": -1.776684044986349,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.9720679145573384,
+              "sigma": -5.665921203758971,
+              "fixed_point_residual": 2.8219261268003226e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.12762839728436287,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0003820934213879175
+              },
+              "state_dim": 59
+            }
+          },
+          "3": {
+            "ratio": 1.25,
+            "speed": 192.94,
+            "decay": -1.2224679390879851,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.9752702564306197,
+              "sigma": -5.0081320621135506,
+              "fixed_point_residual": 2.3399609107993546e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.13242752268330135,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0002789979630324538
+              },
+              "state_dim": 59
+            }
+          },
+          "4": {
+            "ratio": 1.45,
+            "speed": 223.828,
+            "decay": -1.1009922109331938,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.9829633684805434,
+              "sigma": -3.43668491084166,
+              "fixed_point_residual": 2.362596592322963e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.1387357813791393,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00021512723691197028
+              },
+              "state_dim": 59
+            }
+          }
+        },
+        {
+          "0": {
+            "ratio": 0.9,
+            "speed": 138.917,
+            "decay": -2.3595495282940373,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "1": {
+            "ratio": 1.0,
+            "speed": 154.352,
+            "decay": -2.1615947697483877,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "2": {
+            "ratio": 1.05,
+            "speed": 162.07,
+            "decay": -2.0003275709736434,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.9678487015493699,
+              "sigma": -6.535900794798002,
+              "fixed_point_residual": 4.059053469469137e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.05554578108667137,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00036136133937479794
+              },
+              "state_dim": 59
+            }
+          },
+          "3": {
+            "ratio": 1.25,
+            "speed": 192.94,
+            "decay": -1.3485794165262428,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.9681269547893698,
+              "sigma": -6.478409732654749,
+              "fixed_point_residual": 5.6446675363378e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.05250605683690583,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0002778681459286851
+              },
+              "state_dim": 59
+            }
+          },
+          "4": {
+            "ratio": 1.45,
+            "speed": 223.828,
+            "decay": -0.7024201604350141,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.971072287484335,
+              "sigma": -5.87087340619621,
+              "fixed_point_residual": 5.5384240953831876e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.07025088096494589,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0002516341327817992
+              },
+              "state_dim": 59
+            }
+          }
+        },
+        {
+          "0": {
+            "ratio": 0.9,
+            "speed": 138.917,
+            "decay": -1.7340795400142344,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "1": {
+            "ratio": 1.0,
+            "speed": 154.352,
+            "decay": -1.6265550304246297,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "2": {
+            "ratio": 1.05,
+            "speed": 162.07,
+            "decay": -1.551497087140291,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.9707438205787985,
+              "sigma": -5.938535201214901,
+              "fixed_point_residual": 2.4358113340575138e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.049889301392033826,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0003867391925646669
+              },
+              "state_dim": 59
+            }
+          },
+          "3": {
+            "ratio": 1.25,
+            "speed": 192.94,
+            "decay": -1.0869212124149652,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.9720021641659012,
+              "sigma": -5.679449603209559,
+              "fixed_point_residual": 4.9501298584470055e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.08314231385676256,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0003482377754074808
+              },
+              "state_dim": 59
+            }
+          },
+          "4": {
+            "ratio": 1.45,
+            "speed": 223.828,
+            "decay": -0.6963724239504302,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.9764494061909745,
+              "sigma": -4.766468276805863,
+              "fixed_point_residual": 7.25143340339629e-10,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.11880497933936733,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0002986961691288978
+              },
+              "state_dim": 59
+            }
+          }
+        },
+        {
+          "0": {
+            "ratio": 0.9,
+            "speed": 138.917,
+            "decay": -1.5394499039309721,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "1": {
+            "ratio": 1.0,
+            "speed": 154.352,
+            "decay": -1.3964218774510029,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "2": {
+            "ratio": 1.05,
+            "speed": 162.07,
+            "decay": -1.3067910583530098,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.9721302714418547,
+              "sigma": -5.653091876998619,
+              "fixed_point_residual": 7.24097180236638e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.10703397617366461,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00042757037826046115
+              },
+              "state_dim": 59
+            }
+          },
+          "3": {
+            "ratio": 1.25,
+            "speed": 192.94,
+            "decay": -0.8784943373676679,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.9744660269290587,
+              "sigma": -5.173124539103503,
+              "fixed_point_residual": 2.924808302669224e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.09563643021969823,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.000322605977775436
+              },
+              "state_dim": 59
+            }
+          },
+          "4": {
+            "ratio": 1.45,
+            "speed": 223.828,
+            "decay": -0.5489576619939076,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.9799526711333053,
+              "sigma": -4.050200649136474,
+              "fixed_point_residual": 6.609759020410194e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.11250066836251622,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0002647360442189336
+              },
+              "state_dim": 59
+            }
+          }
+        },
+        {
+          "0": {
+            "ratio": 0.9,
+            "speed": 138.917,
+            "decay": -1.7452495955828222,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "1": {
+            "ratio": 1.0,
+            "speed": 154.352,
+            "decay": -1.7070419225587987,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "2": {
+            "ratio": 1.05,
+            "speed": 162.07,
+            "decay": -1.6467198435883728,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.96899482658002,
+              "sigma": -6.299201206466176,
+              "fixed_point_residual": 1.5354373120168852e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.13512763004451211,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00030828986086893706
+              },
+              "state_dim": 59
+            }
+          },
+          "3": {
+            "ratio": 1.25,
+            "speed": 192.94,
+            "decay": -1.2016217290268045,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.969879161128205,
+              "sigma": -6.116758280290414,
+              "fixed_point_residual": 5.547152168161595e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.15070692920696516,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0002447659027669285
+              },
+              "state_dim": 59
+            }
+          },
+          "4": {
+            "ratio": 1.45,
+            "speed": 223.828,
+            "decay": -1.046347513359705,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.9744469439088483,
+              "sigma": -5.177041188127141,
+              "fixed_point_residual": 3.17245599235072e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.15186446090924458,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0001949077097346688
+              },
+              "state_dim": 59
+            }
+          }
+        },
+        {
+          "0": {
+            "ratio": 0.9,
+            "speed": 138.917,
+            "decay": -2.035873483197789,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "1": {
+            "ratio": 1.0,
+            "speed": 154.352,
+            "decay": -1.9600060191154365,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "2": {
+            "ratio": 1.05,
+            "speed": 162.07,
+            "decay": -1.8449883843349022,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.970746964713629,
+              "sigma": -5.937887423774119,
+              "fixed_point_residual": 2.5710685334218164e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.12038143579126265,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0003322205939576112
+              },
+              "state_dim": 59
+            }
+          },
+          "3": {
+            "ratio": 1.25,
+            "speed": 192.94,
+            "decay": -1.3205528849700692,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.9724932731593425,
+              "sigma": -5.578424114652138,
+              "fixed_point_residual": 8.6965326315247e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.13970934982863906,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00023024921058104037
+              },
+              "state_dim": 59
+            }
+          },
+          "4": {
+            "ratio": 1.45,
+            "speed": 223.828,
+            "decay": -0.9892915604765734,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.9769619728495047,
+              "sigma": -4.661510012347385,
+              "fixed_point_residual": 1.877316423842812e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.15158735439630946,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00020048919646951469
+              },
+              "state_dim": 59
+            }
+          }
+        },
+        {
+          "0": {
+            "ratio": 0.9,
+            "speed": 138.917,
+            "decay": -2.133331747388252,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "1": {
+            "ratio": 1.0,
+            "speed": 154.352,
+            "decay": -1.7299154399122967,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "2": {
+            "ratio": 1.05,
+            "speed": 162.07,
+            "decay": -1.5528210000233145,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.9712468660355909,
+              "sigma": -5.834920807693632,
+              "fixed_point_residual": 2.611259309476255e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.18536026572256856,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0003566370816141772
+              },
+              "state_dim": 59
+            }
+          },
+          "3": {
+            "ratio": 1.25,
+            "speed": 192.94,
+            "decay": -0.9986114553306128,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.9727507092160126,
+              "sigma": -5.52548760684017,
+              "fixed_point_residual": 8.069441424091162e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.2008880394282559,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0002692008561726059
+              },
+              "state_dim": 59
+            }
+          },
+          "4": {
+            "ratio": 1.45,
+            "speed": 223.828,
+            "decay": -0.5888359414345171,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.97719359902271,
+              "sigma": -4.614097988939631,
+              "fixed_point_residual": 1.4783237710369601e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.20203993919181928,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0002441980620351206
+              },
+              "state_dim": 59
+            }
+          }
+        },
+        {
+          "0": {
+            "ratio": 0.9,
+            "speed": 138.917,
+            "decay": -2.4102015269901047,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "1": {
+            "ratio": 1.0,
+            "speed": 154.352,
+            "decay": -2.0017871384566566,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "2": {
+            "ratio": 1.05,
+            "speed": 162.07,
+            "decay": -1.8116566342377893,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.9717296356654287,
+              "sigma": -5.735533164178625,
+              "fixed_point_residual": 8.794087067061362e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.08766084597537742,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00044844675210355275
+              },
+              "state_dim": 59
+            }
+          },
+          "3": {
+            "ratio": 1.25,
+            "speed": 192.94,
+            "decay": -1.2252592365100003,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.9731597129964901,
+              "sigma": -5.44141307147991,
+              "fixed_point_residual": 8.003255961078204e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.1098919333011968,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00034213127037994854
+              },
+              "state_dim": 59
+            }
+          },
+          "4": {
+            "ratio": 1.45,
+            "speed": 223.828,
+            "decay": -0.6802036606301652,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.9780344907669529,
+              "sigma": -4.442068587259318,
+              "fixed_point_residual": 1.6081617357222022e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.13290298057800012,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00027560594813532833
+              },
+              "state_dim": 59
+            }
+          }
+        },
+        {
+          "0": {
+            "ratio": 0.9,
+            "speed": 138.917,
+            "decay": -2.057634257875215,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "1": {
+            "ratio": 1.0,
+            "speed": 154.352,
+            "decay": -2.0238427367381875,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "2": {
+            "ratio": 1.05,
+            "speed": 162.07,
+            "decay": -1.9619025655415594,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.9730504408697214,
+              "sigma": -5.463871514966386,
+              "fixed_point_residual": 5.926050414273298e-10,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.058518294751417135,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00037709345054817245
+              },
+              "state_dim": 59
+            }
+          },
+          "3": {
+            "ratio": 1.25,
+            "speed": 192.94,
+            "decay": -1.5531345077757253,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.9763093345020271,
+              "sigma": -4.795160339223773,
+              "fixed_point_residual": 7.680935163942304e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.0682287338673111,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00028166668051153305
+              },
+              "state_dim": 59
+            }
+          },
+          "4": {
+            "ratio": 1.45,
+            "speed": 223.828,
+            "decay": -1.0123380053135091,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.9829758640188346,
+              "sigma": -3.4341425050368835,
+              "fixed_point_residual": 6.834507911522569e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.08182109779810721,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0002259680930370216
+              },
+              "state_dim": 59
+            }
+          }
+        },
+        {
+          "0": {
+            "ratio": 0.9,
+            "speed": 138.917,
+            "decay": -1.9041906971146532,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "1": {
+            "ratio": 1.0,
+            "speed": 154.352,
+            "decay": -1.827426067067092,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "2": {
+            "ratio": 1.05,
+            "speed": 162.07,
+            "decay": -1.7164812263587985,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.9697734435881605,
+              "sigma": -6.138559615208252,
+              "fixed_point_residual": 9.815627686343698e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.19582945134490828,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00037952418226016395
+              },
+              "state_dim": 59
+            }
+          },
+          "3": {
+            "ratio": 1.25,
+            "speed": 192.94,
+            "decay": -1.1546308929060836,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.970858258167471,
+              "sigma": -5.91495929139122,
+              "fixed_point_residual": 8.356152797484029e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.21884448205867943,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0002576876597313622
+              },
+              "state_dim": 59
+            }
+          },
+          "4": {
+            "ratio": 1.45,
+            "speed": 223.828,
+            "decay": -1.0147118496096417,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.9751278462495159,
+              "sigma": -5.037338444371865,
+              "fixed_point_residual": 8.12482185696961e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.22933053622985197,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00021183903224291048
+              },
+              "state_dim": 59
+            }
+          }
+        }
+      ],
+      "seed_list": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    "uvlm:ippo_physics": {
+      "seeds": [
+        {
+          "0": {
+            "ratio": 0.9,
+            "speed": 138.917,
+            "decay": -1.4756023358778807,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "1": {
+            "ratio": 1.0,
+            "speed": 154.352,
+            "decay": -1.470027182561856,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "2": {
+            "ratio": 1.05,
+            "speed": 162.07,
+            "decay": -1.4448015391434923,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.9891108455774227,
+              "sigma": -2.1897750398956934,
+              "fixed_point_residual": 1.9286997814810247e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.14137020154629926,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00036317800219649247
+              },
+              "state_dim": 59
+            }
+          },
+          "3": {
+            "ratio": 1.25,
+            "speed": 192.94,
+            "decay": 0.49820211807956155,
+            "diverged_fraction": 0.3333333333333333,
+            "peak_tip": 0.7649583724468122,
+            "growth": {
+              "rho": 0.9741652763237482,
+              "sigma": -5.234860303523694,
+              "fixed_point_residual": 5.458608589442582e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.18842245514191222,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0002913732692340902
+              },
+              "state_dim": 59
+            }
+          },
+          "4": {
+            "ratio": 1.45,
+            "speed": 223.828,
+            "decay": 10.516161126259084,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.88092995777591,
+            "growth": {
+              "rho": 1.1200547932589395,
+              "sigma": 22.675521332591742,
+              "fixed_point_residual": 2.1990709142549747e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 2.1531873661409544,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0002602461222423781
+              },
+              "state_dim": 59
+            }
+          }
+        },
+        {
+          "0": {
+            "ratio": 0.9,
+            "speed": 138.917,
+            "decay": -2.00631738489972,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "1": {
+            "ratio": 1.0,
+            "speed": 154.352,
+            "decay": -1.5450837534575532,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "2": {
+            "ratio": 1.05,
+            "speed": 162.07,
+            "decay": -1.3014169442851085,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.9930796788098988,
+              "sigma": -1.38887553254168,
+              "fixed_point_residual": 8.88681970625041e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.06407806905323649,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00034761294932782275
+              },
+              "state_dim": 59
+            }
+          },
+          "3": {
+            "ratio": 1.25,
+            "speed": 192.94,
+            "decay": 1.8403007172813648,
+            "diverged_fraction": 0.6666666666666666,
+            "peak_tip": 0.8532810570593933,
+            "growth": {
+              "rho": 0.9952169281448379,
+              "sigma": -0.9589094700096467,
+              "fixed_point_residual": 8.332170078895196e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.19392857556247384,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0002664437489924603
+              },
+              "state_dim": 59
+            }
+          },
+          "4": {
+            "ratio": 1.45,
+            "speed": 223.828,
+            "decay": 9.688833017102498,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.899573021961003,
+            "growth": {
+              "rho": 1.0950145616217506,
+              "sigma": 18.153532292949293,
+              "fixed_point_residual": 3.6531228930769544e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 1.6008159070902521,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0002081192031136236
+              },
+              "state_dim": 59
+            }
+          }
+        },
+        {
+          "0": {
+            "ratio": 0.9,
+            "speed": 138.917,
+            "decay": -2.10922631696288,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "1": {
+            "ratio": 1.0,
+            "speed": 154.352,
+            "decay": -2.013505950894561,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "2": {
+            "ratio": 1.05,
+            "speed": 162.07,
+            "decay": -1.8759468660169443,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.990931157927767,
+              "sigma": -1.8220428685689523,
+              "fixed_point_residual": 5.517906446496877e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.01853595107515035,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00041515346156213164
+              },
+              "state_dim": 59
+            }
+          },
+          "3": {
+            "ratio": 1.25,
+            "speed": 192.94,
+            "decay": -3.1407108466981217,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.967778644877803,
+              "sigma": -6.550378100406812,
+              "fixed_point_residual": 7.641088463350432e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.01906343830895695,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00028310444262177496
+              },
+              "state_dim": 59
+            }
+          },
+          "4": {
+            "ratio": 1.45,
+            "speed": 223.828,
+            "decay": 9.592719887629228,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.8905298625306436,
+            "growth": {
+              "rho": 1.1351663217448624,
+              "sigma": 25.355835835967156,
+              "fixed_point_residual": 1.6812348957451206e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.6717261503601519,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00022380025622143179
+              },
+              "state_dim": 59
+            }
+          }
+        },
+        {
+          "0": {
+            "ratio": 0.9,
+            "speed": 138.917,
+            "decay": -1.747254644121074,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "1": {
+            "ratio": 1.0,
+            "speed": 154.352,
+            "decay": -1.6080722319106637,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "2": {
+            "ratio": 1.05,
+            "speed": 162.07,
+            "decay": -1.5103547449379835,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.9912258643284148,
+              "sigma": -1.762571010484999,
+              "fixed_point_residual": 2.8095332692268382e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.1726366785200556,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0004083406827973236
+              },
+              "state_dim": 59
+            }
+          },
+          "3": {
+            "ratio": 1.25,
+            "speed": 192.94,
+            "decay": 0.01947615834178203,
+            "diverged_fraction": 0.3333333333333333,
+            "peak_tip": 0.8788545097515302,
+            "growth": {
+              "rho": 0.9763702021588374,
+              "sigma": -4.782691799314937,
+              "fixed_point_residual": 5.976151407072194e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.15275618259495177,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00027654028225124997
+              },
+              "state_dim": 59
+            }
+          },
+          "4": {
+            "ratio": 1.45,
+            "speed": 223.828,
+            "decay": 9.130115748705345,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.8956628697915479,
+            "growth": {
+              "rho": 1.1188248249052017,
+              "sigma": 22.45577419344306,
+              "fixed_point_residual": 2.373589125248543e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 1.4705100319943967,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00025683420493147473
+              },
+              "state_dim": 59
+            }
+          }
+        },
+        {
+          "0": {
+            "ratio": 0.9,
+            "speed": 138.917,
+            "decay": -1.6469501185246205,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "1": {
+            "ratio": 1.0,
+            "speed": 154.352,
+            "decay": -1.589894463497811,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "2": {
+            "ratio": 1.05,
+            "speed": 162.07,
+            "decay": -1.3681594934447547,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.9926993995624166,
+              "sigma": -1.4654760479308373,
+              "fixed_point_residual": 2.2552355979661015e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.07917359612931248,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0003793622310166027
+              },
+              "state_dim": 59
+            }
+          },
+          "3": {
+            "ratio": 1.25,
+            "speed": 192.94,
+            "decay": 1.4637477691198268,
+            "diverged_fraction": 0.6666666666666666,
+            "peak_tip": 0.8563178082749419,
+            "growth": {
+              "rho": 0.9890688242884709,
+              "sigma": -2.1982720009348244,
+              "fixed_point_residual": 3.6280098404672945e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.06101192449622422,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00023427306410085205
+              },
+              "state_dim": 59
+            }
+          },
+          "4": {
+            "ratio": 1.45,
+            "speed": 223.828,
+            "decay": 9.977299541261063,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.8978044752266444,
+            "growth": {
+              "rho": 1.1101815883728652,
+              "sigma": 20.904719014610695,
+              "fixed_point_residual": 8.806637130653883e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.31119298619234104,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00022882009220211389
+              },
+              "state_dim": 59
+            }
+          }
+        },
+        {
+          "0": {
+            "ratio": 0.9,
+            "speed": 138.917,
+            "decay": -2.4680131995581736,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "1": {
+            "ratio": 1.0,
+            "speed": 154.352,
+            "decay": -1.9048410234414153,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "2": {
+            "ratio": 1.05,
+            "speed": 162.07,
+            "decay": -1.6806644219100282,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.9927280949281226,
+              "sigma": -1.459694851531035,
+              "fixed_point_residual": 3.361333769376189e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.013306798262995722,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0003444867240622262
+              },
+              "state_dim": 59
+            }
+          },
+          "3": {
+            "ratio": 1.25,
+            "speed": 192.94,
+            "decay": 2.1049160732697154,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.8840195816758789,
+            "growth": {
+              "rho": 0.995682259815036,
+              "sigma": -0.8654177088022754,
+              "fixed_point_residual": 1.4696001015938875e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.03476944199455503,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00029542961766200986
+              },
+              "state_dim": 59
+            }
+          },
+          "4": {
+            "ratio": 1.45,
+            "speed": 223.828,
+            "decay": 9.011944039254919,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.8930886406367369,
+            "growth": {
+              "rho": 1.0847556509633078,
+              "sigma": 16.270951028840756,
+              "fixed_point_residual": 2.6955825269819877e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.2253242246984333,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0002636965473453958
+              },
+              "state_dim": 59
+            }
+          }
+        },
+        {
+          "0": {
+            "ratio": 0.9,
+            "speed": 138.917,
+            "decay": -1.9962104116623116,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "1": {
+            "ratio": 1.0,
+            "speed": 154.352,
+            "decay": -1.8064224643345115,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "2": {
+            "ratio": 1.05,
+            "speed": 162.07,
+            "decay": -1.7421213688454882,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.9895522848460714,
+              "sigma": -2.1005351345909,
+              "fixed_point_residual": 3.551434028803424e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.07742737373553384,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00044652125037730674
+              },
+              "state_dim": 59
+            }
+          },
+          "3": {
+            "ratio": 1.25,
+            "speed": 192.94,
+            "decay": -1.7174344605843708,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.9875812608429971,
+              "sigma": -2.499299226237837,
+              "fixed_point_residual": 8.175159577072932e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.08670827805925098,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0003644908716877621
+              },
+              "state_dim": 59
+            }
+          },
+          "4": {
+            "ratio": 1.45,
+            "speed": 223.828,
+            "decay": 9.203412734997547,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.8237243896293478,
+            "growth": {
+              "rho": 1.0859315936747855,
+              "sigma": 16.487646055620104,
+              "fixed_point_residual": 1.896412354929211e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.6949278840838347,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00031969309774233453
+              },
+              "state_dim": 59
+            }
+          }
+        },
+        {
+          "0": {
+            "ratio": 0.9,
+            "speed": 138.917,
+            "decay": -1.8632430091973704,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "1": {
+            "ratio": 1.0,
+            "speed": 154.352,
+            "decay": -2.070556402231758,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "2": {
+            "ratio": 1.05,
+            "speed": 162.07,
+            "decay": -1.9834476371643257,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.9907251712036248,
+              "sigma": -1.8636215665209552,
+              "fixed_point_residual": 4.713531518915626e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.04535522989696579,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0002856008844737798
+              },
+              "state_dim": 59
+            }
+          },
+          "3": {
+            "ratio": 1.25,
+            "speed": 192.94,
+            "decay": 1.8434280702317707,
+            "diverged_fraction": 0.6666666666666666,
+            "peak_tip": 0.8973163328092895,
+            "growth": {
+              "rho": 0.9907348296549201,
+              "sigma": -1.861671801945098,
+              "fixed_point_residual": 5.529060320696999e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.08292103672640443,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00024172941533053994
+              },
+              "state_dim": 59
+            }
+          },
+          "4": {
+            "ratio": 1.45,
+            "speed": 223.828,
+            "decay": 9.669678406815956,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.835791571710973,
+            "growth": {
+              "rho": 1.0903590746850773,
+              "sigma": 17.301413661740337,
+              "fixed_point_residual": 1.2682535438512943e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.5913829915086316,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00018760754682073066
+              },
+              "state_dim": 59
+            }
+          }
+        },
+        {
+          "0": {
+            "ratio": 0.9,
+            "speed": 138.917,
+            "decay": -2.361128178935233,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "1": {
+            "ratio": 1.0,
+            "speed": 154.352,
+            "decay": -1.824972745139284,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "2": {
+            "ratio": 1.05,
+            "speed": 162.07,
+            "decay": -1.485173684283074,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.9920965687815517,
+              "sigma": -1.586965774636517,
+              "fixed_point_residual": 9.643739929993296e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.12304337500601052,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0002564479879448046
+              },
+              "state_dim": 59
+            }
+          },
+          "3": {
+            "ratio": 1.25,
+            "speed": 192.94,
+            "decay": 2.3405511323416053,
+            "diverged_fraction": 0.6666666666666666,
+            "peak_tip": 0.8845841015702142,
+            "growth": {
+              "rho": 0.9908438198450854,
+              "sigma": -1.839671122778978,
+              "fixed_point_residual": 4.5295405481926565e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.22254914630154796,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00020663684210441566
+              },
+              "state_dim": 59
+            }
+          },
+          "4": {
+            "ratio": 1.45,
+            "speed": 223.828,
+            "decay": 11.195933612897576,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.859363280284419,
+            "growth": {
+              "rho": 1.0778406245703,
+              "sigma": 14.991923586010053,
+              "fixed_point_residual": 2.682992938929374e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 2.2346651754519034,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00021693923197913502
+              },
+              "state_dim": 59
+            }
+          }
+        },
+        {
+          "0": {
+            "ratio": 0.9,
+            "speed": 138.917,
+            "decay": -0.9625704660906934,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "1": {
+            "ratio": 1.0,
+            "speed": 154.352,
+            "decay": -1.0744535869720926,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "2": {
+            "ratio": 1.05,
+            "speed": 162.07,
+            "decay": -1.0846652647883037,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.9913170346955733,
+              "sigma": -1.74417637856703,
+              "fixed_point_residual": 7.930402487477117e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.2907595176746039,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0003576371078053863
+              },
+              "state_dim": 59
+            }
+          },
+          "3": {
+            "ratio": 1.25,
+            "speed": 192.94,
+            "decay": -1.0887620074765632,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.986701559431298,
+              "sigma": -2.677531333792938,
+              "fixed_point_residual": 7.432809418644881e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.20843495783242683,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0003097731803308305
+              },
+              "state_dim": 59
+            }
+          },
+          "4": {
+            "ratio": 1.45,
+            "speed": 223.828,
+            "decay": 8.318393074612652,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.8835345688142882,
+            "growth": {
+              "rho": 1.0885565231698227,
+              "sigma": 16.970505584669915,
+              "fixed_point_residual": 2.2480150622949946e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 1.1878239325866733,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00021538420144073047
+              },
+              "state_dim": 59
+            }
+          }
+        }
+      ],
+      "seed_list": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    "uvlm:ippo_shared": {
+      "seeds": [
+        {
+          "0": {
+            "ratio": 0.9,
+            "speed": 138.917,
+            "decay": -1.1860066316404103,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "1": {
+            "ratio": 1.0,
+            "speed": 154.352,
+            "decay": -0.6421026427214739,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "2": {
+            "ratio": 1.05,
+            "speed": 162.07,
+            "decay": 1.6723489962454057,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.8923089900008087,
+            "growth": {
+              "rho": 1.006629443022296,
+              "sigma": 1.3215129809656134,
+              "fixed_point_residual": 2.4740209256246537e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.12610095551084333,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00017785823513033868
+              },
+              "state_dim": 59
+            }
+          },
+          "3": {
+            "ratio": 1.25,
+            "speed": 192.94,
+            "decay": 7.657198843666859,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.8538393926064608,
+            "growth": {
+              "rho": 1.0372274009347373,
+              "sigma": 7.310238502383109,
+              "fixed_point_residual": 1.8968827862619886e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.09476016717893306,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00018919184133008355
+              },
+              "state_dim": 59
+            }
+          },
+          "4": {
+            "ratio": 1.45,
+            "speed": 223.828,
+            "decay": 11.917848210532997,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.8998581224467608,
+            "growth": {
+              "rho": 1.0598286846425116,
+              "sigma": 11.62145536011112,
+              "fixed_point_residual": 4.561833071015098e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.45386891105491234,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00017317049679122225
+              },
+              "state_dim": 59
+            }
+          }
+        },
+        {
+          "0": {
+            "ratio": 0.9,
+            "speed": 138.917,
+            "decay": -2.2279035707865424,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "1": {
+            "ratio": 1.0,
+            "speed": 154.352,
+            "decay": 0.11168875815087881,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "2": {
+            "ratio": 1.05,
+            "speed": 162.07,
+            "decay": 2.1892737432506997,
+            "diverged_fraction": 0.6666666666666666,
+            "peak_tip": 0.8952063760872876,
+            "growth": {
+              "rho": 1.0113434981841591,
+              "sigma": 2.255928629578199,
+              "fixed_point_residual": 2.780676005426086e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.09575319392543302,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00029364485748848454
+              },
+              "state_dim": 59
+            }
+          },
+          "3": {
+            "ratio": 1.25,
+            "speed": 192.94,
+            "decay": 8.388613544317215,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.8822909725315242,
+            "growth": {
+              "rho": 1.0441240040505368,
+              "sigma": 8.635652046620844,
+              "fixed_point_residual": 1.2277573940150388e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.07421033114974414,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00026593939987920644
+              },
+              "state_dim": 59
+            }
+          },
+          "4": {
+            "ratio": 1.45,
+            "speed": 223.828,
+            "decay": 13.2165906707394,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.8872609693984962,
+            "growth": {
+              "rho": 1.0684548884217384,
+              "sigma": 13.242715069201836,
+              "fixed_point_residual": 8.044569158385806e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.0635604250487694,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0002349005073528388
+              },
+              "state_dim": 59
+            }
+          }
+        },
+        {
+          "0": {
+            "ratio": 0.9,
+            "speed": 138.917,
+            "decay": -1.3680021732915046,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "1": {
+            "ratio": 1.0,
+            "speed": 154.352,
+            "decay": -0.4371684547241645,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "2": {
+            "ratio": 1.05,
+            "speed": 162.07,
+            "decay": 1.8859009889304967,
+            "diverged_fraction": 0.3333333333333333,
+            "peak_tip": 0.874640386505408,
+            "growth": {
+              "rho": 1.0085549482851364,
+              "sigma": 1.7037124178265066,
+              "fixed_point_residual": 6.449657759255434e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.14163828370011022,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0002813825350079212
+              },
+              "state_dim": 59
+            }
+          },
+          "3": {
+            "ratio": 1.25,
+            "speed": 192.94,
+            "decay": 8.111625336182435,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.8847225736899552,
+            "growth": {
+              "rho": 1.041860162696516,
+              "sigma": 8.20154669167319,
+              "fixed_point_residual": 2.839728239015238e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.09126796386183428,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0002747445507372778
+              },
+              "state_dim": 59
+            }
+          },
+          "4": {
+            "ratio": 1.45,
+            "speed": 223.828,
+            "decay": 12.706692871016259,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.8837617602736338,
+            "growth": {
+              "rho": 1.0652859974405304,
+              "sigma": 12.648661061613526,
+              "fixed_point_residual": 2.6397126741406485e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.08228160812213714,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00030752451296204637
+              },
+              "state_dim": 59
+            }
+          }
+        },
+        {
+          "0": {
+            "ratio": 0.9,
+            "speed": 138.917,
+            "decay": -1.0818855423237708,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "1": {
+            "ratio": 1.0,
+            "speed": 154.352,
+            "decay": -0.7131636574410912,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "2": {
+            "ratio": 1.05,
+            "speed": 162.07,
+            "decay": 1.7114651815784532,
+            "diverged_fraction": 0.16666666666666666,
+            "peak_tip": 0.891244747027548,
+            "growth": {
+              "rho": 1.0070648101083013,
+              "sigma": 1.407994251319752,
+              "fixed_point_residual": 9.934675738315635e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.09379718335606248,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0003127338687208456
+              },
+              "state_dim": 59
+            }
+          },
+          "3": {
+            "ratio": 1.25,
+            "speed": 192.94,
+            "decay": 7.864452852928108,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.8911354372630615,
+            "growth": {
+              "rho": 1.0393133248519963,
+              "sigma": 7.712046103450036,
+              "fixed_point_residual": 2.3512264642200353e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.1082817700628729,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0002463151951802583
+              },
+              "state_dim": 59
+            }
+          },
+          "4": {
+            "ratio": 1.45,
+            "speed": 223.828,
+            "decay": 12.286823510159147,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.8927006100132221,
+            "growth": {
+              "rho": 1.0633069720556232,
+              "sigma": 12.27676733021541,
+              "fixed_point_residual": 9.661737715438434e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.32576260952724023,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00024039144428876218
+              },
+              "state_dim": 59
+            }
+          }
+        },
+        {
+          "0": {
+            "ratio": 0.9,
+            "speed": 138.917,
+            "decay": -0.6053605381695627,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "1": {
+            "ratio": 1.0,
+            "speed": 154.352,
+            "decay": -0.7472230798619203,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "2": {
+            "ratio": 1.05,
+            "speed": 162.07,
+            "decay": 1.3907335589499923,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.5909466657565212,
+            "growth": {
+              "rho": 1.005069543036219,
+              "sigma": 1.0113472335995706,
+              "fixed_point_residual": 1.7256199802417882e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.5642261971215563,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00042744221226665314
+              },
+              "state_dim": 59
+            }
+          },
+          "3": {
+            "ratio": 1.25,
+            "speed": 192.94,
+            "decay": 7.315680394071259,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.8817333804383979,
+            "growth": {
+              "rho": 1.0346738033004463,
+              "sigma": 6.817242229767224,
+              "fixed_point_residual": 6.806305657969247e-10,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.3675381204122099,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0004313866943857599
+              },
+              "state_dim": 59
+            }
+          },
+          "4": {
+            "ratio": 1.45,
+            "speed": 223.828,
+            "decay": 11.35565205282804,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.8931145734686418,
+            "growth": {
+              "rho": 1.055532581522079,
+              "sigma": 10.809091231919528,
+              "fixed_point_residual": 7.409842572858594e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 1.414399386766175,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0004159238415263965
+              },
+              "state_dim": 59
+            }
+          }
+        },
+        {
+          "0": {
+            "ratio": 0.9,
+            "speed": 138.917,
+            "decay": -1.5299020983862779,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "1": {
+            "ratio": 1.0,
+            "speed": 154.352,
+            "decay": -0.8951166245418198,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "2": {
+            "ratio": 1.05,
+            "speed": 162.07,
+            "decay": 1.408261845685937,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.6248935317441507,
+            "growth": {
+              "rho": 1.0047935639172425,
+              "sigma": 0.9564222748287382,
+              "fixed_point_residual": 4.0672593418222824e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.10944750547831501,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00017484962693328578
+              },
+              "state_dim": 59
+            }
+          },
+          "3": {
+            "ratio": 1.25,
+            "speed": 192.94,
+            "decay": 7.3745785186885024,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.8853131441750987,
+            "growth": {
+              "rho": 1.0336012964947718,
+              "sigma": 6.609821678814123,
+              "fixed_point_residual": 2.489186364841578e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.07907863690029489,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00017126051375174528
+              },
+              "state_dim": 59
+            }
+          },
+          "4": {
+            "ratio": 1.45,
+            "speed": 223.828,
+            "decay": 11.4362321646369,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.8874221345551273,
+            "growth": {
+              "rho": 1.053737927653743,
+              "sigma": 10.468754742389672,
+              "fixed_point_residual": 9.454755672821946e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.2930635670515303,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00017402226432211993
+              },
+              "state_dim": 59
+            }
+          }
+        },
+        {
+          "0": {
+            "ratio": 0.9,
+            "speed": 138.917,
+            "decay": -0.4897256232899448,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "1": {
+            "ratio": 1.0,
+            "speed": 154.352,
+            "decay": -0.7548084088483056,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "2": {
+            "ratio": 1.05,
+            "speed": 162.07,
+            "decay": 1.3052783245408255,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.5263097650631883,
+            "growth": {
+              "rho": 1.0046505725745178,
+              "sigma": 0.9279584145264234,
+              "fixed_point_residual": 5.366108302151673e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.7914321832838747,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00036721197197077225
+              },
+              "state_dim": 59
+            }
+          },
+          "3": {
+            "ratio": 1.25,
+            "speed": 192.94,
+            "decay": 7.287692420160603,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.8980814597672688,
+            "growth": {
+              "rho": 1.0340864744641363,
+              "sigma": 6.703680719832483,
+              "fixed_point_residual": 3.877386328676735e-10,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.5183855691350082,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0003946100453573636
+              },
+              "state_dim": 59
+            }
+          },
+          "4": {
+            "ratio": 1.45,
+            "speed": 223.828,
+            "decay": 11.315635884705783,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.8997241134214222,
+            "growth": {
+              "rho": 1.0554118161612909,
+              "sigma": 10.78620756694901,
+              "fixed_point_residual": 7.352417374928422e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 1.5680498101985723,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0004673345731104312
+              },
+              "state_dim": 59
+            }
+          }
+        },
+        {
+          "0": {
+            "ratio": 0.9,
+            "speed": 138.917,
+            "decay": -0.7686633706351108,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "1": {
+            "ratio": 1.0,
+            "speed": 154.352,
+            "decay": -0.430128589315659,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "2": {
+            "ratio": 1.05,
+            "speed": 162.07,
+            "decay": 1.859861981793875,
+            "diverged_fraction": 0.3333333333333333,
+            "peak_tip": 0.8574007345756063,
+            "growth": {
+              "rho": 1.0083204761342326,
+              "sigma": 1.6572103584288431,
+              "fixed_point_residual": 9.687531485336187e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.36265690440680365,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00023868616006169073
+              },
+              "state_dim": 59
+            }
+          },
+          "3": {
+            "ratio": 1.25,
+            "speed": 192.94,
+            "decay": 7.994781274504299,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.8944124701869862,
+            "growth": {
+              "rho": 1.040776297512399,
+              "sigma": 7.9933749242660195,
+              "fixed_point_residual": 1.4531420511332271e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.22088141879553871,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0002080446340228369
+              },
+              "state_dim": 59
+            }
+          },
+          "4": {
+            "ratio": 1.45,
+            "speed": 223.828,
+            "decay": 12.501674971334419,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.8926711941709576,
+            "growth": {
+              "rho": 1.0650127497501838,
+              "sigma": 12.59735413722923,
+              "fixed_point_residual": 1.9258714877972436e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.5353568629570227,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00021022767498374075
+              },
+              "state_dim": 59
+            }
+          }
+        },
+        {
+          "0": {
+            "ratio": 0.9,
+            "speed": 138.917,
+            "decay": -1.1666061926407931,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "1": {
+            "ratio": 1.0,
+            "speed": 154.352,
+            "decay": -1.2368379074889626,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "2": {
+            "ratio": 1.05,
+            "speed": 162.07,
+            "decay": 1.1236874396304704,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.3686054214876857,
+            "growth": {
+              "rho": 1.004470781607751,
+              "sigma": 0.892163470259356,
+              "fixed_point_residual": 9.38462184352229e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.22443996953130996,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00024126944307293968
+              },
+              "state_dim": 59
+            }
+          },
+          "3": {
+            "ratio": 1.25,
+            "speed": 192.94,
+            "decay": 7.28966940263847,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.8784405205156808,
+            "growth": {
+              "rho": 1.034591322153425,
+              "sigma": 6.80129818353548,
+              "fixed_point_residual": 1.2880623477540265e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.16034873993751914,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0002218149102559174
+              },
+              "state_dim": 59
+            }
+          },
+          "4": {
+            "ratio": 1.45,
+            "speed": 223.828,
+            "decay": 11.390052082670003,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.8748938294490394,
+            "growth": {
+              "rho": 1.0550708821973651,
+              "sigma": 10.721590317604752,
+              "fixed_point_residual": 2.5297099706667048e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.20655909329412137,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00021237739921476555
+              },
+              "state_dim": 59
+            }
+          }
+        },
+        {
+          "0": {
+            "ratio": 0.9,
+            "speed": 138.917,
+            "decay": -2.392533683742578,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "1": {
+            "ratio": 1.0,
+            "speed": 154.352,
+            "decay": -0.04731892991319204,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "2": {
+            "ratio": 1.05,
+            "speed": 162.07,
+            "decay": 2.0943209738353614,
+            "diverged_fraction": 0.6666666666666666,
+            "peak_tip": 0.8746533790740642,
+            "growth": {
+              "rho": 1.010346007831074,
+              "sigma": 2.0585708392627886,
+              "fixed_point_residual": 7.733756131160507e-10,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.0473068266537824,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00024201859803047945
+              },
+              "state_dim": 59
+            }
+          },
+          "3": {
+            "ratio": 1.25,
+            "speed": 192.94,
+            "decay": 8.275627900327356,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.8712683345831326,
+            "growth": {
+              "rho": 1.0426488653560155,
+              "sigma": 8.352892200188066,
+              "fixed_point_residual": 2.8893161387738564e-10,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.03033293450780681,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0002200826811430605
+              },
+              "state_dim": 59
+            }
+          },
+          "4": {
+            "ratio": 1.45,
+            "speed": 223.828,
+            "decay": 12.961594196515128,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.806456489869945,
+            "growth": {
+              "rho": 1.0685042794349124,
+              "sigma": 13.251960171106585,
+              "fixed_point_residual": 3.920564467285769e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.023613381978643416,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0002294662271462977
+              },
+              "state_dim": 59
+            }
+          }
+        }
+      ],
+      "seed_list": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    "uvlm:mappo_shared": {
+      "seeds": [
+        {
+          "0": {
+            "ratio": 0.9,
+            "speed": 138.917,
+            "decay": -1.326782322530701,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "1": {
+            "ratio": 1.0,
+            "speed": 154.352,
+            "decay": -0.15636128097073557,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "2": {
+            "ratio": 1.05,
+            "speed": 162.07,
+            "decay": 2.023012443832268,
+            "diverged_fraction": 0.6666666666666666,
+            "peak_tip": 0.8990842109538136,
+            "growth": {
+              "rho": 1.0100569918313742,
+              "sigma": 2.0013513634018976,
+              "fixed_point_residual": 1.0702683028024351e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.11662764139823405,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00020535527548797358
+              },
+              "state_dim": 59
+            }
+          },
+          "3": {
+            "ratio": 1.25,
+            "speed": 192.94,
+            "decay": 8.225691999445626,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.8933204314164437,
+            "growth": {
+              "rho": 1.0428942408804205,
+              "sigma": 8.399954382658125,
+              "fixed_point_residual": 1.9270074945454407e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.06690235388929151,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00024305223289075177
+              },
+              "state_dim": 59
+            }
+          },
+          "4": {
+            "ratio": 1.45,
+            "speed": 223.828,
+            "decay": 12.809652502169738,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.8898083786690286,
+            "growth": {
+              "rho": 1.0677697728553701,
+              "sigma": 13.11442976245917,
+              "fixed_point_residual": 2.7672734673189758e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.27700721798404765,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00023954604288804523
+              },
+              "state_dim": 59
+            }
+          }
+        },
+        {
+          "0": {
+            "ratio": 0.9,
+            "speed": 138.917,
+            "decay": -2.7014416362940197,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "1": {
+            "ratio": 1.0,
+            "speed": 154.352,
+            "decay": -0.27741951562715966,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "2": {
+            "ratio": 1.05,
+            "speed": 162.07,
+            "decay": 1.9820437005072176,
+            "diverged_fraction": 0.3333333333333333,
+            "peak_tip": 0.8943664923372268,
+            "growth": {
+              "rho": 1.009062033520266,
+              "sigma": 1.8042439360243328,
+              "fixed_point_residual": 2.814164290487753e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.12926810052471185,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00017429549526431327
+              },
+              "state_dim": 59
+            }
+          },
+          "3": {
+            "ratio": 1.25,
+            "speed": 192.94,
+            "decay": 8.176224481281796,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.8364009187858014,
+            "growth": {
+              "rho": 1.04250767071138,
+              "sigma": 8.325806532055434,
+              "fixed_point_residual": 2.41285435555183e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.1319826975961452,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0001553767109770226
+              },
+              "state_dim": 59
+            }
+          },
+          "4": {
+            "ratio": 1.45,
+            "speed": 223.828,
+            "decay": 12.724367383636455,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.8873781797425268,
+            "growth": {
+              "rho": 1.0657981669387888,
+              "sigma": 12.744794197353567,
+              "fixed_point_residual": 5.4090894489183805e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.11768087770680484,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00018452550310926174
+              },
+              "state_dim": 59
+            }
+          }
+        },
+        {
+          "0": {
+            "ratio": 0.9,
+            "speed": 138.917,
+            "decay": -1.0229791444812244,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "1": {
+            "ratio": 1.0,
+            "speed": 154.352,
+            "decay": -1.6025608456021547,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "2": {
+            "ratio": 1.05,
+            "speed": 162.07,
+            "decay": 0.09106975849064919,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.9992541168600712,
+              "sigma": -0.14923228983148873,
+              "fixed_point_residual": 1.2696051279736942e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.2562564557303085,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.000342874878928883
+              },
+              "state_dim": 59
+            }
+          },
+          "3": {
+            "ratio": 1.25,
+            "speed": 192.94,
+            "decay": 6.468156515821722,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.8961614592971199,
+            "growth": {
+              "rho": 1.0277113581885244,
+              "sigma": 5.466869526928851,
+              "fixed_point_residual": 2.0178579182572598e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.18097006682510697,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0002957008047928744
+              },
+              "state_dim": 59
+            }
+          },
+          "4": {
+            "ratio": 1.45,
+            "speed": 223.828,
+            "decay": 10.132572173454449,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.8838890226108247,
+            "growth": {
+              "rho": 1.0466372654449503,
+              "sigma": 9.116484103658372,
+              "fixed_point_residual": 2.871769598511431e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.3869117290759036,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0003566851705998921
+              },
+              "state_dim": 59
+            }
+          }
+        },
+        {
+          "0": {
+            "ratio": 0.9,
+            "speed": 138.917,
+            "decay": -2.3854433041868677,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "1": {
+            "ratio": 1.0,
+            "speed": 154.352,
+            "decay": -0.21932628577262392,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "2": {
+            "ratio": 1.05,
+            "speed": 162.07,
+            "decay": 1.9929481250830319,
+            "diverged_fraction": 0.3333333333333333,
+            "peak_tip": 0.886599798076881,
+            "growth": {
+              "rho": 1.009506259095526,
+              "sigma": 1.8922717890439869,
+              "fixed_point_residual": 2.9899019371448787e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.09710906741656199,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00019482146630949587
+              },
+              "state_dim": 59
+            }
+          },
+          "3": {
+            "ratio": 1.25,
+            "speed": 192.94,
+            "decay": 8.17869271636525,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.8662924421492427,
+            "growth": {
+              "rho": 1.0423363767867568,
+              "sigma": 8.292941929983309,
+              "fixed_point_residual": 6.932403671944254e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.08688714423398446,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00019541339080250076
+              },
+              "state_dim": 59
+            }
+          },
+          "4": {
+            "ratio": 1.45,
+            "speed": 223.828,
+            "decay": 12.695090158244776,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.8894350449054158,
+            "growth": {
+              "rho": 1.0655742106704824,
+              "sigma": 12.702763762600192,
+              "fixed_point_residual": 4.54981745681704e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.07929951411371021,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00022295795146331146
+              },
+              "state_dim": 59
+            }
+          }
+        },
+        {
+          "0": {
+            "ratio": 0.9,
+            "speed": 138.917,
+            "decay": -0.9825317485382602,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "1": {
+            "ratio": 1.0,
+            "speed": 154.352,
+            "decay": -0.8586123976308041,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "2": {
+            "ratio": 1.05,
+            "speed": 162.07,
+            "decay": 1.494026052649766,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.6603369563061976,
+            "growth": {
+              "rho": 1.0064575597247734,
+              "sigma": 1.2873598027461446,
+              "fixed_point_residual": 6.74138904421806e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.12954144699889994,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00030015949704634276
+              },
+              "state_dim": 59
+            }
+          },
+          "3": {
+            "ratio": 1.25,
+            "speed": 192.94,
+            "decay": 7.564360873254846,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.8849164377777281,
+            "growth": {
+              "rho": 1.0364788665999638,
+              "sigma": 7.165852698279121,
+              "fixed_point_residual": 1.1962779669638657e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.22102965206842362,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0002863821652097927
+              },
+              "state_dim": 59
+            }
+          },
+          "4": {
+            "ratio": 1.45,
+            "speed": 223.828,
+            "decay": 11.72883325772826,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.8814653649293347,
+            "growth": {
+              "rho": 1.0594954974910042,
+              "sigma": 11.558569812527375,
+              "fixed_point_residual": 7.74907527034685e-10,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.5913355918131165,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0002791292727758989
+              },
+              "state_dim": 59
+            }
+          }
+        },
+        {
+          "0": {
+            "ratio": 0.9,
+            "speed": 138.917,
+            "decay": -1.808235492405334,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "1": {
+            "ratio": 1.0,
+            "speed": 154.352,
+            "decay": -0.2599631379917053,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "2": {
+            "ratio": 1.05,
+            "speed": 162.07,
+            "decay": 1.9914562661717723,
+            "diverged_fraction": 0.3333333333333333,
+            "peak_tip": 0.893507079875087,
+            "growth": {
+              "rho": 1.0100990252493285,
+              "sigma": 2.009674169681204,
+              "fixed_point_residual": 2.2145465947143173e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.04350057003286297,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00015549942801499554
+              },
+              "state_dim": 59
+            }
+          },
+          "3": {
+            "ratio": 1.25,
+            "speed": 192.94,
+            "decay": 8.268659291644541,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.8452707165836135,
+            "growth": {
+              "rho": 1.0430897058662678,
+              "sigma": 8.437435972432441,
+              "fixed_point_residual": 6.774424771149867e-10,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.027896758439847104,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0001458104973064329
+              },
+              "state_dim": 59
+            }
+          },
+          "4": {
+            "ratio": 1.45,
+            "speed": 223.828,
+            "decay": 12.892596868212463,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.8921521364179147,
+            "growth": {
+              "rho": 1.0675937028512754,
+              "sigma": 13.08144802300417,
+              "fixed_point_residual": 2.804378750054237e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.131509799618116,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0001341902007980084
+              },
+              "state_dim": 59
+            }
+          }
+        },
+        {
+          "0": {
+            "ratio": 0.9,
+            "speed": 138.917,
+            "decay": -2.8189605693729267,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "1": {
+            "ratio": 1.0,
+            "speed": 154.352,
+            "decay": -0.2581050542512677,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "2": {
+            "ratio": 1.05,
+            "speed": 162.07,
+            "decay": 1.9925715270061628,
+            "diverged_fraction": 0.3333333333333333,
+            "peak_tip": 0.8828463783551763,
+            "growth": {
+              "rho": 1.009692526125318,
+              "sigma": 1.9291709852368097,
+              "fixed_point_residual": 5.263329546506545e-10,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.03358256476576453,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00015569387759790373
+              },
+              "state_dim": 59
+            }
+          },
+          "3": {
+            "ratio": 1.25,
+            "speed": 192.94,
+            "decay": 8.21980056816692,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.8829522645572687,
+            "growth": {
+              "rho": 1.0424157390926958,
+              "sigma": 8.308169122774778,
+              "fixed_point_residual": 9.238956925894382e-10,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.04139327672334208,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00016880831531857087
+              },
+              "state_dim": 59
+            }
+          },
+          "4": {
+            "ratio": 1.45,
+            "speed": 223.828,
+            "decay": 12.780546925208853,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.8945073961455793,
+            "growth": {
+              "rho": 1.0667195159742895,
+              "sigma": 12.917613227218771,
+              "fixed_point_residual": 7.261126327810785e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.10480832192930371,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0001560690839546189
+              },
+              "state_dim": 59
+            }
+          }
+        },
+        {
+          "0": {
+            "ratio": 0.9,
+            "speed": 138.917,
+            "decay": -0.7284231315294415,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "1": {
+            "ratio": 1.0,
+            "speed": 154.352,
+            "decay": -0.43144103191712174,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "2": {
+            "ratio": 1.05,
+            "speed": 162.07,
+            "decay": 1.8981975405053524,
+            "diverged_fraction": 0.3333333333333333,
+            "peak_tip": 0.8858841040824007,
+            "growth": {
+              "rho": 1.0079104958178606,
+              "sigma": 1.5758743750567543,
+              "fixed_point_residual": 1.3175992782943347e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.27642496402035716,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00034636497361738625
+              },
+              "state_dim": 59
+            }
+          },
+          "3": {
+            "ratio": 1.25,
+            "speed": 192.94,
+            "decay": 8.09780192052401,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.8868315029137054,
+            "growth": {
+              "rho": 1.041791572235426,
+              "sigma": 8.188379335542633,
+              "fixed_point_residual": 1.923118235144794e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.15536260637473967,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00030041138668594666
+              },
+              "state_dim": 59
+            }
+          },
+          "4": {
+            "ratio": 1.45,
+            "speed": 223.828,
+            "decay": 12.628119343773571,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.8748035334850898,
+            "growth": {
+              "rho": 1.066025956108411,
+              "sigma": 12.787534903404609,
+              "fixed_point_residual": 3.525671478116915e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.6238065637557175,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.000283877495840236
+              },
+              "state_dim": 59
+            }
+          }
+        },
+        {
+          "0": {
+            "ratio": 0.9,
+            "speed": 138.917,
+            "decay": -2.873949173034893,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "1": {
+            "ratio": 1.0,
+            "speed": 154.352,
+            "decay": 0.6954837213279355,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.07017668703543867
+          },
+          "2": {
+            "ratio": 1.05,
+            "speed": 162.07,
+            "decay": 2.502645022035604,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.8855189791159271,
+            "growth": {
+              "rho": 1.0166176986446223,
+              "sigma": 3.2962271047284304,
+              "fixed_point_residual": 1.8265607446693588e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.04703897917004128,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0001806616623238907
+              },
+              "state_dim": 59
+            }
+          },
+          "3": {
+            "ratio": 1.25,
+            "speed": 192.94,
+            "decay": 9.209657038500074,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.8712218017896115,
+            "growth": {
+              "rho": 1.0531009226668306,
+              "sigma": 10.347814309527166,
+              "fixed_point_residual": 7.566759007565649e-10,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.04907727026541508,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00016419555795189883
+              },
+              "state_dim": 59
+            }
+          },
+          "4": {
+            "ratio": 1.45,
+            "speed": 223.828,
+            "decay": 14.380233580572893,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.8845656471229272,
+            "growth": {
+              "rho": 1.0806161761544097,
+              "sigma": 15.506282384017572,
+              "fixed_point_residual": 7.82668051896307e-10,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.04758562707695374,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0001882241970234802
+              },
+              "state_dim": 59
+            }
+          }
+        },
+        {
+          "0": {
+            "ratio": 0.9,
+            "speed": 138.917,
+            "decay": -1.1514369606985742,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "1": {
+            "ratio": 1.0,
+            "speed": 154.352,
+            "decay": -0.547847963649781,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "2": {
+            "ratio": 1.05,
+            "speed": 162.07,
+            "decay": 1.804764165289301,
+            "diverged_fraction": 0.3333333333333333,
+            "peak_tip": 0.8911872362074945,
+            "growth": {
+              "rho": 1.0073520146519332,
+              "sigma": 1.4650240660130824,
+              "fixed_point_residual": 3.088388472044512e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.08459080963912441,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00022434833610493333
+              },
+              "state_dim": 59
+            }
+          },
+          "3": {
+            "ratio": 1.25,
+            "speed": 192.94,
+            "decay": 7.891350479964305,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.8987623308437627,
+            "growth": {
+              "rho": 1.038740022482151,
+              "sigma": 7.601692365876191,
+              "fixed_point_residual": 3.785186546145791e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.16263313210310595,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00022942775008147345
+              },
+              "state_dim": 59
+            }
+          },
+          "4": {
+            "ratio": 1.45,
+            "speed": 223.828,
+            "decay": 12.334771859040558,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.8991072483983115,
+            "growth": {
+              "rho": 1.062839417303447,
+              "sigma": 12.188804476471555,
+              "fixed_point_residual": 6.520960715850066e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.5500697186172637,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00022900205089234824
+              },
+              "state_dim": 59
+            }
+          }
+        }
+      ],
+      "seed_list": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    "uvlm:vdn_shared": {
+      "seeds": [
+        {
+          "0": {
+            "ratio": 0.9,
+            "speed": 138.917,
+            "decay": -1.092623555597007,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "1": {
+            "ratio": 1.0,
+            "speed": 154.352,
+            "decay": -0.04242968782927218,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "2": {
+            "ratio": 1.05,
+            "speed": 162.07,
+            "decay": 2.1133471754616866,
+            "diverged_fraction": 0.6666666666666666,
+            "peak_tip": 0.8943083272052674,
+            "growth": {
+              "rho": 1.0109443569097623,
+              "sigma": 2.176980169580401,
+              "fixed_point_residual": 4.5267614587340965e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.14737156313313193,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00017975165949173818
+              },
+              "state_dim": 59
+            }
+          },
+          "3": {
+            "ratio": 1.25,
+            "speed": 192.94,
+            "decay": 8.398491545873162,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.8659283464392674,
+            "growth": {
+              "rho": 1.0442873956265792,
+              "sigma": 8.666946948841938,
+              "fixed_point_residual": 2.2018694974951236e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.0859987863586327,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00017535033151868325
+              },
+              "state_dim": 59
+            }
+          },
+          "4": {
+            "ratio": 1.45,
+            "speed": 223.828,
+            "decay": 13.035487185436208,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.8987713057901956,
+            "growth": {
+              "rho": 1.0683462949376974,
+              "sigma": 13.222386835582311,
+              "fixed_point_residual": 1.7067955299099324e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.34645164584142535,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00019852018133872373
+              },
+              "state_dim": 59
+            }
+          }
+        },
+        {
+          "0": {
+            "ratio": 0.9,
+            "speed": 138.917,
+            "decay": -1.7469043538559088,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "1": {
+            "ratio": 1.0,
+            "speed": 154.352,
+            "decay": -0.04564280876583262,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "2": {
+            "ratio": 1.05,
+            "speed": 162.07,
+            "decay": 2.112071895224242,
+            "diverged_fraction": 0.6666666666666666,
+            "peak_tip": 0.899185202145892,
+            "growth": {
+              "rho": 1.0107966071680405,
+              "sigma": 2.147747989076577,
+              "fixed_point_residual": 3.194966900418872e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.1528245175538433,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00018627895079828338
+              },
+              "state_dim": 59
+            }
+          },
+          "3": {
+            "ratio": 1.25,
+            "speed": 192.94,
+            "decay": 8.331093566116332,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.8863926012596256,
+            "growth": {
+              "rho": 1.0436203196495852,
+              "sigma": 8.539148963363736,
+              "fixed_point_residual": 4.261265576510631e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.11401824655613156,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00018003954182728982
+              },
+              "state_dim": 59
+            }
+          },
+          "4": {
+            "ratio": 1.45,
+            "speed": 223.828,
+            "decay": 12.996652493833553,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.8954991059340786,
+            "growth": {
+              "rho": 1.068549105622263,
+              "sigma": 13.26035045048294,
+              "fixed_point_residual": 5.63536582849633e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.11572852523721043,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00020276496786661568
+              },
+              "state_dim": 59
+            }
+          }
+        },
+        {
+          "0": {
+            "ratio": 0.9,
+            "speed": 138.917,
+            "decay": -0.35907475404453665,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "1": {
+            "ratio": 1.0,
+            "speed": 154.352,
+            "decay": -0.6621922924606772,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "2": {
+            "ratio": 1.05,
+            "speed": 162.07,
+            "decay": 0.2995026586852317,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.08123124812796617,
+            "growth": {
+              "rho": 1.0007851378219503,
+              "sigma": 0.15696595249722992,
+              "fixed_point_residual": 1.0992380339303054e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.7428108607999181,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0005241011727626406
+              },
+              "state_dim": 59
+            }
+          },
+          "3": {
+            "ratio": 1.25,
+            "speed": 192.94,
+            "decay": 6.650762554248655,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.871854026937574,
+            "growth": {
+              "rho": 1.0290090683662299,
+              "sigma": 5.719253921650005,
+              "fixed_point_residual": 5.519366907957846e-10,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.4444955905716423,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0005434307127731454
+              },
+              "state_dim": 59
+            }
+          },
+          "4": {
+            "ratio": 1.45,
+            "speed": 223.828,
+            "decay": 10.37576936181274,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.8946688314121358,
+            "growth": {
+              "rho": 1.0482647788013226,
+              "sigma": 9.427241103161506,
+              "fixed_point_residual": 8.612618729308963e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 1.7810457558112616,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0006947897834621448
+              },
+              "state_dim": 59
+            }
+          }
+        },
+        {
+          "0": {
+            "ratio": 0.9,
+            "speed": 138.917,
+            "decay": -1.2090580839670784,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "1": {
+            "ratio": 1.0,
+            "speed": 154.352,
+            "decay": -1.4662185045020608,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "2": {
+            "ratio": 1.05,
+            "speed": 162.07,
+            "decay": 0.5941626118218423,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.14071063149077695,
+            "growth": {
+              "rho": 1.001743777403246,
+              "sigma": 0.34845175771819814,
+              "fixed_point_residual": 6.901874211040493e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.09298111515999796,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0002595658383279479
+              },
+              "state_dim": 59
+            }
+          },
+          "3": {
+            "ratio": 1.25,
+            "speed": 192.94,
+            "decay": 6.733754929101736,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.8919195980742497,
+            "growth": {
+              "rho": 1.029617898417985,
+              "sigma": 5.837552200906814,
+              "fixed_point_residual": 9.60350425918688e-10,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.05420882491090088,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0002396271641097663
+              },
+              "state_dim": 59
+            }
+          },
+          "4": {
+            "ratio": 1.45,
+            "speed": 223.828,
+            "decay": 10.403904159703721,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.880060664181399,
+            "growth": {
+              "rho": 1.048614271040605,
+              "sigma": 9.493910135415891,
+              "fixed_point_residual": 1.0224580876405653e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.25160318463089065,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00024332925855864626
+              },
+              "state_dim": 59
+            }
+          }
+        },
+        {
+          "0": {
+            "ratio": 0.9,
+            "speed": 138.917,
+            "decay": -1.3870590920505999,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "1": {
+            "ratio": 1.0,
+            "speed": 154.352,
+            "decay": -1.904494302598917,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "2": {
+            "ratio": 1.05,
+            "speed": 162.07,
+            "decay": -0.3604897479635006,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06,
+            "growth": {
+              "rho": 0.9981206939694536,
+              "sigma": -0.3762148283373074,
+              "fixed_point_residual": 6.838934148156728e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.08208756456056801,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00032432891809095713
+              },
+              "state_dim": 59
+            }
+          },
+          "3": {
+            "ratio": 1.25,
+            "speed": 192.94,
+            "decay": 5.650680437399839,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.8883247548531733,
+            "growth": {
+              "rho": 1.0216322560261388,
+              "sigma": 4.280319852979144,
+              "fixed_point_residual": 2.7458196254909195e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.037534043575005505,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00029485369982656706
+              },
+              "state_dim": 59
+            }
+          },
+          "4": {
+            "ratio": 1.45,
+            "speed": 223.828,
+            "decay": 8.607973765630854,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.8778053185394887,
+            "growth": {
+              "rho": 1.036981118367237,
+              "sigma": 7.262744228520902,
+              "fixed_point_residual": 3.7683290943289587e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.038413038540506456,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00029932699097279567
+              },
+              "state_dim": 59
+            }
+          }
+        },
+        {
+          "0": {
+            "ratio": 0.9,
+            "speed": 138.917,
+            "decay": -1.0404736078039694,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "1": {
+            "ratio": 1.0,
+            "speed": 154.352,
+            "decay": -0.7983490759689688,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "2": {
+            "ratio": 1.05,
+            "speed": 162.07,
+            "decay": 1.5471985779591773,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.7682638794956489,
+            "growth": {
+              "rho": 1.0054018072659412,
+              "sigma": 1.077453966768829,
+              "fixed_point_residual": 4.81027425530689e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.18458888363484377,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00021164361012827515
+              },
+              "state_dim": 59
+            }
+          },
+          "3": {
+            "ratio": 1.25,
+            "speed": 192.94,
+            "decay": 7.522927563598884,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.87807783120549,
+            "growth": {
+              "rho": 1.0348581150279113,
+              "sigma": 6.852866078101216,
+              "fixed_point_residual": 7.309497496860162e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.12259940087935474,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.000189960652391656
+              },
+              "state_dim": 59
+            }
+          },
+          "4": {
+            "ratio": 1.45,
+            "speed": 223.828,
+            "decay": 11.761686482866176,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.8821061421070596,
+            "growth": {
+              "rho": 1.056760415703827,
+              "sigma": 11.041603354366586,
+              "fixed_point_residual": 4.9670857288353076e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.5704020900183148,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0001916547520860203
+              },
+              "state_dim": 59
+            }
+          }
+        },
+        {
+          "0": {
+            "ratio": 0.9,
+            "speed": 138.917,
+            "decay": -1.77798011129332,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "1": {
+            "ratio": 1.0,
+            "speed": 154.352,
+            "decay": -0.2932062670695043,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "2": {
+            "ratio": 1.05,
+            "speed": 162.07,
+            "decay": 1.9999916117622076,
+            "diverged_fraction": 0.3333333333333333,
+            "peak_tip": 0.870552215233483,
+            "growth": {
+              "rho": 1.0095903258810606,
+              "sigma": 1.9089261256831989,
+              "fixed_point_residual": 2.8768879570262307e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.19126568332921837,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00018254671578968226
+              },
+              "state_dim": 59
+            }
+          },
+          "3": {
+            "ratio": 1.25,
+            "speed": 192.94,
+            "decay": 8.241199513599812,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.8771198941385651,
+            "growth": {
+              "rho": 1.04281401529016,
+              "sigma": 8.384568608533145,
+              "fixed_point_residual": 5.607815566077701e-10,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.16259157418872716,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00017976676676666499
+              },
+              "state_dim": 59
+            }
+          },
+          "4": {
+            "ratio": 1.45,
+            "speed": 223.828,
+            "decay": 12.808383837805472,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.8888085254224333,
+            "growth": {
+              "rho": 1.065702914644369,
+              "sigma": 12.726919039736961,
+              "fixed_point_residual": 3.9886644542797e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.18424591147452685,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.000178645292650568
+              },
+              "state_dim": 59
+            }
+          }
+        },
+        {
+          "0": {
+            "ratio": 0.9,
+            "speed": 138.917,
+            "decay": -1.2831426655163793,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "1": {
+            "ratio": 1.0,
+            "speed": 154.352,
+            "decay": -0.37919862792671283,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "2": {
+            "ratio": 1.05,
+            "speed": 162.07,
+            "decay": 1.9044270579365727,
+            "diverged_fraction": 0.3333333333333333,
+            "peak_tip": 0.8659936750288013,
+            "growth": {
+              "rho": 1.0083253437854027,
+              "sigma": 1.6581758529389978,
+              "fixed_point_residual": 4.160342347535317e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.1653051809019697,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.0001661638943211494
+              },
+              "state_dim": 59
+            }
+          },
+          "3": {
+            "ratio": 1.25,
+            "speed": 192.94,
+            "decay": 7.986393858978702,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.8791945596282792,
+            "growth": {
+              "rho": 1.0400344431805713,
+              "sigma": 7.85076620954695,
+              "fixed_point_residual": 1.2933996278510773e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.10767166966332828,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00014956397929502806
+              },
+              "state_dim": 59
+            }
+          },
+          "4": {
+            "ratio": 1.45,
+            "speed": 223.828,
+            "decay": 12.451507459777003,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.8614112214142264,
+            "growth": {
+              "rho": 1.0639769573091737,
+              "sigma": 12.40274680412666,
+              "fixed_point_residual": 4.393266195279466e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.3361567901792146,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00017138828504408105
+              },
+              "state_dim": 59
+            }
+          }
+        },
+        {
+          "0": {
+            "ratio": 0.9,
+            "speed": 138.917,
+            "decay": -0.8005695696829785,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "1": {
+            "ratio": 1.0,
+            "speed": 154.352,
+            "decay": -1.2958531076684165,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "2": {
+            "ratio": 1.05,
+            "speed": 162.07,
+            "decay": 0.2652278158263974,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06121781967979973,
+            "growth": {
+              "rho": 1.000575164532886,
+              "sigma": 0.1149998378325777,
+              "fixed_point_residual": 1.8666070980555283e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.2928143548610094,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00025996569610545
+              },
+              "state_dim": 59
+            }
+          },
+          "3": {
+            "ratio": 1.25,
+            "speed": 192.94,
+            "decay": 6.36719774881004,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.8739468168746755,
+            "growth": {
+              "rho": 1.026575594433344,
+              "sigma": 5.2457195323861265,
+              "fixed_point_residual": 1.3148888180526674e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.17613867753415996,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.000249217978133151
+              },
+              "state_dim": 59
+            }
+          },
+          "4": {
+            "ratio": 1.45,
+            "speed": 223.828,
+            "decay": 9.813629017942278,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.8819095159282501,
+            "growth": {
+              "rho": 1.0443915760270204,
+              "sigma": 8.686898392207128,
+              "fixed_point_residual": 5.281209775054307e-10,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.5513375175867953,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00024816224533141747
+              },
+              "state_dim": 59
+            }
+          }
+        },
+        {
+          "0": {
+            "ratio": 0.9,
+            "speed": 138.917,
+            "decay": -0.6850099248667902,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "1": {
+            "ratio": 1.0,
+            "speed": 154.352,
+            "decay": -0.6074230698640831,
+            "diverged_fraction": 0.0,
+            "peak_tip": 0.06
+          },
+          "2": {
+            "ratio": 1.05,
+            "speed": 162.07,
+            "decay": 1.6861504023741725,
+            "diverged_fraction": 0.16666666666666666,
+            "peak_tip": 0.8611621242999175,
+            "growth": {
+              "rho": 1.006724558418742,
+              "sigma": 1.3404098856229791,
+              "fixed_point_residual": 5.80428847346548e-09,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.3923649146519143,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00024753480840358273
+              },
+              "state_dim": 59
+            }
+          },
+          "3": {
+            "ratio": 1.25,
+            "speed": 192.94,
+            "decay": 7.683503573458613,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.8495847183037489,
+            "growth": {
+              "rho": 1.0378754745051126,
+              "sigma": 7.435162157805898,
+              "fixed_point_residual": 6.213754702097396e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.22048447263690932,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00024853465508416477
+              },
+              "state_dim": 59
+            }
+          },
+          "4": {
+            "ratio": 1.45,
+            "speed": 223.828,
+            "decay": 12.021017057841293,
+            "diverged_fraction": 1.0,
+            "peak_tip": 0.8736528313254215,
+            "growth": {
+              "rho": 1.060359480908909,
+              "sigma": 11.721596712866743,
+              "fixed_point_residual": 8.901514567116742e-08,
+              "fixed_point_converged": true,
+              "fixed_point_offset": 0.7620607748703039,
+              "step": 1e-06,
+              "linearity_gaps": {
+                "1e-06": 0.00022396743681102118
+              },
+              "state_dim": 59
+            }
+          }
+        }
+      ],
+      "seed_list": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    }
+  },
+  "summary": {
+    "lqr_full_state": {
+      "2": {
+        "decay": [
+          -12.950910086097082,
+          0.0
+        ],
+        "diverged_percent": [
+          0.0,
+          0.0
+        ],
+        "n_seeds": 1,
+        "sigma": [
+          -11.569688222301101,
+          0.0
+        ],
+        "n_small_signal_stable": 1
+      },
+      "3": {
+        "decay": [
+          -15.221821650276597,
+          0.0
+        ],
+        "diverged_percent": [
+          0.0,
+          0.0
+        ],
+        "n_seeds": 1,
+        "sigma": [
+          -14.749047012789932,
+          0.0
+        ],
+        "n_small_signal_stable": 1
+      },
+      "4": {
+        "decay": [
+          -18.879004785158564,
+          0.0
+        ],
+        "diverged_percent": [
+          0.0,
+          0.0
+        ],
+        "n_seeds": 1,
+        "sigma": [
+          -18.686851948876313,
+          0.0
+        ],
+        "n_small_signal_stable": 1
+      }
+    },
+    "structured_a_uvlm": {
+      "2": {
+        "decay": [
+          -1.9237516008171631,
+          0.0
+        ],
+        "diverged_percent": [
+          0.0,
+          0.0
+        ],
+        "n_seeds": 1,
+        "sigma": [
+          -1.8734117667950752,
+          0.0
+        ],
+        "n_small_signal_stable": 1
+      },
+      "3": {
+        "decay": [
+          0.3284684159755986,
+          0.0
+        ],
+        "diverged_percent": [
+          0.0,
+          0.0
+        ],
+        "n_seeds": 1,
+        "sigma": [
+          0.25275582894982873,
+          0.0
+        ],
+        "n_small_signal_stable": 0
+      },
+      "4": {
+        "decay": [
+          2.3434706489361865,
+          0.0
+        ],
+        "diverged_percent": [
+          33.33333333333333,
+          0.0
+        ],
+        "n_seeds": 1,
+        "sigma": [
+          0.226477732743201,
+          0.0
+        ],
+        "n_small_signal_stable": 0
+      }
+    },
+    "uvlm:ippo_blended": {
+      "2": {
+        "decay": [
+          -2.2985504333294493,
+          0.6118704348205238
+        ],
+        "diverged_percent": [
+          0.0,
+          0.0
+        ],
+        "n_seeds": 10,
+        "sigma": [
+          -3.9813506378231454,
+          0.4219267608746133
+        ],
+        "n_small_signal_stable": 10
+      },
+      "3": {
+        "decay": [
+          -1.8242362865451613,
+          0.5028061858441786
+        ],
+        "diverged_percent": [
+          0.0,
+          0.0
+        ],
+        "n_seeds": 10,
+        "sigma": [
+          -4.444065281749108,
+          0.7163301289540932
+        ],
+        "n_small_signal_stable": 10
+      },
+      "4": {
+        "decay": [
+          -1.273188373478397,
+          0.23948348397424257
+        ],
+        "diverged_percent": [
+          0.0,
+          0.0
+        ],
+        "n_seeds": 10,
+        "sigma": [
+          -2.071003215614214,
+          3.332198519841433
+        ],
+        "n_small_signal_stable": 6
+      }
+    },
+    "uvlm:shaped_shared": {
+      "2": {
+        "decay": [
+          -1.716986941553803,
+          0.20995019807620005
+        ],
+        "diverged_percent": [
+          0.0,
+          0.0
+        ],
+        "n_seeds": 10,
+        "sigma": [
+          -5.920342280905769,
+          0.32603231769485086
+        ],
+        "n_small_signal_stable": 10
+      },
+      "3": {
+        "decay": [
+          -1.1990273611916158,
+          0.18892009887758512
+        ],
+        "diverged_percent": [
+          0.0,
+          0.0
+        ],
+        "n_seeds": 10,
+        "sigma": [
+          -5.571131864095898,
+          0.5106950932777433
+        ],
+        "n_small_signal_stable": 10
+      },
+      "4": {
+        "decay": [
+          -0.8380470988136658,
+          0.2124072792396264
+        ],
+        "diverged_percent": [
+          0.0,
+          0.0
+        ],
+        "n_seeds": 10,
+        "sigma": [
+          -4.549042596906243,
+          0.7590077856178162
+        ],
+        "n_small_signal_stable": 10
+      }
+    },
+    "uvlm:ippo_physics": {
+      "2": {
+        "decay": [
+          -1.5476751964819504,
+          0.27412179224815725
+        ],
+        "diverged_percent": [
+          0.0,
+          0.0
+        ],
+        "n_seeds": 10,
+        "sigma": [
+          -1.73837342052686,
+          0.2698639927244347
+        ],
+        "n_small_signal_stable": 10
+      },
+      "3": {
+        "decay": [
+          0.41637147239065697,
+          1.86637865900942
+        ],
+        "diverged_percent": [
+          43.33333333333333,
+          35.311663515712674
+        ],
+        "n_seeds": 10,
+        "sigma": [
+          -2.946870286774704,
+          1.9180907465646548
+        ],
+        "n_small_signal_stable": 10
+      },
+      "4": {
+        "decay": [
+          9.630449118953589,
+          0.809570320829753
+        ],
+        "diverged_percent": [
+          100.0,
+          0.0
+        ],
+        "n_seeds": 10,
+        "sigma": [
+          19.156782258644313,
+          3.444407498688576
+        ],
+        "n_small_signal_stable": 0
+      }
+    },
+    "uvlm:ippo_shared": {
+      "2": {
+        "decay": [
+          1.664113303444152,
+          0.3514586408746434
+        ],
+        "diverged_percent": [
+          21.666666666666664,
+          27.273194908074608
+        ],
+        "n_seeds": 10,
+        "sigma": [
+          1.4192820870595793,
+          0.48941771210917406
+        ],
+        "n_small_signal_stable": 0
+      },
+      "3": {
+        "decay": [
+          7.75599204874851,
+          0.4283511713991808
+        ],
+        "diverged_percent": [
+          100.0,
+          0.0
+        ],
+        "n_seeds": 10,
+        "sigma": [
+          7.513779328053057,
+          0.7610428350039709
+        ],
+        "n_small_signal_stable": 0
+      },
+      "4": {
+        "decay": [
+          12.108879661513807,
+          0.7226284459958731
+        ],
+        "diverged_percent": [
+          100.0,
+          0.0
+        ],
+        "n_seeds": 10,
+        "sigma": [
+          11.842455698834067,
+          1.0919722931955325
+        ],
+        "n_small_signal_stable": 0
+      }
+    },
+    "uvlm:mappo_shared": {
+      "2": {
+        "decay": [
+          1.7772734601571123,
+          0.6417091661020926
+        ],
+        "diverged_percent": [
+          36.666666666666664,
+          29.18650119236377
+        ],
+        "n_seeds": 10,
+        "sigma": [
+          1.7111965302101155,
+          0.849464244004177
+        ],
+        "n_small_signal_stable": 1
+      },
+      "3": {
+        "decay": [
+          8.030039588496908,
+          0.6868895562774487
+        ],
+        "diverged_percent": [
+          100.0,
+          0.0
+        ],
+        "n_seeds": 10,
+        "sigma": [
+          8.053491617605804,
+          1.2214996601445753
+        ],
+        "n_small_signal_stable": 0
+      },
+      "4": {
+        "decay": [
+          12.510678405204201,
+          1.0642884968213997
+        ],
+        "diverged_percent": [
+          100.0,
+          0.0
+        ],
+        "n_seeds": 10,
+        "sigma": [
+          12.571872465271536,
+          1.580826462452631
+        ],
+        "n_small_signal_stable": 0
+      }
+    },
+    "uvlm:vdn_shared": {
+      "2": {
+        "decay": [
+          1.216159005908803,
+          0.9215579735669894
+        ],
+        "diverged_percent": [
+          21.666666666666664,
+          27.27319490807461
+        ],
+        "n_seeds": 10,
+        "sigma": [
+          1.055389670938168,
+          0.9348536326392509
+        ],
+        "n_small_signal_stable": 1
+      },
+      "3": {
+        "decay": [
+          7.356600529118578,
+          0.9500926249389865
+        ],
+        "diverged_percent": [
+          100.0,
+          0.0
+        ],
+        "n_seeds": 10,
+        "sigma": [
+          6.881230447411497,
+          1.5392723002565818
+        ],
+        "n_small_signal_stable": 0
+      },
+      "4": {
+        "decay": [
+          11.42760108226493,
+          1.5338923003741056
+        ],
+        "diverged_percent": [
+          100.0,
+          0.0
+        ],
+        "n_seeds": 10,
+        "sigma": [
+          10.924639705646763,
+          2.095581946883638
+        ],
+        "n_small_signal_stable": 0
+      }
+    },
+    "transfer:open_loop": {
+      "2": {
+        "decay": [
+          2.0937007579499816,
+          0.0
+        ],
+        "diverged_percent": [
+          66.66666666666666,
+          0.0
+        ],
+        "n_seeds": 1,
+        "sigma": [
+          2.1361795146521256,
+          0.0
+        ]
+      },
+      "3": {
+        "decay": [
+          8.355773582168325,
+          0.0
+        ],
+        "diverged_percent": [
+          100.0,
+          0.0
+        ],
+        "n_seeds": 1,
+        "sigma": [
+          8.656035793733684,
+          0.0
+        ]
+      },
+      "4": {
+        "decay": [
+          13.05312196468696,
+          0.0
+        ],
+        "diverged_percent": [
+          100.0,
+          0.0
+        ],
+        "n_seeds": 1,
+        "sigma": [
+          13.423290388683165,
+          0.0
+        ]
+      }
+    },
+    "transfer:structured_a": {
+      "2": {
+        "decay": [
+          -0.42126614903388543,
+          0.0
+        ],
+        "diverged_percent": [
+          0.0,
+          0.0
+        ],
+        "n_seeds": 1,
+        "sigma": [
+          -0.3423947128422013,
+          0.0
+        ]
+      },
+      "3": {
+        "decay": [
+          4.491734701302049,
+          0.0
+        ],
+        "diverged_percent": [
+          100.0,
+          0.0
+        ],
+        "n_seeds": 1,
+        "sigma": [
+          4.065864434327572,
+          0.0
+        ]
+      },
+      "4": {
+        "decay": [
+          10.881707144718623,
+          0.0
+        ],
+        "diverged_percent": [
+          100.0,
+          0.0
+        ],
+        "n_seeds": 1,
+        "sigma": [
+          9.35706985439395,
+          0.0
+        ]
+      }
+    },
+    "transfer:credit_s005:ippo_blended": {
+      "2": {
+        "decay": [
+          -0.44820404874179565,
+          0.1768743882403338
+        ],
+        "diverged_percent": [
+          0.0,
+          0.0
+        ],
+        "n_seeds": 10,
+        "sigma": [
+          28.302610547236764,
+          21.965260989341903
+        ]
+      },
+      "3": {
+        "decay": [
+          3.92493750663992,
+          0.6215049487800901
+        ],
+        "diverged_percent": [
+          100.0,
+          0.0
+        ],
+        "n_seeds": 10,
+        "sigma": [
+          29.546491190085383,
+          21.067867802321825
+        ]
+      },
+      "4": {
+        "decay": [
+          9.167142170314284,
+          0.7946349490785221
+        ],
+        "diverged_percent": [
+          100.0,
+          0.0
+        ],
+        "n_seeds": 10,
+        "sigma": [
+          21.115376969767958,
+          8.894772772229798
+        ]
+      }
+    },
+    "transfer:authority_s005:ippo_blended": {
+      "2": {
+        "decay": [
+          -1.2200875593470593,
+          0.5042648406014446
+        ],
+        "diverged_percent": [
+          3.333333333333333,
+          10.540925533894596
+        ],
+        "n_seeds": 10,
+        "sigma": [
+          -2.1204393140334146,
+          0.30763684788539597
+        ]
+      },
+      "3": {
+        "decay": [
+          6.840398404790628,
+          0.9487923094437569
+        ],
+        "diverged_percent": [
+          98.33333333333334,
+          5.270462766947296
+        ],
+        "n_seeds": 10,
+        "sigma": [
+          14.93707769373762,
+          5.723735747067764
+        ]
+      },
+      "4": {
+        "decay": [
+          15.632615836310416,
+          0.5851591257592542
+        ],
+        "diverged_percent": [
+          100.0,
+          0.0
+        ],
+        "n_seeds": 10,
+        "sigma": [
+          48.50829994210362,
+          3.150172183893652
+        ]
+      }
+    }
+  },
+  "runtime_s": 85.10955452919006
+}

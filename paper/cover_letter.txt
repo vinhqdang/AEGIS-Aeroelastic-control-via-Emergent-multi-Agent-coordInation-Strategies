@@ -30,7 +30,9 @@ them we rebuilt the evidence rather than re-describing it:
   decay over the speed range, plus a centralised H-infinity reference.
 - The decentralised LQGs, the structured design and the learned policies
   are tested, unchanged, in closed loop on a linearised vortex-lattice
-  (UVLM) model of the same wing.
+  (UVLM) model of the same wing, and every learned variant is also
+  trained directly on that plant, against the structured design re-tuned
+  on it.
 - For the residual architecture: a simulated identification of the
   credit's control-influence columns, linearised margins of the residual
   loop, an energy-passivity run-time monitor and a failure-mode analysis.
@@ -56,7 +58,10 @@ training speeds. On the UVLM plant just above its flutter speed, the
 blended-credit policies retrained at reduced authority damp about three
 times faster than the structured design, whose gains are phased for the
 strip-theory flap aerodynamics.
-Above that speed no controller holds the UVLM plant. The architecture
+Above that speed no transferred controller holds the UVLM plant; trained
+on it, the blended-credit policies hold 1.45 times its flutter speed
+without divergence, where the structured design re-tuned on it does not.
+The architecture
 result reverses at eight surfaces, the exploration finding is presented as
 specific to this plant and algorithm, and we correct errors in the
 original identification-error analysis and in an earlier linearisation of

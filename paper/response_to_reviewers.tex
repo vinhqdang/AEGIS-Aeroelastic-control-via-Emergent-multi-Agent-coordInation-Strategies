@@ -71,8 +71,9 @@ degradation, authority mismatch and off-design speed, and Dryden-turbulence
 disturbance rejection (Section~\ref{sec:robustness}); and a functional
 test of the spanwise phase pattern (Section~\ref{sec:phase}); closed-loop
 evaluation of the decentralised LQGs, structured design A and the learned
-policies on a linearised UVLM plant
-(Section~\ref{sec:uvlm-closed}); and residue identification, residual-loop
+policies on a linearised UVLM plant, and training of every learned variant
+directly on that plant against design A re-tuned on it
+(Sections~\ref{sec:uvlm-closed} and~\ref{sec:uvlm-trained}); and residue identification, residual-loop
 margins, a run-time monitor and a failure-mode analysis
 (Section~\ref{sec:assurance}).
 \item \textbf{Conclusions that changed.} We report these plainly because
@@ -397,7 +398,11 @@ confirms your concern: the relative comparisons do \emph{not} transfer
 unchanged. The structured classical design, eight times faster on the
 strip-theory plant, damps no faster than the learned policies on the UVLM
 plant at $1.05\,U_f$, and the policies trained at $B/1.9$ damp about three
-times faster than it. The robustness conclusions are stated for the two
+times faster than it. When the policies are trained on the UVLM plant
+itself (Section~\ref{sec:uvlm-trained}, Table~\ref{tab:uvlm-trained}), the
+blended-credit policies hold $1.45\,U_{f,\mathrm{UVLM}}$ without divergence,
+while design A re-tuned on the same plant remains small-signal unstable
+from $1.25\,U_{f,\mathrm{UVLM}}$. The robustness conclusions are stated for the two
 plants tested (Section~\ref{sec:limitations}).
 \end{reply}
 
@@ -656,8 +661,28 @@ undecomposed-reward policies diverge in about half the episodes, as on the
 strip-theory plant. We traced the difference to the flap aerodynamics: the
 strip-theory flap-to-tip-plunge response lags the UVLM one by
 $71$--$85^\circ$ at the flutter frequency, mainly because the UVLM flap
-moment is about twice as nose-down. Training on the UVLM plant itself was
-not done; the limits are stated in Section~\ref{sec:limitations}.
+moment is about twice as nose-down.
+
+We then trained every learned variant directly on the UVLM plant (ten
+seeds each, same settings; Section~\ref{sec:uvlm-trained},
+Table~\ref{tab:uvlm-trained}, Supplemental Section~S3) and, so that the
+classical comparison is fair, re-tuned design A on the same plant with its
+original parameterisation and gain caps. Results: (i) the blended-credit
+policies hold $1.05$, $1.25$ and $1.45\,U_{f,\mathrm{UVLM}}$ with no
+diverged episode (decay $-2.30$, $-1.82$, $-1.27\,\mathrm{s}^{-1}$); all ten
+are small-signal stable at $1.05$ and $1.25$, six of ten at $1.45$, the
+other four settling into a bounded oscillation; (ii) re-tuned design A
+damps $-1.92\,\mathrm{s}^{-1}$ at $1.05$ but is small-signal unstable at
+$1.25$ and $1.45$ and diverges in a third of the episodes at $1.45$; (iii)
+the shaping-only reward also holds every speed, more robustly in the
+small-signal sense, but blended credit decays $1.3$--$1.5$ times faster
+($p_{\mathrm{Holm}}\le0.016$), so on this plant the per-agent credit adds
+measurable damping; (iv) shared reward, MAPPO and VDN fail at $1.25$ and
+$1.45$. We also report the limits: a centralised full-state LQR, which the
+agents' information structure does not allow, damps far faster; with one
+surface jammed, no variant holds $1.25$ or $1.45$; and the UVLM credit
+gains are identified from the reduced model. These are stated in
+Section~\ref{sec:limitations}.
 \end{reply}
 
 \begin{comment}

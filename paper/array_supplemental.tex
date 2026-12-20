@@ -695,6 +695,35 @@ As a check of the pipeline, the same code with the AEGIS plant in place of
 the UVLM plant reproduces the AEGIS closed-loop decay of design A
 ($-6.55\,\mathrm{s}^{-1}$ at $1.05\,\Uf$).
 
+\paragraph{Training environment on the UVLM plant} For the main-text
+subsection ``Training directly on the vortex-lattice plant'',
+\texttt{aegis/envs/uvlm\_batched.py} wraps the same reduced plant in the
+interface of the strip-theory training environment: the same reward
+variants, penalties, divergence test, reset distribution, observation
+scaling and actuator (with jams held by a zero actuator rate). The plant
+exists only at the exported airspeeds, so each episode draws one of
+$1.0$, $1.05$, $1.25$ and $1.45\,U_{f,\mathrm{UVLM}}$ and environments are
+integrated in groups that share a Krylov basis. The reward energy is the
+UVLM modal energy, normalised by the energy of the reference tip plunge
+carried by the first bending mode alone. The per-agent credit is
+$P_k=\dot q^{\top}b_k\,\delta_k$, with $b_k$ the quasi-steady modal force per
+radian of surface~$k$ obtained by holding the structure fixed and solving
+the aerodynamic states for their steady response,
+$x_a=-A_{aa}^{-1}B_{a,k}$, $b_k=(U/L)(A_{\dot q a}x_a+B_{\dot q,k})$, at each
+speed. It is therefore identified from the reduced model rather than derived
+analytically, and its accuracy was not checked against an independent
+solution. Initial twist is applied to the mode with the largest ratio of tip
+twist to tip plunge. Each run takes about 2.3 minutes for
+\num{1.5e6} steps on one CPU core. The re-tune of design A
+(\texttt{structured\_uvlm\_retune.py}) keeps the parameterisation, bounds
+and gain-norm caps of the strip-theory search and replaces its objective
+by a log-sum-exp ($\beta=20$) of the UVLM small-signal rate at the four
+training speeds plus the gain penalty; three design speeds and four starts
+each were searched for 79 minutes. The fast small-signal rate used in the
+search agrees with the reported one to $2\times10^{-5}\,\mathrm{s^{-1}}$.
+\texttt{uvlm\_trained\_stats.py} gives the Welch tests and the jammed-surface
+results.
+
 \paragraph{Flap aerodynamics} \texttt{sharpy/diagnostics/uvlm\_flap\_gaf.py}
 evaluates the uncoupled UVLM transfer from each flap band to the four
 modal forces at reduced frequencies $k=0$--$0.4$, and
