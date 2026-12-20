@@ -221,6 +221,7 @@ __marimo__/
 media/
 outputs/
 runs/
+runs_revision/
 *.mp4
 *.gif
 paper/*.aux
