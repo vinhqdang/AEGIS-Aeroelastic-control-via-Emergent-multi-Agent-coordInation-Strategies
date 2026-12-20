@@ -258,7 +258,8 @@ equations and the per-run table. The single-model limitation and the
 absence of wind-tunnel or hardware-in-the-loop evidence are stated in the
 Discussion (technology readiness level 2--3) and Limitations. The
 discussion of certification is reduced to a defined term and a list of
-what has not been done (Section~\ref{sec:discussion}). We have shortened
+what has not been done, including interpretation of the learned policies
+and training distributed across rigs (Section~\ref{sec:discussion}). We have shortened
 and split the densest passages, and the Discussion now separates findings
 from hypotheses.
 \end{reply}
@@ -375,7 +376,11 @@ The contributions list (Section~\ref{sec:intro}) and a new paragraph in the
 Discussion (``Relation to prior work'') place each result against prior
 single-agent RL flutter suppression, decentralised classical control,
 difference rewards and estimated multi-agent credit; Table~\ref{tab:related}
-compares the closest prior work dimension by dimension.
+compares the closest prior work dimension by dimension. The related work on
+credit assignment now also contrasts our closed-form attribution with the
+statistical attribution of a shared outcome that is needed where no model
+of the system exists, as in empirical field studies and in learned
+decision-making for trading and portfolio management.
 \end{reply}
 
 \begin{comment}
@@ -611,7 +616,11 @@ for autonomous vehicles \cite{malik2025xai}. We now cite them in the
 Discussion (Section~\ref{sec:discussion}), where we state that a
 certification argument for a learned flutter controller would need an
 account of what the policy does, and that such explanation tooling has not
-yet been applied to the policies studied here.
+yet been applied to the policies studied here. In response to the
+reviewer's broader point on distributed learning, the same paragraph now
+also notes that training the per-surface policies across several airframes
+or test rigs, rather than in one simulator, would raise the robustness and
+privacy questions studied in federated learning.
 \end{reply}
 
 \bibliographystyle{elsarticle-num}
