@@ -81,8 +81,8 @@ the structured design, and hold with a four-times slower actuator, where
 it does not; beyond the training speeds the structured design is more
 robust. On a vortex-lattice plant, no transferred controller holds
 above 1.05 times its flutter speed; trained on that plant, blended-credit
-policies hold 1.45 times it without divergence, where the structured
-design re-tuned on it does not. A simulated ground test identifies the credit within
+policies hold 1.45 times it without a diverged episode, whereas the
+structured design re-tuned on it remains small-signal unstable. A simulated ground test identifies the credit within
 the error the reward tolerates; an energy-passivity monitor costs nothing
 nominally but only partly contains residual-policy faults.
 \end{abstract}
@@ -192,8 +192,8 @@ decomposition and a centralised critic; against a shared reward with the
 same log-energy shaping and no per-agent term; against a decentralised
 LQG tuned to the same objective and a structured robust decentralised
 design; under identification error, reduced control authority, sensor
-noise, actuator degradation and turbulence; and on a vortex-lattice plant
-the controllers were not designed or trained on. The answer is more qualified than the derivation might suggest,
+noise, actuator degradation and turbulence; and on a vortex-lattice plant,
+first applied unchanged and then trained or re-tuned on it. The answer is more qualified than the derivation might suggest,
 and we report it as found. A second, plant-specific observation concerns
 exploration: on this wing the initial exploration scale of the Gaussian
 policy changed damping by a factor of three, comparable to the differences
@@ -231,7 +231,8 @@ actuator lag, and the structured design of off-design airspeed
 the learned policies on a linearised vortex-lattice plant, on which the
 policies retrained at reduced authority damp faster than the classical
 designs tested there, just above flutter, and policies trained on that
-plant hold it to $1.45\,U_f$, where design A re-tuned on it does not
+plant hold it to $1.45\,U_f$ without a diverged episode, where design A
+re-tuned on it remains small-signal unstable
 (Sections~\ref{sec:uvlm-closed} and~\ref{sec:uvlm-trained}); and, for the residual architecture, a
 simulated identification of the credit, margins of the residual loop, a
 run-time monitor based on energy passivity, and a failure-mode analysis
@@ -1576,8 +1577,8 @@ plant at nominal authority ($B$) or at $B/1.9$
 \fittable{revision/tab_uvlm.tex}
 \end{table}
 
-{\sloppy No controller holds $1.25$ or $1.45\,U_{f,\mathrm{UVLM}}$
-(Table~\ref{tab:uvlm}). The decentralised LQGs, design A and the
+{\sloppy No transferred controller holds $1.25$ or $1.45\,U_{f,\mathrm{UVLM}}$
+(Table~\ref{tab:uvlm}; Section~\ref{sec:uvlm-trained} trains on this plant). The decentralised LQGs, design A and the
 nominal-authority policies other than VDN slow the growth there, the
 objective-matched LQG most; the policies trained at $B/1.9$ slow it at
 $1.25$ but amplify it at $1.45\,U_{f,\mathrm{UVLM}}$ (blended $15.63$ against
@@ -1631,8 +1632,8 @@ wrong model. We therefore repeated the campaign on the UVLM plant itself:
 the same six reward variants, ten seeds each, the same seven local
 observations, actuator, exploration scale ($\sigma_0=0.05$) and
 \num{1.5e6} environment steps, with each episode drawn at $1.0$, $1.05$,
-$1.25$ or $1.45\,U_{f,\mathrm{UVLM}}$ (released scripts
-\texttt{aegis/envs/uvlm\_batched.py} and \texttt{train\_uvlm\_agents.py};
+$1.25$ or $1.45\,U_{f,\mathrm{UVLM}}$ (released code
+\texttt{uvlm\_batched.py} and \texttt{train\_uvlm\_agents.py};
 Supplemental Section~S3). The credit uses the quasi-steady modal force per
 radian of each surface obtained from the reduced model with the structure
 held fixed, $b_k=-(U/L)\,(A_{\dot q a}A_{aa}^{-1}B_{a,k}-B_{\dot q,k})$,
@@ -1643,7 +1644,14 @@ strip-theory plant, minimising a smooth maximum of the UVLM small-signal
 rate over the four training speeds (79~minutes, about \num{12900}
 evaluations; released script \texttt{structured\_uvlm\_retune.py}). The search
 was not converged and its best point lies on the lower bound of the effort
-weight, so it is a best-found design, not a proven optimum. As a
+weight, so it is a best-found design, not a proven optimum. Re-tuning
+changes only these weights and scales; the gains are still synthesised from
+the strip-theory design model, so a decentralised design synthesised from
+the UVLM model itself, which we did not attempt, could do better. All
+evaluation speeds are training speeds and the evaluation plant is the
+training plant, for the policies and for the re-tune alike, so this tests
+whether decentralised laws can hold this plant, not generalisation to
+unseen speeds or unmodelled dynamics. As a
 feasibility reference, not an implementable controller, a centralised
 full-state LQR with the same actuator limits holds every speed.
 Table~\ref{tab:uvlm-trained} uses the protocol of Table~\ref{tab:uvlm}.
@@ -1652,8 +1660,9 @@ Table~\ref{tab:uvlm-trained} uses the protocol of Table~\ref{tab:uvlm}.
 \centering
 \caption{Controllers on the linearised UVLM plant, same protocol and
 columns as Table~\ref{tab:uvlm}. ``Trained on UVLM'' rows: mean $\pm$ SD
-over ten policies trained on that plant. The full-state LQR uses all 56
-states of all surfaces and is shown only as a feasibility reference.}
+over ten policies trained on that plant; rows without a spread are single
+deterministic designs. The full-state LQR uses all 56 reduced-plant states
+and the actuator states and is shown only as a feasibility reference.}
 \label{tab:uvlm-trained}
 \scriptsize
 \fittable{revision/tab_uvlm_trained.tex}
@@ -1664,8 +1673,9 @@ speed (Table~\ref{tab:uvlm-trained}): no diverged episode in any of the
 ten policies, and energy decay $-2.30\pm0.61$, $-1.82\pm0.50$ and
 $-1.27\pm0.24\,\mathrm{s}^{-1}$ at $1.05$, $1.25$ and
 $1.45\,U_{f,\mathrm{UVLM}}$. All ten are small-signal stable at $1.05$ and
-$1.25$; at $1.45$, six are, and the other four settle into a bounded
-oscillation without divergence. The re-tuned design A damps
+$1.25$; at $1.45$, six are, and the other four are small-signal unstable
+($\sigma$ up to $+1.7\,\mathrm{s}^{-1}$) but show no divergence within the
+episode. The re-tuned design A damps
 $-1.92\,\mathrm{s}^{-1}$ at $1.05$, but its loop remains small-signal unstable
 at $1.25$ and $1.45$ ($\sigma=+0.25$ and $+0.23$), with a third of the
 episodes diverging at $1.45$. The shaping-only team reward also holds
@@ -1674,7 +1684,8 @@ more negative $\sigma$ than blended credit, but decays more slowly: blended
 credit is faster by a factor of $1.3$--$1.5$ at each speed (Welch tests,
 Holm-corrected over the fifteen comparisons with blended credit,
 $p_{\mathrm{Holm}}\le0.016$). Here, unlike on the strip-theory plant, the
-per-agent credit adds measurable damping to the log-energy shaping. The
+per-agent credit gives faster energy decay from the plucks, although the
+small-signal rate of the shaping-only policies is more negative. The
 closed-form credit alone diverges in $43\,\%$ of episodes at $1.25$
 and fails at $1.45$ (all ten unstable, every episode diverging), and the undecomposed rewards fail as before: shared reward,
 MAPPO and VDN diverge in $22$--$37\,\%$ of episodes at $1.05$ and in all
@@ -1682,10 +1693,12 @@ episodes at $1.25$ and $1.45$ ($p_{\mathrm{Holm}}<10^{-6}$ against blended
 credit at every speed). Two limits apply. No learned or decentralised
 classical law approaches the full-state LQR ($-13$ to
 $-19\,\mathrm{s}^{-1}$), whose information structure the agents do not
-have. And with surface~1 jammed at $8^\circ$ or $14^\circ$, every variant,
-blended credit included, diverges at $1.25$ and $1.45$, while blended and
-shaping-only policies hold the jams at $1.05$ (released
-\texttt{uvlm\_trained\_stats.py}).\par}
+have. And with surface~1 jammed at $8^\circ$ or $14^\circ$ (each run's own
+20-episode check; jams were present in half of the training episodes),
+every learned variant, blended credit included, diverges at $1.25$ and
+$1.45$, while blended and shaping-only policies hold the jams at $1.05$
+(released \texttt{uvlm\_trained\_stats.py}); the classical designs were not
+evaluated with jams on this plant.\par}
 
 \subsection{Spanwise phase coordination}
 \label{sec:phase}
@@ -2137,8 +2150,11 @@ the UVLM flutter speed by \SI{11.1}{\percent} and over-predicting control
 authority by $1.9\times$ (Section~\ref{sec:sharpy}). The vortex-lattice
 test is closed-loop but linearised and for one wing; no transferred
 controller holds it above $1.05\,U_f$. Policies trained on it hold
-$1.45\,U_f$ healthy, but not with a jammed surface above $1.05\,U_f$, and its
-credit gains are identified from the reduced model, not derived.
+$1.45\,U_f$ healthy, at speeds seen in training and on the plant they were
+trained on, four of ten without small-signal stability, and not with a
+jammed surface above $1.05\,U_f$; the classical comparison there is a
+re-tune of design A, not a synthesis from the UVLM model; and the credit
+gains on that plant are identified from the reduced model, not derived.
 \item The learned laws trail the best decentralised classical design on
 nominal damping by a wide margin; $\mu$-synthesis was not tried, and the
 centralised $\mathcal{H}_\infty$ design uses untuned weights.
@@ -2176,8 +2192,9 @@ influence two to three times smaller than the structured design needs and
 with a slower actuator, and on a higher-fidelity vortex-lattice plant with
 different flap aerodynamics, the blended-credit policies retrained at
 reduced authority damp faster than the classical design just above
-flutter; trained on that plant, they hold $1.45$ times its flutter speed,
-which the structured design re-tuned on it does not. On the strip-theory
+flutter; trained on that plant, they hold $1.45$ times its flutter speed
+without a diverged episode, at which the structured design re-tuned on it
+remains small-signal unstable. On the strip-theory
 plant, the structured design extrapolates better beyond the training
 speeds. The same
 energy accounting that defines the credit also yields an identification
