@@ -25,9 +25,8 @@ Revision R1 as submitted (commit `25d9553` on `main`):
   directly on the linearised UVLM plant and design A re-tuned on it
   (Section 5.9, `scripts/train_uvlm_agents.py`, `scripts/structured_uvlm_retune.py`,
   `scripts/run_uvlm_trained_eval.py`, `scripts/uvlm_trained_stats.py`).
-- Code tag `array-revision-1` is cited in the paper and response but was not
-  on GitHub at submission; it has to be created on GitHub pointing at
-  `25d9553` (tag pushes are refused from the automated session).
+- Code tag `array-revision-1`, cited in the paper and response, is on GitHub
+  and points at `25d9553`. Do not move it while the paper is under review.
 
 Revision package (all in `paper/`): `array.tex`/`.pdf` (revised manuscript),
 `array_supplemental.tex`/`.pdf`, `response_to_reviewers.tex`/`.pdf`
